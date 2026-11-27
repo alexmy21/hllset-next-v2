@@ -1,0 +1,317 @@
+% =============================================================================
+% Chapter 7. Vertical Decomposition: Filtration, Shear, and Collapse
+% =============================================================================
+\chapter{Vertical Decomposition: Filtration, Shear, and Collapse}\label{ch:vertical}
+
+This chapter studies how a ring basis evolves \emph{in time}: the
+append-only filtration of subspaces, the elementary shear performed by each
+insertion, the ring-level version of the DRN law of Chapter~5, and the
+collapse-to-union operation that replaces deletion (which would break
+monotonicity) by a provenance-preserving summary.
+
+\section{Filtration and Quotient}\label{sec:filtration}
+
+Let $B_t$ be the active basis after commit $t$, with
+\begin{equation}
+  W_t \;\defeq\; \spanop_{\F_2}(B_t),
+  \qquad
+  k_t \;\defeq\; \dim W_t .
+\end{equation}
+
+\begin{proposition}[Append-only filtration]\label{prop:filtration}
+If the basis is append-only (vectors are inserted, never deleted), then
+\begin{equation}
+  0 \;=\; W_0 \;\subseteq\; W_1 \;\subseteq\; \cdots \;\subseteq\; W_T,
+\end{equation}
+and the \emph{new part} at step $t$ is the quotient
+\begin{equation}
+  \Delta W_t \;\defeq\; W_t / W_{t-1},
+  \qquad
+  \dim \Delta W_t \;=\; k_t - k_{t-1}.
+\end{equation}
+A generator $v$ inserted into $B_{t-1}$ either lies in $W_{t-1}$ (it
+contributes coordinates but no new direction) or has a nonzero residual
+\begin{equation}
+  v \;=\; \bigoplus_{i \in S} b_i \;\oplus\; r,
+  \qquad r \neq 0, \quad r \in C_{B_{t-1}};
+\end{equation}
+the lowest set bit of $r$ is the new pivot, and $r$ is the canonical
+representative of the new quotient direction $\Delta W_t$.
+\end{proposition}
+
+\begin{proof}
+Append-only insertion gives $B_{t-1} \subseteq B_t$, hence
+$W_{t-1} \subseteq W_t$. The quotient dimension is the difference of
+dimensions (Proposition~\ref{prop:dim-identities}). The residual statement
+is Theorem~\ref{thm:rref}
+applied to $v$ against $B_{t-1}$.
+\end{proof}
+
+\section{Insertion as an Elementary Shear}\label{sec:shear}
+
+\begin{proposition}[Shear form of insertion]\label{prop:shear}
+When a new pivot $p$ is inserted via a vector with residual $r$, every old
+basis row containing bit $p$ is replaced by itself XOR $r$. In matrix
+form, the change of basis is a unipotent matrix over $\F_2$ --- a product
+of elementary transvections (shears). The number of modified old rows is
+the \emph{rotation count}, and the product
+\begin{equation}
+  \mathrm{rotation\_mass} \;\defeq\; \mathrm{rotation\_count} \cdot |r|
+\end{equation}
+measures how strongly the new direction is entangled with the old cover.
+The pivot set $P_t \subseteq \Om$ grows by one pivot at a time and forms a
+Schubert frame for $W_t$ in the Grassmannian $\mathrm{Gr}(k_t, N)$ of
+$k_t$-dimensional subspaces of $\F_2^N$.
+\end{proposition}
+
+\begin{proof}
+RREF maintenance requires the new row's pivot coordinate to be cleared in
+every old row: this is exactly XORing $r$ into each old row with bit $p$
+set. A transvection $x \mapsto x \oplus \langle x, p\rangle\, r$ is
+unipotent (its only eigenvalue is $1$; over $\F_2$ unipotent means
+$(I + T)^2 = I$, and $(I+T)$ is an involution because $T^2 = 0$ for a
+transvection). Composing these shears in pivot order gives the change-of-
+basis matrix. The pivot set of an RREF basis is precisely a Schubert
+(standard) flag coordinate frame; the Grassmannian language records that
+the frame is a point of $\mathrm{Gr}(k_t, N)$ and that pivots are its
+canonical coordinates. This paragraph is the complete mathematical content
+of the claim; the remaining statements are definitions.
+\end{proof}
+
+\begin{remark}[Digests]\label{rem:digests}
+Three digests of the frame are semantically distinct: the
+\emph{basis digest} records the shear path (ordered generator history and
+pivots; path-dependent); the \emph{span digest} records the endpoint
+(canonical RREF of the sorted generator set; endpoint-dependent); the
+\emph{cover digest} records the support endpoint (hash of the bitwise OR
+of the rows). Under the provenance ontology of Section~6.6 a fourth
+digest is required: the \emph{provenance digest}, the hash of the
+provenance terms attached to the basis rows.
+\end{remark}
+
+\section{Ring-Level D/R/N}\label{sec:ring-drn}
+
+The set-level law of Chapter~5 has a ring-level (dimension-level)
+counterpart.
+
+\begin{definition}[Ring-level DRN]\label{def:ring-drn}
+At commit $t$ define:
+\begin{itemize}[leftmargin=2em,itemsep=0pt]
+\item $N_t \defeq \dim \Delta W_t = k_t - k_{t-1}$: new directions born;
+\item $R_t \defeq \dim \spanop\{\text{old rows activated by } S(t)\}$:
+  retained active directions;
+\item $D_t \defeq k_{t-1} - R_t$: dormant directions in the quotient
+  $W_{t-1}/R_t$, not deleted but no longer activated.
+\end{itemize}
+\end{definition}
+
+\begin{theorem}[Ring-level dimension law]\label{thm:ring-drn}
+With the definitions above,
+\begin{equation}
+  k_t \;=\; R_t + D_t + N_t .
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+$k_t = k_{t-1} + (k_t - k_{t-1}) = (R_t + D_t) + N_t$ by
+$R_t + D_t = k_{t-1}$ (the retained and dormant directions partition the
+old frame by activation).
+\end{proof}
+
+This is the ring-level form of the Noether balance of Theorem~\ref{thm:noether}: the
+set-level condition $|N| = |D|$ controls bit flux, while the ring-level
+identity controls the flux of \emph{directions}. Weighted versions are
+useful as policy features:
+\begin{equation}
+  R_{\mathrm{mass}} = \sum_{b \in B_{t-1}} |b \cap R|,
+  \quad
+  D_{\mathrm{mass}} = \sum_{b \in B_{t-1}} |b \cap D|,
+  \quad
+  N_{\mathrm{mass}} = \sum_{r \in \Delta W_t} |r \cap N| .
+\end{equation}
+
+\section{Atom Refinement}\label{sec:atom-refinement}
+
+\begin{proposition}[Atom partition refines]\label{prop:atom-refine}
+Adding a generator refines the atom partition:
+$\Atoms(W_{t-1}) \preceq \Atoms(W_t)$ in the refinement order of
+partitions, and consequently $a_t \ge a_{t-1}$ and
+$\delta_t \defeq a_t - k_t$ evolves by
+\begin{equation}
+  \delta_t \;=\; \delta_{t-1} + (a_t - a_{t-1}) - (k_t - k_{t-1}) .
+\end{equation}
+A generator can be in-span but still split atoms, increasing $a_t$ and
+hence $\delta_t$: this is Boolean novelty without linear novelty.
+\end{proposition}
+
+\begin{proof}
+The column signature $\sigma_t(j)$ extends $\sigma_{t-1}(j)$ by new
+coordinates; equality in the longer signature implies equality in the
+shorter, so each old atom is a union of new atoms. Hence the partition
+refines and the atom count is monotone. The identity for $\delta_t$ is
+algebra from the definitions.
+\end{proof}
+
+The trajectory of the pair $(k_t, a_t)$ therefore separates new linear
+directions from new Venn distinctions: $k$ grows when the span grows,
+$a$ grows when the Boolean closure gains distinctions, and $\delta$ is
+the running gap between them.
+
+\section{Pruning by Collapse-to-Union}\label{sec:collapse}
+
+\subsection{Why deletion breaks monotonicity}
+
+If a basis row $b$ is deleted from $B_t$, the span can shrink:
+$W_{t+1} \not\supseteq W_t$. A non-monotone active span invalidates the
+filtration (Proposition~7.1), the quotient $\Delta W_t$, and the
+dimension law (Theorem~\ref{thm:ring-drn}), and makes the frame history difficult to
+audit. The platform therefore never deletes retired directions; it
+\emph{collapses} them into their union and retains the collapsed summary
+with provenance.
+
+\subsection{The collapse operator}
+
+\begin{definition}[Collapse to union]\label{def:collapse}
+For a finite set $P$ of HLLSets define
+\begin{equation}
+  \kappa(P) \;\defeq\; \bigvee_{h \in P} h,
+\end{equation}
+with provenance term $\pi_{\kappa(P)} = \mathsf{join}(P)$. The
+\emph{collapsed summary} is the virtual HLLSet
+\begin{equation}
+  C(P) \;\defeq\; \bigl(\kappa(P),\ \pi_{\kappa(P)},\ \cid(\kappa(P))\bigr) .
+\end{equation}
+\end{definition}
+
+\begin{proposition}[Algebraic properties of collapse]\label{prop:collapse}
+The operator $\kappa$ is idempotent, commutative, associative, and
+monotone:
+\begin{equation}
+  P \subseteq Q \;\Longrightarrow\; \kappa(P) \subseteq \kappa(Q),
+\end{equation}
+and is a join-semilattice homomorphism:
+\begin{equation}
+  \kappa(P \cup Q) \;=\; \kappa(P) \join \kappa(Q) .
+\end{equation}
+If every element of $P$ is materializable, then $C(P)$ is materializable
+(Proposition~\ref{prop:union-mat}).
+\end{proposition}
+
+\begin{proof}
+All claims are the corresponding identities of set union
+(idempotence, commutativity, associativity, monotonicity); the
+materialization claim is exactly Proposition~\ref{prop:union-mat} applied
+to $P$.
+\end{proof}
+
+The collapse loses distinctions among the elements of $P$: one union
+vector cannot recover the individual members, but the provenance term
+retains them. The loss is measured by a \emph{collapse defect}, for
+example the number of atoms of $\cl(W_P)$ merged into the (at most two)
+atoms of the single summary $\kappa(P)$, or the rank loss
+\begin{equation}
+  \Delta_{\kappa}(P)
+  \;\defeq\;
+  \dim \spanop(P)
+  \;-\;
+  \dim \spanop\bigl(\{\kappa(P)\} \cup R\bigr),
+\end{equation}
+where $R$ is the retained active basis. The first is a Boolean
+coarse-graining measure; the second a linear rank measure.
+
+\subsection{The monotonicity theorem}
+
+\begin{theorem}[Collapse preserves operational monotonicity]\label{thm:collapse-monotone}
+Let $\Orig_t$ be the original store and $\Coll_t$ the set of collapsed
+summaries retained at time $t$, and assume
+$\Orig_{t-1} \subseteq \Orig_t$ and $\Coll_{t-1} \subseteq \Coll_t$.
+Let
+\begin{equation}
+  \widehat W_t
+  \;\defeq\;
+  \spanop_{\F_2}\Bigl(\Orig_t \;\cup\;
+  \bigcup_{C \in \Coll_t} \Prov(C)\Bigr)
+\end{equation}
+be the \emph{semantic linear closure}, where $\Prov(C) \subseteq \Orig$ is
+the set of originals in the provenance of $C$. Then:
+\begin{enumerate}[label=(\roman*),leftmargin=2.4em]
+\item $\widehat W_{t-1} \subseteq \widehat W_t$;
+\item the materializable support
+  \begin{equation}
+    \bigcup_{o \in \Orig_t} o \;\;\cup\;\;
+    \bigcup_{C \in \Coll_t} \kappa(C)
+  \end{equation}
+  is monotone in $t$;
+\item every original remains reconstructible from $\Orig_t$ and the
+  provenance of $\Coll_t$;
+\item the active linear span $W_t^{\mathrm{active}}$ may shrink, but it is
+  a rank-bounded view of the monotone semantic closure $\widehat W_t$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+The provenance expansion of every collapsed summary consists of originals,
+so $\bigcup_{C \in \Coll_t} \Prov(C) \subseteq \Orig_t$; hence
+$\widehat W_t = \spanop(\Orig_t)$, which is monotone because $\Orig_t$ is
+append-only. This proves (i). The materializable support is the union of
+the originals and their collapse unions; both terms are monotone under the
+two append-only assumptions, proving (ii). Every original is in
+$\Orig_t$ by assumption and is reachable by expanding the provenance of
+any summary that contains it, proving (iii). The active span is computed
+from the active basis, a subspace of $\spanop(\Orig_t) = \widehat W_t$
+with bounded rank, proving (iv).
+\end{proof}
+
+\begin{corollary}[The active frame is a view]\label{cor:active-view}
+The source of monotonicity is the original store and its provenance
+closure, not the active basis. Pruning by collapse changes the active rank
+and the active coordinate frame; it does not delete operational
+information. If a monotone linear invariant is required, use the semantic
+closure $\widehat W_t$; if a bounded-rank computational index is required,
+use the active basis.
+\end{corollary}
+
+\begin{corollary}[Semantic Boolean closure]\label{cor:semantic-boolean}
+Let $\mathcal B_t \defeq \cl\bigl(\spanop_{\F_2}(\Orig_t)\bigr)$. Then
+$\mathcal B_{t-1} \subseteq \mathcal B_t$; every collapse summary $C(P)$
+with $P \subseteq \Orig_t$ satisfies $\kappa(P) \in \mathcal B_t$; and the
+active atom partition is a rank-bounded approximation of $\mathcal B_t$.
+Thus collapse-to-union preserves the semantic Boolean closure even when
+the active linear span shrinks.
+\end{corollary}
+
+\begin{proof}
+The Boolean closure is monotone in its generating subspace:
+$W_{t-1} \subseteq W_t$ implies $\cl(W_{t-1}) \subseteq \cl(W_t)$, since
+$\cl(W_t)$ is a Boolean subalgebra containing $W_t \supseteq W_{t-1}$, and
+$\cl(W_{t-1})$ is the smallest Boolean subalgebra containing
+$W_{t-1}$. The collapse union $\kappa(P)$ is a union of
+originals, hence an element of the Boolean algebra generated by
+$\Orig_t$, i.e., of $\mathcal B_t$. The active atom partition is computed
+from the active basis, a subspace of $\spanop(\Orig_t)$.
+\end{proof}
+
+This is the precise answer to the pruning objection: collapse-to-union
+does not make the active span monotone, but it preserves the operational
+store, the semantic linear closure, and the semantic Boolean closure. The
+active span is explicitly a lossy view, and all monotone guarantees are
+stated for the semantic closures.
+
+\subsection{Collapse granularity}
+
+A collapse can summarize a whole pruned set in one union, or partition the
+pruned set into groups and collapse each group separately:
+\begin{equation}
+  P \;=\; P_1 \sqcup \cdots \sqcup P_r
+  \;\;\longmapsto\;\;
+  \{C(P_1), \dots, C(P_r)\} .
+\end{equation}
+One summary per group gives a chain of coarser views. The choice of
+groups controls the trade-off between active rank and distinction loss:
+one global summary is minimal storage with maximal coarse-graining; one
+summary per cluster of similar directions preserves cluster-level
+distinctions; one summary per direction is no compression. The groups are
+chosen by subspace clustering (Chapter~8) or atom-overlap clustering; the
+algorithm is Algorithm~\ref{alg:collapse}.
+
+% =============================================================================

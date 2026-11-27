@@ -1,0 +1,470 @@
+\documentclass[11pt,a4paper]{article}
+
+% ── Packages ────────────────────────────────────────────────────────────────
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{amscd}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{url}
+\usepackage[colorlinks=true,linkcolor=hlblue,urlcolor=hlblue,citecolor=hlblue]{hyperref}
+
+% Section numbering restarts at each part; make hyperref destinations unique
+% per part so that cross-part links resolve to the correct part.
+\makeatletter
+\def\theHsection{\thepart.\thesection}
+\def\theHtheorem{\thepart.\thetheorem}
+\def\theHprinciple{\thepart.\theprinciple}
+\def\theHpdef{\thepart.\thepdef}
+\def\theHpprop{\thepart.\thepprop}
+\def\theHpthm{\thepart.\thepthm}
+\def\theHequation{\thepart.\theequation}
+\def\theHfootnote{\thepart.\thefootnote}
+\def\theHtable{\thepart.\thetable}
+\def\theHfigure{\thepart.\thefigure}
+\makeatother
+
+\definecolor{hlblue}{RGB}{0,80,160}
+\definecolor{notecol}{RGB}{0,110,60}
+
+\allowdisplaybreaks
+\setlength{\emergencystretch}{2em}
+
+% ── Notation (union of the source-document preambles) ───────────────────────
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\B}{\mathbb{B}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Om}{\Omega}
+\newcommand{\spanop}{\operatorname{span}}
+\newcommand{\pop}{\operatorname{popcount}}
+\newcommand{\res}{\operatorname{res}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\cover}{\gamma}
+\newcommand{\Prov}{\operatorname{Prov}}
+\newcommand{\Mat}{\operatorname{Mat}}
+\newcommand{\cid}{\operatorname{cid}}
+\newcommand{\lsb}{\operatorname{lsb}}
+\newcommand{\defeq}{\mathrel{:=}}
+\newcommand{\join}{\vee}
+\newcommand{\meet}{\wedge}
+\newcommand{\bss}{\mathsf{bss}}
+\newcommand{\role}{\mathsf{role}}
+\newcommand{\mat}{\operatorname{mat}}
+\newcommand{\mle}{\hat P}
+\newcommand{\Atoms}{\mathcal{A}}
+\newcommand{\Orig}{\mathcal{O}}
+\newcommand{\Virt}{\mathcal{V}}
+\newcommand{\Coll}{\mathcal{C}}
+\newcommand{\Frame}{\mathcal{F}}
+\newcommand{\op}{\mathsf{op}}
+
+% ── Theorem environments ────────────────────────────────────────────────────
+% Parts II--IV share one counter per section (as in the ring/causal sources);
+% the principle counter is global so that "Principle 1..4" of Part II keep
+% their original numbers. Part I preserves the published numbering through
+% dedicated environments (pdef / pprop / pthm).
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{principle}{Principle}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{construction}[theorem]{Construction}
+\newtheorem{example}[theorem]{Example}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Part I (ASTESJ 2026) published numbering: global Definition/Proposition/Theorem.
+\theoremstyle{plain}
+\newtheorem{pdef}{Definition}
+\newtheorem{pprop}{Proposition}
+\newtheorem{pthm}{Theorem}
+
+% ── Compilation helpers ─────────────────────────────────────────────────────
+% Marked cross-reference notes added by this compilation (not part of any
+% source document). Every such note is prefixed with a black triangle.
+\newcommand{\xnote}[1]{\par\medskip\noindent{\small\color{notecol}%
+$\blacktriangleright$\ \textbf{Compilation cross-references.}\ #1}\par\smallskip}
+
+\newcommand{\srcblock}[1]{\par\medskip
+\noindent\begin{minipage}{\linewidth}\small #1\end{minipage}\par\medskip}
+
+\newcommand{\term}[1]{\paragraph*{#1.}\mbox{}\\*[-0.5\baselineskip]}
+
+% ── Title ───────────────────────────────────────────────────────────────────
+\title{\textbf{The HLLSet Research Program: A Unified Compilation}\\[6pt]
+\large Lossless consolidation of four research documents with standardized
+terminology and cross-references\\[4pt]
+\large \textsc{HLLSet Theory (ASTESJ 2026) --- Emerging World Models ---
+Holographic Ring Bases --- Causal Calculus on the HLLSet Lattice}}
+\author{Alex Mylnikov\\[2pt]\small SGS / eLLM Project --- Independent Researcher,
+South Amboy, NJ, USA}
+\date{November 27, 2026}
+
+\begin{document}
+\maketitle
+
+\tableofcontents
+
+% =============================================================================
+% FRONT MATTER
+% =============================================================================
+
+\section*{About This Compilation}
+
+This document is a \textbf{lossless compilation} of the four source documents
+listed below, which cover the same research topic --- HLLSet-based
+probabilistic knowledge representation and its lattice-theoretic extensions ---
+and therefore overlap substantially. The compilation is \emph{not} a new
+publication and is \emph{not} a compression of the sources:
+
+\begin{itemize}[leftmargin=*,nosep]
+  \item Parts~I--IV reproduce the four source documents in full. Part~I is
+    transcribed from the published PDF; Parts~II--IV are extracted verbatim
+    from the source \texttt{.tex} files by an audited mechanical procedure
+    (see Appendix~H for the complete source map and patch audit).
+  \item The appendices of the sources are preserved verbatim in the
+    consolidated appendices (Appendices~A--G).
+  \item Overlapping content is \emph{not} deleted; instead, the overlaps are
+    wired together by \textbf{cross-references}. Every cross-reference note
+    added by the compilation is printed in green and marked with
+    $\blacktriangleright$; footnotes labeled ``Compilation note'' are likewise
+    additions. Everything else is source text.
+  \item Terminology is standardized in the front-matter glossary below. The
+    sources turned out to be well aligned; the glossary records the canonical
+    term for each concept and its per-source variants, so that the four
+    vocabularies can be read as one.
+  \item The bibliographies of the four sources are merged into a single
+    consolidated bibliography at the end of this document. Citation keys are
+    unchanged except for one normalization (the HyperLogLog entry of the ring
+    paper now shares the key of the consolidated entry), and the page range of
+    the ASTESJ paper in the EWM source bibliography has been corrected from
+    ``pp.~62--74'' to the published ``pp.~12--16''.
+\end{itemize}
+
+\section*{The Four Source Documents}
+
+\begin{center}
+\small
+\begin{tabular}{@{}cp{8.4cm}p{4.4cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Document} & \textbf{Location in this compilation} \\
+\midrule
+D1 & HLLSet Theory: A Unified Framework for Probabilistic Knowledge
+     Representation & Part~I (foundations) \\
+   & \emph{ASTESJ}, Vol.~11, No.~2, pp.~12--16 (2026),
+     \url{https://dx.doi.org/10.25046/aj110202} & \\
+D2 & Emerging World Models (EWM): A Structural Framework for Self-Organizing
+     World Representations & Part~II; Appendices~A--B \\
+   & \path{hllset-next-v2/_DOCS/ewm/main.tex} & \\
+D3 & Holographic Ring Bases: Provenance-Constrained Composition and
+     Decomposition of HLLSet Manifolds & Part~III; Appendices~C--E \\
+   & \path{hllset-lattice--reasoning/docs/proposals/HLLSET_HOLOGRAPHIC_RINGS.tex} & \\
+D4 & A Causal Calculus on the HLLSet Lattice: Bipartite Sub-Lattices, BSS
+     Trajectories, and Markov Memory for Alternative AI & Part~IV;
+     Appendices~F--G \\
+   & \path{hllset-lattice--reasoning/docs/proposals/HLLSET_CAUSAL_CALCULUS.tex} & \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section*{Terminology Standardization}
+
+The four sources use slightly different vocabularies for the same objects.
+The canonical choices of this compilation are recorded below; each entry gives
+the canonical term, its definition, and the per-source usage (D1--D4).
+
+\term{HLLSet}
+A fixed-size bit fingerprint of a set of hashed tokens that behaves like a
+set under bitwise Boolean operations and contains no explicit elements.
+\emph{D1:} register vector $R=(R_1,\dots,R_m)$ with $R_i\in\{0,1\}^b$
+(``anti-set''); \emph{D2:} holographic plate of $32{,}768$ patches;
+\emph{D3:} subset $h\subseteq\Om$ identified with its indicator vector in
+$\F_2^{\Om}$; \emph{D4:} element $X$ of the Boolean lattice $\B_N$.
+
+\term{Bit plane / patch space ($\Om$)}
+The flattened register matrix: $N=m\cdot b$ bits; reference configuration
+$m=1024$ registers $\times$ $b=32$ bits $=32{,}768$.
+\emph{D1:} $m\times b$ bit matrix; \emph{D2:} patch space
+$\{0,\dots,N-1\}$; \emph{D3:} $\Om$, $|\Om|=n=32{,}768$; \emph{D4:} plane
+$\B_N$, $N=2^{15}$.
+
+\term{Patch / bit position / cell}
+One bit of the plane. \emph{D1:} position $z$ in register $i$; \emph{D2:}
+patch; \emph{D3:} cell / position $j\in\Om$; \emph{D4:} bit. Canonical
+correspondence: $(\text{register }i,\ \text{position }z)\leftrightarrow
+\text{patch } i\cdot b+z$.
+
+\term{Token inscription / measurement event / ingestion}
+Mapping a token to its bit. \emph{D1:} inscription of the singleton
+$\{\!|t|\!\}$ (``one token, one bit''); \emph{D2:} measurement event
+$(t_i,p_i)$, ingestion; \emph{D3:} ingest; \emph{D4:} ingestion of
+environment images.
+
+\term{LUT (Lookup Table)}
+Monotonic CRDT mapping hash buckets to the tokens observed there with their
+term frequencies. \emph{D1:} implicit in ambiguity resolution; \emph{D2:} the
+LUT \emph{is} the emergent ontology; \emph{D3:} LUT with original/virtual
+scope; \emph{D4:} LUT registration order of active encodings.
+
+\term{TF (Term Frequency) / TF-Vec / TF stack}
+Accumulated token counts at each bit position. \emph{D2:} TF-Vec of
+$32{,}768$ f64 values, TF stack for temporal selectivity; \emph{D4:} TF in the
+LUT.
+
+\term{Bell State Similarity (BSS)}
+The directed pair of similarity components
+\begin{equation*}
+  \mathrm{BSS}_{\tau}(A\to B)=\frac{|A\cap B|}{|B|}
+  \qquad\text{(inclusion)},\qquad
+  \mathrm{BSS}_{\rho}(A\to B)=\frac{|A\setminus B|}{|B|}
+  \qquad\text{(exclusion)}.
+\end{equation*}
+\emph{D1:} published with estimated cardinalities
+$|\widehat{A}\cap\widehat{B}|/|\widehat{B}|$ (Definition~3 of Part~I);
+\emph{D2:} exact popcounts; \emph{D3:} masked variants $\mathrm{BSS}_m$
+(Section~11); \emph{D4:} BSS vectors / soft keys $w_B(X)$ toward the ring
+basis.
+
+\term{IICA morphism}
+Idempotent, Immutable, Content-Addressed morphism. \emph{D2:} defined and
+composed (Principle~2); \emph{D3:} ``second I of IICA'' (immutability);
+\emph{D4:} measurement pipeline is an IICA composition.
+
+\term{Content address (CID)}
+SHA-1 digest of the HLLSet bytes; equal sets have equal addresses.
+\emph{D2:} every HLLSet's CID; \emph{D3:} $\cid(o)=H(o)$; \emph{D4:}
+identity is content addressing.
+
+\term{DRN decomposition}
+The canonical commit-time split $N(t)=S(t)\setminus H(t-1)$ (novel),
+$R(t)=S(t)\cap H(t-1)$ (retained), $D(t)=H(t-1)\setminus S(t)$ (departed).
+\emph{D1:} $N(t)$ added, $D(t)$ deleted, flux $\Phi=|N|-|D|$; \emph{D2:}
+transition-time form $D(t-1),R(t-1),N(t)$; \emph{D3:} set-level recurrence
+plus ring-level law $k_t=R_t+D_t+N_t$; \emph{D4:} turn sandwich
+$M_t=C_t\cap E_t$, $J_t=C_t\cup E_t$.
+
+\term{Noether steering condition}
+$|\mathrm{card}(N(t))-\mathrm{card}(D(t-1))|\to 0$: new bits balance departed
+bits. \emph{D1:} Theorem~1 (balanced updates conserve
+$\sum_i R_i(t)$); \emph{D2:} steering condition, N-steering law, measurement
+hierarchy; \emph{D3:} ring-level $D/R/N$; \emph{D4:} agreement/novelty
+scalars of the turn.
+
+\term{Temporal pyramid}
+The $K=7$ layer compression stack (second \dots year). \emph{D2} only.
+
+\term{Bootstrap permutation / multi-seed views}
+A family of measurement views of the same token stream.
+\emph{D1:} multi-seed triangulation with $k$ hash seeds; \emph{D2:}
+$\Pi=\{\pi_1,\dots,\pi_k\}$, concretely the n-gram tokenizer.
+
+\term{Orthogonal channels / globals}
+Disjoint bit ranges per n-gram order with per-channel gates.
+\emph{D2:} channels $H_1,H_2,H_3$ with global gates $G_n$; \emph{D4:}
+globals $G_1,G_2,G_3$ (padded 1-, 2-, 3-gram channel tops).
+
+\term{Universal Bridge / geometric morphism}
+Translation of representations between hash worlds.
+\emph{D1:} cross-modal lattice mapping; \emph{D2:} Universal Bridge and its
+categorical reading $f_*$, $f^*$; \emph{D3:} cross-world reconstruction
+(open problem).
+
+\term{Materialization / door acceptance}
+Recovering tokens from a fingerprint. \emph{D2:} materializer, De~Bruijn
+reconstruction, local repair; \emph{D3:} door contract, coverage $1.0$,
+materialization plans, decompile-originals-first; \emph{D4:} materialization
+to ordered encodings.
+
+\term{Ring basis / RREF}
+Reduced row-echelon basis over $\F_2$. \emph{D3:} \texttt{BoolBasis};
+\emph{D4:} ring basis with hard keys (coordinates) and soft keys (BSS
+vectors).
+
+\term{Cover}
+$\cover(B)=\bigvee_i b_i$, the bitwise OR of the basis vectors.
+\emph{D3:} cover of a basis; \emph{D4:} effect cover $\cover^E(t)$.
+
+\term{Original vs.\ virtual (platform-operational)}
+\emph{D3} only: platform-operational HLLSets are exactly the originally
+ingested HLLSets; derived HLLSets are algebraically admissible virtual
+provenance terms.
+
+\term{Adjacency matrix (AM)}
+\emph{D4:} encoding-level projection of the lattice history (co-occurrence
+and succession channels). Distinct from the cross-layer Fisher matrix
+$F_{bb'}$ of D2, which is a lattice-internal co-occurrence matrix.
+
+\term{Commit}
+Transactional boundary at which LUTs, globals, and frames advance.
+\emph{D2:} commit events; \emph{D3:} commit events of the state recurrence;
+\emph{D4:} one commit boundary for both presentations.
+
+\term{$\epsilon$-isometry}
+\emph{D1:} approximate structural equivalence of lattices across hash
+functions; the basis of the sheaf/$\epsilon$-isometry category program that
+D2 continues as the Grothendieck-topology target and D3 as the atlas colimit.
+
+\term{Anti-set}
+\emph{D1:} an object that behaves like a set but contains no explicit
+elements. D2's ``holographic plate'' and D4's ``black box'' are the same
+object under different names.
+
+\term{Perceptron taxonomy}
+\emph{D2, Appendix~A:} Type~0 substrate / Type~1 forward model / Type~2
+executive perceptrons, mirroring the Lincoln blueprint.
+
+\term{Cause / effect}
+\emph{D4:} the two roles of the causal chain
+$C_t\to E_t\to C_{t+1}$; roles are positions of the $2$-coloring, not kinds
+of signs.
+
+\section*{Notation and Numbering Conventions}
+
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Symbol & Meaning \\
+\midrule
+$N$, $\Om$, $\B_N$ & $32{,}768$-bit plane; Boolean lattice over it \\
+$R$, $R_A$ & register vector of an HLLSet (Part~I) \\
+$|\cdot|$, $\pop$ & popcount (exact cardinality of a bit vector) \\
+$|\widehat{A}|$ & estimated cardinality (HyperLogLog estimator, Part~I) \\
+$\mathrm{BSS}_{\tau}$, $\mathrm{BSS}_{\rho}$ & inclusion / exclusion components of BSS \\
+$H(t)$, $S(t)$ & system state, current observation as HLLSet \\
+$D$, $R$, $N$ & departed, retained, novel (DRN) \\
+$G_1,G_2,G_3$ & padded n-gram channel tops (globals) \\
+$W_B$, $U_B$ & linear span and union closure of basis $B$ \\
+$\cover(B)$, $r_B(h)$, $\delta(B)$ & cover, RREF residual, Venn defect $a-k$ \\
+$w_B(X)$ & BSS vector / soft keys toward basis $B$ \\
+$C_t$, $E_t$, $M_t$, $J_t$ & cause, effect, turn meet, turn join (Part~IV) \\
+$T$, $M$, $M'$, $\varepsilon_t$ & unified transition map, its two faces, novelty residual \\
+$C^*_t(w)$, $U_s(w)$ & window unions / moving-average memory \\
+$\mathrm{AM}$, $A^{\mathrm{co}}$, $A^{\mathrm{seq}}$ & adjacency matrix and its channels \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph*{Numbering conventions.}
+Section numbering restarts at $1$ in each part, so that cross-references
+within a part reproduce the source document's own numbers (this is why, e.g.,
+Part~IV can still say ``Section~3'' for its causal-chain section).
+Theorem-like environments in Parts~II--IV are numbered
+$\langle\text{section}\rangle.\langle\text{counter}\rangle$ with one shared
+counter per section, exactly as in the ring and causal sources; Principles of
+Part~II keep their original global numbers 1--4. Part~I preserves the
+published numbering of the ASTESJ paper (Definitions~1--4, Propositions~1--2,
+Theorem~1) through dedicated environments. Equations are numbered per part.
+All green $\blacktriangleright$-marked notes and all ``Compilation note''
+footnotes are additions of this compilation.
+
+% =============================================================================
+% PART I -- ASTESJ 2026
+% =============================================================================
+\part{HLLSet Theory: A Unified Framework for Probabilistic Knowledge
+Representation}
+
+\srcblock{\textbf{Source D1.}\ A.~Mylnikov, \emph{HLLSet Theory: A Unified
+Framework for Probabilistic Knowledge Representation}, Advances in Science,
+Technology and Engineering Systems Journal, Vol.~11, No.~2, pp.~12--16
+(2026). Received 29 January 2026; revised 26 March 2026; accepted 28 March
+2026; online 4 April 2026. DOI: \url{https://dx.doi.org/10.25046/aj110202};
+PDF: \url{https://www.astesj.com/publications/ASTESJ_110202.pdf}. Open access
+under CC BY-SA 4.0. Keywords: HyperLogLog; Probabilistic Data Structures;
+Category Theory; Noether's Theorem; Knowledge Representation.\\[2pt]
+\textbf{Compilation role:} Part~I is the foundational paper of the program.
+Its definitions are the canonical statements cited by Parts~II--IV; the
+reverse links are given by the ``Compilation note'' footnotes below.}
+
+\setcounter{section}{0}\setcounter{theorem}{0}\setcounter{equation}{0}
+\input{parts/part1_astesj}
+
+% =============================================================================
+% PART II -- EWM
+% =============================================================================
+\part{Emerging World Models: A Structural Framework for Self-Organizing
+World Representations}
+
+\srcblock{\textbf{Source D2.}\ A.~Mylnikov (with Deependra Kumar and
+DeepSeek, June--August 2026), \emph{Emerging World Models --- A Structural
+Framework for Self-Organizing World Representations}, consolidation document,
+August 2026. Source: \texttt{hllset-next-v2/\_DOCS/ewm/main.tex}.\\
+\textbf{Compilation role:} Part~II organizes the program around four
+principles and grounds them in the HLLSet algebra of Part~I. Its appendices
+are reproduced as Appendices~A--B of this compilation.}
+
+\setcounter{section}{0}\setcounter{theorem}{0}\setcounter{equation}{0}
+\input{parts/part2_ewm}
+
+% =============================================================================
+% PART III -- HOLOGRAPHIC RING BASES
+% =============================================================================
+\part{Holographic Ring Bases: Provenance-Constrained Composition and
+Decomposition of HLLSet Manifolds}
+
+\srcblock{\textbf{Source D3.}\ SGS / eLLM Project, \emph{Holographic Ring
+Bases: Provenance-Constrained Composition and Decomposition of HLLSet
+Manifolds}, version 0.6, November 2026, canonical specification for the
+\texttt{ellm-kimi} implementation. Source:
+\texttt{hllset-lattice--reasoning/docs/proposals/HLLSET\_HOLOGRAPHIC\_RINGS.tex}.\\
+\textbf{Compilation role:} Part~III specifies the ring/algebraic layer on top
+of the Part~II lattice: three algebras, provenance constraints, vertical and
+horizontal decompositions, and the holographic presentation. Its appendices
+are reproduced as Appendices~C--E.}
+
+\setcounter{section}{0}\setcounter{theorem}{0}\setcounter{equation}{0}
+\input{parts/part3_rings}
+
+% =============================================================================
+% PART IV -- CAUSAL CALCULUS
+% =============================================================================
+\part{A Causal Calculus on the HLLSet Lattice: Bipartite Sub-Lattices, BSS
+Trajectories, and Markov Memory for Alternative AI}
+
+\srcblock{\textbf{Source D4.}\ SGS / eLLM Project, side-car reasoning
+research line (\texttt{hllset-lattice--reasoning}), \emph{A Causal Calculus on
+the HLLSet Lattice}, November 2026. Source:
+\texttt{hllset-lattice--reasoning/docs/proposals/HLLSET\_CAUSAL\_CALCULUS.tex}.\\
+\textbf{Compilation role:} Part~IV gives the causal reading of the
+perception--action loop over the lattice of Parts~I--III and its operational
+realization. Its appendices are reproduced as Appendices~F--G.}
+
+\setcounter{section}{0}\setcounter{theorem}{0}\setcounter{equation}{0}
+\input{parts/part4_causal}
+
+% =============================================================================
+% CONSOLIDATED APPENDICES
+% =============================================================================
+\appendix
+
+\input{parts/appendix_a_ewm}
+\input{parts/appendix_b_ewm}
+\input{parts/appendix_c_rings_proofs}
+\input{parts/appendix_d_rings_examples}
+\input{parts/appendix_e_rings_notation}
+\input{parts/appendix_f_causal_notation}
+\input{parts/appendix_g_causal_props}
+\input{parts/appendix_h_sourcemap}
+
+% =============================================================================
+% CONSOLIDATED BIBLIOGRAPHY
+% =============================================================================
+\input{parts/bibliography}
+
+\end{document}

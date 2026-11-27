@@ -1,0 +1,446 @@
+% =============================================================================
+% Chapter 2. Mathematical Preliminaries
+% =============================================================================
+\chapter{Mathematical Preliminaries}\label{ch:prelim}
+
+This chapter collects the mathematical background used in Book~I. It is
+deliberately concrete: everything here is finite-dimensional or finite, and
+all the fields are the two-element field $\F_2$. Readers familiar with
+Boolean algebra and linear algebra over $\F_2$ may skip to
+Section~\ref{sec:prelim-rref}.
+
+\section{Sets, Bit Vectors, and Popcount}\label{sec:prelim-sets}
+
+For a finite set $\Om$, the \emph{power set} $P(\Om)$ is the set of all
+subsets of $\Om$. We fix the identification
+\begin{equation}
+  P(\Om) \;\cong\; \F_2^{\Om} \;\cong\; \{0,1\}^{|\Om|},
+  \qquad
+  X \;\leftrightarrow\; \mathbf 1_X,
+\end{equation}
+where $\mathbf 1_X(\omega) = 1$ iff $\omega \in X$. A subset of $\Om$ and
+its indicator (bit) vector are used interchangeably. The
+\emph{popcount} of a bit vector $x$ is
+$\pop(x) \defeq |\{i : x_i = 1\}|$; under the identification,
+$\pop(X) = |X|$. The \emph{symmetric difference} of two sets is
+$X \triangle Y \defeq (X \setminus Y) \cup (Y \setminus X) = (X \cup Y)
+\setminus (X \cap Y)$. The \emph{disjoint union} $X \sqcup Y$ denotes the
+ordinary union of two sets that are known to be disjoint; it is a notational
+commitment, not a new object.
+
+\section{Boolean Lattices and Boolean Algebras}\label{sec:prelim-lattice}
+
+\begin{definition}[Lattice; Boolean lattice]\label{def:lattice}
+A \emph{lattice} is a set $L$ with two binary operations $\join$ (join) and
+$\meet$ (meet) that are associative, commutative, idempotent
+($x \join x = x \meet x = x$), and satisfy the absorption laws
+$x \join (x \meet y) = x$ and $x \meet (x \join y) = x$. A lattice is
+\emph{distributive} if join and meet distribute over each other. A
+\emph{bounded} lattice has elements $0$ (bottom) and $1$ (top) with
+$0 \meet x = 0$ and $1 \join x = 1$ for all $x$. A
+\emph{complement} of $x$ is an element $\neg x$ with
+$x \meet \neg x = 0$ and $x \join \neg x = 1$. A \emph{Boolean lattice} is
+a distributive bounded lattice in which every element has a complement; in
+a distributive lattice complements are unique.
+\end{definition}
+
+For every finite set $\Om$, the power set $P(\Om)$ with
+$\join = \cup$, $\meet = \cap$, $\neg X = \Om \setminus X$, $0 = \varnothing$,
+$1 = \Om$ is the prototypical Boolean lattice; we denote this lattice by
+$\B_{|\Om|}$ or simply by $\B_N$ when $|\Om| = N$. Its order relation is
+$X \le Y \iff X \subseteq Y$, recovered from the operations by
+$x \le y \iff x \meet y = x$. De Morgan's laws hold:
+$\neg(X \join Y) = \neg X \meet \neg Y$ and
+$\neg(X \meet Y) = \neg X \join \neg Y$.
+
+\begin{definition}[Subalgebra; atoms]\label{def:subalgebra}
+A subset $\mathcal A \subseteq P(\Om)$ containing $\varnothing$ and $\Om$
+and closed under $\join$, $\meet$, $\neg$ is a \emph{Boolean subalgebra} of
+$P(\Om)$. An \emph{atom} of a finite Boolean algebra $\mathcal A$ is a
+minimal nonzero element of $\mathcal A$ under the order. Two distinct atoms
+are disjoint, and every element of $\mathcal A$ is a union of atoms: the
+atoms form a partition of the top element and are exactly the nonzero
+elements of $\mathcal A$ that cannot be split by $\mathcal A$.
+\end{definition}
+
+\begin{proposition}[Atoms are a basis]\label{prop:atom-basis}
+Let $\mathcal A$ be a finite Boolean subalgebra of $P(\Om)$ with atom set
+$\Atoms(\mathcal A) = \{a_1,\dots,a_k\}$. Then:
+\begin{enumerate}[label=(\roman*),leftmargin=2.4em]
+\item the atoms are pairwise disjoint and $a_1 \sqcup \cdots \sqcup a_k$
+  is the top of $\mathcal A$;
+\item every $X \in \mathcal A$ has the unique decomposition
+  $X = \bigsqcup_{a_i \subseteq X} a_i$;
+\item $\mathcal A \cong P([k])$ as Boolean algebras; in particular
+  $|\mathcal A| = 2^k$ and the atoms are a basis of $\mathcal A$ as an
+  $\F_2$-vector space.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) If $a_i \cap a_j \neq \varnothing$ for $i \neq j$, then
+$a_i \meet a_j \in \mathcal A$ is nonzero and strictly below $a_i$ and
+$a_j$, contradicting minimality. The union of all atoms is the complement
+of the join of all elements of $\mathcal A$ below it; it is closed under
+complement and is the top. (ii) For $X \in \mathcal A$ and an atom $a$,
+$a \cap X \in \mathcal A$ is either $0$ or $a$; hence $a \subseteq X$ or
+$a \cap X = \varnothing$. So $X$ is the disjoint union of the atoms it
+contains, and uniqueness is immediate. (iii) The map
+$S \mapsto \bigsqcup_{i \in S} a_i$ is an isomorphism
+$P([k]) \to \mathcal A$; disjointness of the atoms also makes them linearly
+independent over $\F_2$.
+\end{proof}
+
+A Boolean algebra can be presented purely equationally (associativity,
+commutativity, absorption, distributivity, $x \meet \neg x = 0$,
+$x \join \neg x = 1$), but for this manuscript the concrete subalgebras of
+$P(\Om)$ suffice; Proposition~\ref{prop:atom-basis} is the only
+structure theorem we need.
+
+\section{Boolean Rings}\label{sec:prelim-ring}
+
+Recall that a \emph{ring} is a set $R$ with addition $+$ and multiplication
+$\cdot$ such that $(R,+)$ is an abelian group with identity $0$,
+multiplication is associative with identity $1$, and the distributive laws
+hold. A ring is \emph{commutative} if $xy = yx$. A \emph{Boolean ring} is a
+ring in which every element is idempotent: $x^2 = x$ for all $x$.
+
+\begin{proposition}[The Boolean ring on a power set]\label{prop:bool-ring}
+For any set $\Om$, the structure
+\begin{equation}
+  R \defeq \bigl(P(\Om),\ \triangle,\ \cap,\ \varnothing,\ \Om\bigr),
+\end{equation}
+with symmetric difference as addition and intersection as multiplication,
+is a commutative Boolean ring with identity $\Om$. In characteristic $2$
+the formula
+\begin{equation}
+  X \cup Y \;=\; X \triangle Y \triangle (X \cap Y)
+\end{equation}
+recovers the lattice join from the ring operations, so the Boolean ring and
+the Boolean lattice on the same carrier are definitionally equivalent.
+\end{proposition}
+
+\begin{proof}
+Symmetric difference is associative, commutative, has identity
+$\varnothing$, and every element is its own inverse ($X \triangle X =
+\varnothing$); hence $(P(\Om), \triangle)$ is an abelian group and, because
+$x + x = 0$, an $\F_2$-vector space. Intersection is associative,
+commutative, idempotent, and distributive over symmetric difference (this is
+the classical Boolean algebra identity; it is verified pointwise). The
+identity $X \cup Y = X \triangle Y \triangle (X \cap Y)$ is checked
+pointwise: a bit is covered by exactly one of $X, Y$ iff it lies in
+$X \triangle Y$; covered by both iff it lies in $X \cap Y$; covered by
+neither iff in neither; the three disjoint contributions reproduce the union.
+\end{proof}
+
+Conversely, every Boolean ring becomes a Boolean algebra by
+$x \join y = x + y + xy$ and $x \meet y = xy$; over a fixed finite carrier
+the two structures are therefore interchangeable, and we switch between
+$\cup$ and $\triangle$ freely, exactly as the HLLSet literature does.
+
+\section{Linear Algebra over $\F_2$}\label{sec:prelim-f2}
+
+We work in $\F_2^n$, the $n$-dimensional vector space over the two-element
+field. Addition is coordinatewise XOR; a family $B = \{b_1,\dots,b_k\}$ is
+\emph{linearly independent} if $\bigoplus_{i \in S} b_i = 0$ implies
+$S = \varnothing$; the \emph{span} of $B$ is
+$\spanop_{\F_2}(B) = \{\bigoplus_{i \in S} b_i : S \subseteq [k]\}$,
+a subspace of $\F_2^n$; a \emph{basis} of a subspace $W$ is an independent
+family with span $W$, and every basis of $W$ has the same size
+$\dim W$ (the standard exchange argument works over any field; see
+\cite{oxley2011matroid} or any linear algebra text).
+
+We use two elementary facts repeatedly.
+
+\begin{proposition}[Dimension identities]\label{prop:dim-identities}
+For subspaces $U, V \subseteq \F_2^n$:
+\begin{enumerate}[label=(\roman*),leftmargin=2.4em]
+\item $\dim(U + V) + \dim(U \cap V) = \dim U + \dim V$;
+\item if $U \cap V = \{0\}$, the sum is direct, written $U \oplus V$, and
+  every $x \in U \oplus V$ has a unique decomposition $x = u \oplus v$ with
+  $u \in U$, $v \in V$, and $\dim(U \oplus V) = \dim U + \dim V$;
+\item for any subspace $W \subseteq V$ the quotient space $V/W$ has
+  $\dim V/W = \dim V - \dim W$, and a short exact sequence
+  $0 \to K \to V \xrightarrow{\sigma} W' \to 0$ of linear maps (i.e., an
+  injective first map, a surjective second map, with the image of the first
+  equal to the kernel of the second) satisfies
+  $\dim K + \dim W' = \dim V$.
+\end{enumerate}
+\end{proposition}
+
+We also use the following standard construction.
+
+\begin{definition}[Exact sequence]\label{def:exact}
+A sequence of vector spaces and linear maps
+\begin{equation}
+  0 \longrightarrow K \xrightarrow{\iota} V \xrightarrow{\sigma} W
+  \longrightarrow 0
+\end{equation}
+is \emph{exact} if $\iota$ is injective, $\sigma$ is surjective, and
+$\operatorname{im} \iota = \ker \sigma$. Exactness implies
+$\dim K + \dim W = \dim V$ and exhibits $W \cong V/K$. The kernel $K$ is
+called the \emph{redundancy} of the presentation whenever $V$ is a direct
+sum of ``local'' pieces and $\sigma$ is the summation map; this is the
+terminology of Chapter~8.
+\end{definition}
+
+\section{Reduced Row-Echelon Form over $\F_2$}\label{sec:prelim-rref}
+
+Let $B = (b_1,\dots,b_k)$ be a list of vectors in $\F_2^n$ spanning a
+subspace $W_B$. $B$ is in \emph{reduced row-echelon form} (RREF) if:
+(i) each row $b_i$ has a distinguished coordinate $p_i$, its
+\emph{pivot}, with $b_i(p_i) = 1$; (ii) no other row has a $1$ in
+coordinate $p_i$; (iii) the pivots are strictly increasing with the row
+index (any monotone pivot convention works; we use increasing). The pivot
+set is $P = \{p_1,\dots,p_k\}$. Over $\F_2$, every subspace has a unique
+RREF basis (for a fixed pivot convention): it is computed from any
+generating set by Gaussian elimination. The vectors
+$e_j$ ($j \notin P$) span the \emph{complement subspace}
+\begin{equation}
+  C_B \defeq \spanop_{\F_2}\{e_j : j \notin P\},
+  \qquad
+  \F_2^n = W_B \oplus C_B,
+\end{equation}
+because $W_B \cap C_B = \{0\}$ (a nonzero element of $W_B$ has a nonzero
+pivot coordinate, while elements of $C_B$ vanish on all pivots) and the
+dimensions add to $k + (n-k) = n$.
+
+\begin{definition}[Residual and coordinates]\label{def:residual}
+For $h \in \F_2^n$, the \emph{residual} of $h$ modulo $B$, written
+$\res_B(h)$, is the unique element of $C_B$ with
+$h = w_B(h) \oplus \res_B(h)$ and $w_B(h) \in W_B$. It is computed by
+repeated elimination: while the lowest set bit $\lsb(h)$ of the current
+vector is a pivot $p_i$, replace the vector by
+$\text{vector} \oplus b_i$; the terminal vector has no set bit at any pivot,
+hence lies in $C_B$. Then $h \in W_B \iff \res_B(h) = 0$, and in that case
+the \emph{coordinates} $c_B(h) \in \F_2^k$ are the recorded row indices,
+i.e., $h = \bigoplus_{i : c_i = 1} b_i$.
+\end{definition}
+
+Note that $\res_B$ is linear, $\res_B \circ \res_B = \res_B$, and
+$\res_B(h) = 0$ exactly for $h \in W_B$; the residual is the canonical coset
+representative of $h + W_B$ supported on non-pivot coordinates (it need not
+be a minimum-weight coset leader).
+
+\section{M\"obius Inversion Modulo 2}\label{sec:prelim-mobius}
+
+We need one combinatorial identity, the self-inverse zeta transform on the
+subset lattice over $\F_2$.
+
+\begin{lemma}[M\"obius inversion over $\F_2$]\label{lem:mobius-f2}
+Let $S$ be a finite set and let $f, g : P(S) \to \F_2^n$ be set functions.
+Then
+\begin{equation}
+  g(A) = \bigoplus_{B \subseteq A} f(B)
+  \qquad \text{for all } A \subseteq S
+  \qquad\Longleftrightarrow\qquad
+  f(A) = \bigoplus_{B \subseteq A} g(B)
+  \qquad \text{for all } A \subseteq S .
+\end{equation}
+In particular, for any family $\{b_i\}_{i \in S}$ of vectors,
+\begin{equation}
+  \bigvee_{i \in S} b_i \;=\; \bigoplus_{\varnothing \neq T \subseteq S}
+  \;\bigwedge_{i \in T} b_i,
+  \qquad
+  \bigwedge_{i \in S} b_i \;=\; \bigoplus_{\varnothing \neq T \subseteq S}
+  \;\bigvee_{i \in T} b_i .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For the first display: substituting the left side into the right gives
+$\bigoplus_{B \subseteq A} \bigoplus_{C \subseteq B} f(C)
+= \bigoplus_{C \subseteq A} \#\{B : C \subseteq B \subseteq A\}\, f(C)$,
+and $\#\{B : C \subseteq B \subseteq A\} = 2^{|A \setminus C|}$, which is
+even unless $A = C$; over $\F_2$ only the term $C = A$ survives, yielding
+$f(A)$. The converse is identical. The set identities follow by taking
+$S$ finite, $f(T) = \bigwedge_{i \in T} b_i$ and
+$g(T) = \bigvee_{i \in T} b_i$: then
+$g(A) = \bigoplus_{T \subseteq A} \bigwedge_{i \in T} b_i$ is verified
+pointwise, since at a bit contained in exactly $r$ of the $b_i$ the right
+side contributes $\sum_{t=1}^{r} \binom{r}{t} = 2^r - 1 \equiv 1 \pmod 2$
+iff $r \ge 1$, which is exactly the union. The second identity is the
+inverse direction of the same transform.
+\end{proof}
+
+\section{Polymatroids}\label{sec:prelim-polymatroid}
+
+The atlas of Chapter~8 carries the structure of a polymatroid, which we
+introduce in the minimal form used there.
+
+\begin{definition}[Polymatroid]\label{def:polymatroid}
+Let $M$ be a finite ground set. A function $r : P(M) \to \N$ is a
+\emph{polymatroid rank function} if it is
+\begin{itemize}[leftmargin=2em,itemsep=0pt]
+\item \emph{normalized}: $r(\varnothing) = 0$;
+\item \emph{monotone}: $A \subseteq B \Rightarrow r(A) \le r(B)$;
+\item \emph{submodular}: $r(A) + r(B) \ge r(A \cup B) + r(A \cap B)$
+  for all $A, B \subseteq M$.
+\end{itemize}
+The pair $(M, r)$ is a \emph{polymatroid}. The \emph{marginal gain} of
+$j \notin A$ is $\Delta_j(A) \defeq r(A \cup \{j\}) - r(A) \ge 0$.
+Submodularity is equivalent to diminishing returns:
+$A \subseteq B \Rightarrow \Delta_j(A) \ge \Delta_j(B)$.
+\end{definition}
+
+The canonical example in this manuscript is the map
+$r(G) = \dim \sum_{i \in G} W_i$ for a family of subspaces $\{W_i\}_{i \in
+M}$; that it is a polymatroid rank function is Proposition~8.2. Note that a
+\emph{matroid} is the special case with $r(\{i\}) \le 1$ for all singletons
+(no such bound holds in general here, hence ``poly-''matroid).
+
+\section{Categories, Presheaves, Sites, and Toposes}\label{sec:prelim-cat}
+
+Chapter~12 uses the language of topos theory. We collect the needed
+definitions; the standard reference is \cite{maclane1992}.
+
+\begin{definition}[Category; functor]\label{def:category}
+A \emph{category} $\mathsf C$ consists of a class of objects; for each pair
+of objects $X, Y$ a set $\operatorname{Hom}_{\mathsf C}(X,Y)$ of
+\emph{morphisms} $f : X \to Y$; a composition law
+$\circ : \operatorname{Hom}(Y,Z) \times \operatorname{Hom}(X,Y) \to
+\operatorname{Hom}(X,Z)$ that is associative; and for every object $X$ an
+identity $1_X$ with $f \circ 1_X = f$ and $1_Y \circ f = f$. A
+\emph{functor} $F : \mathsf C \to \mathsf D$ maps objects to objects and
+morphisms to morphisms preserving identities and composition.
+\end{definition}
+
+\begin{definition}[Presheaf; sheaf]\label{def:presheaf}
+Let $\mathsf C$ be a small category. A \emph{presheaf} on $\mathsf C$ is a
+functor $F : \mathsf C^{\mathrm{op}} \to \mathsf{Set}$. A
+\emph{Grothendieck topology} (or \emph{coverage}) on $\mathsf C$ assigns to
+each object $U$ a collection of \emph{covering families} $\{U_i \to U\}$,
+closed under isomorphism, pullback, and composition. A presheaf $F$ is a
+\emph{sheaf} if for every covering family $\{U_i \to U\}$ the diagram
+\begin{equation}
+  F(U) \longrightarrow \prod_i F(U_i)
+  \;\rightrightarrows\; \prod_{i,j} F(U_i \times_U U_j)
+\end{equation}
+is an equalizer: an element of $F(U)$ is exactly a compatible family of
+elements of the $F(U_i)$ that agree on all overlaps
+$U_i \times_U U_j$ (\emph{gluing condition}). A \emph{site} is a small
+category equipped with a coverage. The category of sheaves on a site is a
+\emph{Grothendieck topos} $\operatorname{Sh}(\mathsf C, J)$.
+\end{definition}
+
+\begin{definition}[Subobject classifier; Heyting algebra]\label{def:classifier}
+In a category with finite limits, a \emph{subobject classifier} is an object
+$\Omega$ together with a monomorphism $\mathsf{true} : 1 \to \Omega$ such
+that every monomorphism $S \to X$ is the pullback of $\mathsf{true}$ along a
+unique \emph{classifying map} $\chi_S : X \to \Omega$. Every topos has a
+subobject classifier. A \emph{Heyting algebra} is a bounded distributive
+lattice with a relative pseudocomplement $a \Rightarrow b$ satisfying
+$c \le (a \Rightarrow b) \iff c \meet a \le b$; the subobjects of any object
+of a topos form a Heyting algebra. A Boolean algebra is the special case
+with $\neg a = (a \Rightarrow 0)$ a true complement.
+\end{definition}
+
+\begin{definition}[Geometric morphism]\label{def:geometric}
+A \emph{geometric morphism} $f : \mathcal E \to \mathcal F$ between toposes
+is a pair of functors $f_* : \mathcal E \to \mathcal F$ (direct image) and
+$f^* : \mathcal F \to \mathcal E$ (inverse image), with $f^* \dashv f_*$
+($f^*$ left adjoint to $f_*$) and $f^*$ preserving finite limits.
+\end{definition}
+
+The only topos used explicitly is the category of presheaves on a finite
+discrete category (equivalently, $\mathsf{Set}^{\mathsf C}$ for a finite
+$\mathsf C$), where every presheaf is a sheaf for the trivial topology and
+the subobject classifier is computed pointwise; Section~12.4 works this out.
+
+\section{Deterministic Morphisms and IICA Composition}\label{sec:prelim-iica}
+
+One small theorem about deterministic functions is used throughout the
+platform; it is the formal core of the ``IICA'' design principle of
+Book~II (Principle~13.2).
+
+\begin{definition}[IICA morphism]\label{def:iica}
+A function $f : X \to Y$ is an \emph{IICA morphism}
+(Idempotent, Immutable, Content-Addressed) if:
+\begin{itemize}[leftmargin=2em,itemsep=0pt]
+\item \emph{Idempotent}: invoking $f$ on the same argument any number of
+  times yields the same output. When $X = Y$ this is the classical
+  algebraic form $f(f(x)) = f(x)$ (e.g., HLLSet union: $A \cup A = A$).
+  When $X \neq Y$ (e.g., a hash $h : \mathcal T \to \{0,1\}^{160}$),
+  self-composition is not meaningful, and idempotence reduces to
+  \emph{determinism}: the same $x$ always produces the same $f(x)$,
+  regardless of when, where, or how many times $f$ is invoked.
+\item \emph{Immutable}: once computed, $f(x) = y$ is fixed; $y$ never
+  changes.
+\item \emph{Content-addressed}: if $a = b$ then $f(a) = f(b)$; the output
+  \emph{is} the address --- given the content, it can be found again
+  without a directory or naming service.
+\end{itemize}
+\end{definition}
+
+\begin{theorem}[IICA composition]\label{thm:iica}
+Let $f_1, f_2, \dots, f_n$ be IICA morphisms. Then their composition
+$F = f_n \circ f_{n-1} \circ \cdots \circ f_1$ is an IICA morphism.
+\end{theorem}
+
+\begin{proof}
+\emph{Idempotency (determinism form):} $F$ is a deterministic function:
+the same $x$ always triggers the same chain of intermediate results
+$f_1(x),\, f_2(f_1(x)),\, \dots$ and produces the same final output
+$F(x)$. \emph{Immutability:} each intermediate result $f_i(\cdots)$ is
+fixed once computed, so the whole chain of intermediates is immutable.
+\emph{Content-addressability:}
+$a = b \Rightarrow f_1(a) = f_1(b) \Rightarrow \cdots \Rightarrow
+F(a) = F(b)$.
+\end{proof}
+
+\begin{remark}[The idempotence clause, precisely]\label{rem:iica-precise}
+Two comments make the theorem fully precise. (i) For compositions that
+are endomorphisms, algebraic idempotence $F(F(x)) = F(x)$ is not implied
+by the IICA axioms alone: the composition of two idempotent endomorphisms
+need not be idempotent (e.g., the linear maps
+$A = \left[\begin{smallmatrix}1&1\\0&0\end{smallmatrix}\right]$ and
+$B = \left[\begin{smallmatrix}1&0\\1&0\end{smallmatrix}\right]$ satisfy
+$A^2 = A$, $B^2 = B$, but $AB = \left[\begin{smallmatrix}2&0\\0&0\end{smallmatrix}\right]$
+is not idempotent). The determinism form is therefore the correct general
+statement. (ii) The platform's pipelines (Book~II,
+Section~\ref{sec:pipeline}) are
+built from hash stages (determinism form, with type changes) and bitwise
+Boolean stages (algebraic idempotents acting on the fixed plane, which
+commute with each other). Compositions of commuting idempotents are
+idempotent, since $(fg)(fg) = fgfg = ffgg = fg$; hence for every pipeline
+actually used, the composition is idempotent in the strongest sense
+available for its type signature. The principle of Book~II is stated in
+exactly that form.
+\end{remark}
+
+% =============================================================================
+
+\section{Finite Markov Chains}\label{sec:prelim-markov}
+
+Chapter~11 uses the elementary theory of Markov chains with finite state
+space.
+
+\begin{definition}[Markov chain]\label{def:markov}
+Let $S$ be a finite set of states. A (time-homogeneous) \emph{Markov chain}
+on $S$ is a family of transition probabilities $P(y \mid x) \ge 0$ with
+$\sum_y P(y \mid x) = 1$, so that
+$\Pr[x_{s+1} = y \mid x_0,\dots,x_s] = P(y \mid x_s)$. The chain is
+\emph{of order $w$} if the transition depends on the last $w$ states. A
+probability distribution $\pi$ is \emph{stationary} if
+$\pi(y) = \sum_x \pi(x) P(y \mid x)$. A chain is \emph{bipartite of period
+$2$} if the state space splits into two parts $S = S_0 \sqcup S_1$ with all
+transitions going from one part to the other; then the two-step restriction
+$P^2|_{S_0}$ and $P^2|_{S_1}$ are Markov chains on the parts.
+\end{definition}
+
+For a finite observed sequence $(x_s)$, the maximum-likelihood estimate of
+the transition matrix of a first-order chain is
+$\mle(y \mid x) = n(x \to y) / n(x)$, where
+$n(x \to y) = \#\{s : x_s = x, x_{s+1} = y\}$ and
+$n(x) = \sum_y n(x \to y)$ (with $0/0 \defeq 0$). We also use the identity
+that the first-order estimate mixes all longer histories ending in $x$:
+\begin{equation}
+  \mle(y \mid x) \;=\; \sum_{U} \mle(U \mid x)\;\mle(y \mid U, x),
+\end{equation}
+where $U$ ranges over finite histories ending at $x$,
+$\mle(U \mid x) = n(U \to x)/n(x)$, and
+$\mle(y \mid U, x) = n(U \to x \to y)/n(U \to x)$; each occurrence of a
+transition $x \to y$ is counted exactly once by its unique history $U$, so
+the identity is exact. This is Proposition~\ref{prop:blind} in context.
+
+% =============================================================================

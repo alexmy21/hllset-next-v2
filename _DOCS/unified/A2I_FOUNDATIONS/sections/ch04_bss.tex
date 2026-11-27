@@ -1,0 +1,406 @@
+% =============================================================================
+% Chapter 4. Bell State Similarity and the HLL Category
+% =============================================================================
+\chapter{Bell State Similarity and the HLL Category}\label{ch:bss}
+
+Similarity between HLLSets is not a single number but a directed pair of
+numbers: how much of one fingerprint is contained in another, and how much
+of one lies outside the other. This chapter develops the pair, its exact
+identities, the threshold relations it induces, the category built from
+them, and the behavior of BSS under orthogonal decompositions of the plane.
+
+\section{Definition and Motivation}\label{sec:bss-def}
+
+\begin{definition}[Bell State Similarity]\label{def:bss}
+For HLLSets $A, B \subseteq \Om$ with $B \neq \varnothing$, the two
+components of the \emph{Bell State Similarity} are
+\begin{equation}
+  \BSS_{\tau}(A \to B) \;\defeq\; \frac{|A \cap B|}{|B|}
+  \qquad \text{(inclusion)},
+  \qquad
+  \BSS_{\rho}(A \to B) \;\defeq\; \frac{|A \setminus B|}{|B|}
+  \qquad \text{(exclusion)} .
+\end{equation}
+For $B = \varnothing$ set $\BSS_{\tau}(A \to \varnothing) \defeq 0$ and
+$\BSS_{\rho}(A \to \varnothing) \defeq 1$.
+\end{definition}
+
+The notation is directed: $A \to B$ asks ``how does $A$ sit relative to
+$B$?'' $\BSS_{\tau}(A \to B)$ is the fraction of $B$'s bits that are also
+in $A$ (coverage of $B$ by $A$); $\BSS_{\rho}(A \to B)$ is the fraction of
+$B$'s bits that are \emph{not} in $A$ (foreign material of $A$ relative to
+$B$). The name recalls the two components of a Bell state in quantum
+information, in the spirit of the founding paper \cite{astesj2026}; no
+quantum structure is claimed. The two numbers together give a complete
+directed picture, because $|A \cap B| + |A \setminus B| = |A \cap
+B| + |A \setminus B|$ counts the two disjoint pieces of $A$'s relation to
+$B$; see Proposition~\ref{prop:bss-props}.
+
+\begin{remark}[Published form with estimated cardinalities]\label{rem:published-bss}
+The published definition \cite{astesj2026} writes the same ratios with
+estimated cardinalities:
+$\BSS_{\tau}(A \to B) = |\widehat{A} \cap \widehat{B}| / |\widehat B|$ and
+$\BSS_{\rho}(A \to B) = |\widehat{A} \setminus \widehat{B}| / |\widehat B|$,
+using the HyperLogLog estimator of Definition~\ref{def:estimator}. Parts II--IV of the
+research program \cite{ewm,rings2026,causal2026} use exact popcounts; the
+two conventions coincide up to the estimator error of Proposition~\ref{prop:estimator}.
+The exact form is canonical here.
+\end{remark}
+
+\section{Exact Identities and Inequalities}\label{sec:bss-props}
+
+\begin{proposition}[BSS identities]\label{prop:bss-props}
+For HLLSets $A, B, C$:
+\begin{enumerate}[label=(\roman*),leftmargin=2.4em]
+\item $0 \le \BSS_{\tau}(A \to B) \le 1$ and
+  $0 \le \BSS_{\rho}(A \to B) \le 1$;
+\item (mass identity) if $B \neq \varnothing$,
+  \begin{equation}
+    \BSS_{\tau}(A \to B) + \BSS_{\rho}(A \to B) \;=\; \frac{|A|}{|B|};
+  \end{equation}
+  hence the sum is $\le 1$ exactly when $|A| \le |B|$, and equals $1$
+  exactly when $|A| = |B|$;
+\item (reversal duality)
+  $|B|\, \BSS_{\tau}(A \to B) = |A|\, \BSS_{\tau}(B \to A) = |A \cap B|$;
+\item (inclusion characterization) $\BSS_{\tau}(A \to B) = 1$ iff
+  $B \subseteq A$;
+\item (exclusion characterization) $\BSS_{\rho}(A \to B) = 0$ iff
+  $A \subseteq B$;
+\item (complement identity) if $B \neq \varnothing$,
+  $\BSS_{\tau}(A \to B) = 1 - \BSS_{\rho}(\neg A \to B)$ .
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) Both numerators count subsets of $B$, so they lie between $0$ and
+$|B|$. (ii) The sets $A \cap B$ and $A \setminus B$ are disjoint with union
+$A$, so $|A \cap B| + |A \setminus B| = |A|$; divide by $|B|$. (iii) is the
+same identity rearranged. (iv) $|A \cap B| = |B|$ happens iff every element
+of $B$ lies in $A$, i.e., $B \subseteq A$ (the two sets have the same size
+and one contains the other). (v) $|A \setminus B| = 0$ iff $A \subseteq B$.
+(vi) $\neg A \setminus B = B \setminus A$, so
+$\BSS_{\rho}(\neg A \to B) = |B \setminus A|/|B| = 1 - |A \cap B|/|B|$.
+\end{proof}
+
+\begin{remark}[Correction of the published bound]\label{rem:bss-correction}
+The published paper \cite{astesj2026} states
+``$\BSS_{\tau}(A \to B) + \BSS_{\rho}(A \to B) \le 1$ (with equality if
+$A \subseteq B$).'' By identity (ii) the sum equals $|A|/|B|$ exactly, so
+the published inequality holds precisely when $|A| \le |B|$ (equality iff
+$|A| = |B|$, not merely $A \subseteq B$). The corrected statement is
+identity (ii); it is what the morphism conditions of Section~4.3
+effectively use. This correction is audited in Appendix~C.
+\end{remark}
+
+\begin{corollary}[Jaccard relationship]\label{cor:jaccard}
+The classical Jaccard similarity is a symmetrized function of the
+$\tau$-component:
+\begin{equation}
+  J(A,B) \;\defeq\; \frac{|A \cap B|}{|A \cup B|}
+  \;=\;
+  \frac{\BSS_{\tau}(A \to B)\; \BSS_{\tau}(B \to A)}
+       {\BSS_{\tau}(A \to B) + \BSS_{\tau}(B \to A)
+        - \BSS_{\tau}(A \to B)\; \BSS_{\tau}(B \to A)} .
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+Write $s_{AB} = |A \cap B|/|B|$ and $s_{BA} = |A \cap B|/|A|$. Then
+$|A| = |A\cap B|/s_{BA}$ and $|B| = |A \cap B|/s_{AB}$; substituting into
+$J = |A\cap B|/(|A| + |B| - |A \cap B|)$ and cancelling $|A \cap B|$
+yields the display.
+\end{proof}
+
+\section{Threshold Relations and the Category $\mathsf{HLL}(\tau,\rho)$}\label{sec:hll-cat}
+
+\begin{definition}[Threshold relation]\label{def:threshold}
+Fix thresholds $(\tau,\rho)$ with $0 \le \rho < \tau \le 1$. Write
+$A \rightsquigarrow B$ (``$A$ covers $B$ within tolerance'') iff
+\begin{equation}
+  \BSS_{\tau}(A \to B) \;\ge\; \tau
+  \qquad\text{and}\qquad
+  \BSS_{\rho}(A \to B) \;\le\; \rho .
+\end{equation}
+\end{definition}
+
+The two conditions together say: $A$ supplies at least a $\tau$-fraction of
+$B$'s structure, while injecting at most a $\rho$-fraction of foreign
+structure. Since $\rho < \tau$, an admissible arrow can never be too
+``polluted.''
+
+\begin{proposition}[Reflexivity and failure of transitivity]\label{prop:transitivity}
+For any $(\tau,\rho)$ with $\rho < \tau$:
+\begin{enumerate}[label=(\roman*),leftmargin=2.4em]
+\item $A \rightsquigarrow A$ for every nonempty $A$
+  ($\BSS_{\tau}(A \to A) = 1$, $\BSS_{\rho}(A \to A) = 0$);
+\item the relation is \emph{not} transitive in general: there exist
+  $A, B, C$ with $A \rightsquigarrow B$ and $B \rightsquigarrow C$ but not
+  $A \rightsquigarrow C$;
+\item transitivity holds along a chain $A \supseteq B \supseteq C$ when
+  $|A| \le |C|/\tau$: if $A \supseteq B \supseteq C$ then
+  $\BSS_{\tau}(A \to C) = |C|/|C| = 1$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) Immediate from the definition. (ii) Take
+$A = \{1,2,3\}$, $B = \{1,2,3,4,5\}$, $C = \{1,2,3,4,5,6,7,8,9\}$ and
+$\tau = 0.55$, any $\rho < \tau$. Then
+$\BSS_{\tau}(A \to B) = 3/5 = 0.6 \ge \tau$ and
+$\BSS_{\tau}(B \to C) = 5/9 \approx 0.556 \ge \tau$, both with zero
+exclusion, while $\BSS_{\tau}(A \to C) = 3/9 = 1/3 < \tau$. (iii) If
+$A \supseteq B \supseteq C$ then $A \cap C = C$ and
+$\BSS_{\tau}(A \to C) = 1$.
+\end{proof}
+
+Because the relation is reflexive but not transitive, the pair
+$(\text{HLLSets}, \rightsquigarrow)$ is a directed graph, not a category.
+The published paper calls it a category \cite{astesj2026}; the correct
+completion is standard.
+
+\begin{definition}[The path category $\mathsf{HLL}(\tau,\rho)$]\label{def:hllcat}
+The category $\mathsf{HLL}(\tau,\rho)$ has:
+\begin{itemize}[leftmargin=2em,itemsep=0pt]
+\item \emph{objects}: HLLSets $X \subseteq \Om$;
+\item \emph{morphisms} $A \to B$: finite paths
+  $A = X_0 \rightsquigarrow X_1 \rightsquigarrow \cdots
+  \rightsquigarrow X_k = B$ of admissible arrows
+  ($k \ge 1$), together with, for $A = B$, the identity path of length
+  $0$;
+\item \emph{composition}: concatenation of paths; the identity is the
+  empty path.
+\end{itemize}
+\end{definition}
+
+Concatenation is associative and unital by construction, so
+$\mathsf{HLL}(\tau,\rho)$ is a genuine category (the free category on the
+admissible-arrow graph). An admissible arrow is a morphism of length one.
+This is the rigorous reading of the published ``HLL category'': the
+admissible arrows are the generators, and paths are the semantic relations
+obtained by chaining coverage judgments. Whenever the arrow
+$A \rightsquigarrow B$ itself exists it is the canonical morphism
+$A \to B$, and it is exactly the published morphism
+$A \xrightarrow{(\tau,\rho)} B$ \cite{astesj2026}.
+
+\section{$\epsilon$-Isometries Between Hash Worlds}\label{sec:isometry}
+
+Different systems may use different inscription maps (different hashes,
+different plane sizes, different modalities). The founding paper's
+applications --- federated exchange, cross-modal translation, version
+migration \cite{astesj2026} --- rest on the following comparison notion.
+
+\begin{definition}[$\epsilon$-isometry]\label{def:isometry}
+Let $L = P(\Om)$ and $L' = P(\Om')$ be two HLLSet lattices with BSS
+components $\BSS, \BSS'$. A bijection $f : L \to L'$ is an
+\emph{$\epsilon$-isometry} if for all $A, B \in L$,
+\begin{equation}
+  \bigl|\BSS'_{\tau}(f(A) \to f(B)) - \BSS_{\tau}(A \to B)\bigr| \le \epsilon
+  \quad\text{and}\quad
+  \bigl|\BSS'_{\rho}(f(A) \to f(B)) - \BSS_{\rho}(A \to B)\bigr| \le \epsilon .
+\end{equation}
+\end{definition}
+
+The claim of the founding paper, stated here as a working hypothesis rather
+than a theorem, is: \emph{the concept lattice of a token stream --- the
+incidence structure of which fingerprints cover which --- is approximately
+invariant under changes of the inscription map, up to a small
+$\epsilon$}. If true, HLLSet lattices built with different hashes are
+$\epsilon$-isometric in the above sense, and everything computed in one
+world transfers to another with error $O(\epsilon)$. The categorical
+target that would make this precise (geometric morphisms between sheaf
+toposes, the Universal Bridge) is Chapter~12; the operational bridge is
+Book~II, Section~\ref{sec:bridge}.
+
+\section{Orthogonal Decompositions and Channel Additivity}\label{sec:channels}
+
+\begin{definition}[Orthogonal decomposition]\label{def:orthogonal}
+A decomposition $\Om = \Om_1 \sqcup \cdots \sqcup \Om_q$ into disjoint
+bit ranges (\emph{channels}) induces, for every HLLSet $X$, the channel
+components $X_n \defeq X \cap \Om_n$ and the orthogonal decomposition
+\begin{equation}
+  X \;=\; X_1 \sqcup X_2 \sqcup \cdots \sqcup X_q,
+  \qquad
+  |X| \;=\; |X_1| + |X_2| + \cdots + |X_q| .
+\end{equation}
+A family of HLLSets is \emph{orthogonal} (or channel-disjoint) if its
+members lie in pairwise disjoint channels. The reference implementation
+uses $q = 3$ channels: the 1-, 2-, and 3-gram ranges with gates
+$G_1, G_2, G_3$ (Book~II, Section~\ref{sec:channels-arch}).
+\end{definition}
+
+\begin{proposition}[Channel additivity]\label{prop:channel-bss}
+Let $A = A_1 \sqcup \cdots \sqcup A_q$ and $B = B_1 \sqcup \cdots \sqcup
+B_q$ with $A_n, B_n \subseteq \Om_n$. Then all cross terms vanish:
+\begin{equation}
+  A \cap B \;=\; (A_1 \cap B_1) \sqcup \cdots \sqcup (A_q \cap B_q),
+\end{equation}
+the BSS components are the convex combinations
+\begin{equation}
+  \BSS_{\tau}(A \to B) \;=\; \sum_{n=1}^{q} w_n\,
+  \BSS_{\tau}(A_n \to B_n),
+  \qquad
+  w_n \;\defeq\; \frac{|B_n|}{|B|},
+\end{equation}
+with $\sum_n w_n = 1$ (and likewise for $\BSS_{\rho}$), and the DRN
+components of Chapter~5 are channel-additive:
+$N = N_1 \sqcup \cdots \sqcup N_q$, $D = D_1 \sqcup \cdots \sqcup D_q$,
+$R = R_1 \sqcup \cdots \sqcup R_q$, and
+\begin{equation}
+  |N| - |D| \;=\; \sum_{n=1}^{q} \bigl(|N_n| - |D_n|\bigr) .
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+For $n \neq m$, $A_n \cap B_m \subseteq \Om_n \cap \Om_m = \varnothing$,
+so all cross terms vanish and the intersection decomposes as displayed.
+Dividing by $|B|$ gives
+$\BSS_{\tau}(A \to B) = \sum_n |A_n \cap B_n|/|B|
+= \sum_n (|B_n|/|B|)\,(|A_n \cap B_n|/|B_n|)$; the same computation holds
+for the exclusion component. The DRN identities follow from the same
+disjointness applied to the three differences of Definition~\ref{def:drn}.
+\end{proof}
+
+\begin{remark}[Register decomposition: the second orthogonal splitting]\label{rem:register-decomposition}
+The orthogonal decomposition of Definition~\ref{def:orthogonal} has a
+second canonical instantiation, finer than the n-gram channels and in a
+sense stronger. The register realization of the plane
+(Definition~\ref{def:registers}) partitions $\Om$ into the $m = 1024$
+\emph{register slices}
+\begin{equation}
+  R_i \;\defeq\; \{ i\cdot b,\ i\cdot b+1,\ \dots,\ i\cdot b+b-1 \},
+  \qquad
+  \Om \;=\; R_0 \sqcup R_1 \sqcup \cdots \sqcup R_{m-1},
+\end{equation}
+each a range of $b = 32$ consecutive bits. Every HLLSet therefore
+decomposes into $m$ \emph{partial HLLSets}
+\begin{equation}
+  X \;=\; \bigsqcup_{i=0}^{m-1} (X \cap R_i),
+\end{equation}
+one per register. The orthogonality here is \emph{structural in the
+strongest sense}: a bit belongs to exactly one register, so two register
+slices can never intersect --- $X \cap R_i$ and $Y \cap R_j$ have empty
+intersection for $i \neq j$ for \emph{all} HLLSets $X, Y$, independently
+of any hash assignment. By contrast, two measurement views that share a
+bit range (for example, a 1-gram HLLSet and a 2-gram HLLSet built over
+the same full plane without the gates $G_1, G_2, G_3$) may have nonempty
+intersection through a cross-order hash collision; no collision of any
+kind is possible across registers. Proposition~\ref{prop:channel-bss}
+therefore applies verbatim with $q = 1024$ channels: register-wise BSS is
+the convex combination with weights $w_i = |B \cap R_i|/|B|$, and the DRN
+components are register-additive,
+\begin{equation}
+  |N| - |D| \;=\; \sum_{i=0}^{m-1}
+  \bigl(|N \cap R_i| - |D \cap R_i|\bigr) .
+\end{equation}
+The register slices are exactly the data of the HyperLogLog estimator:
+the register value $\rho_i(X)$ of Definition~\ref{def:regvals} is the
+highest occupied bit of the partial HLLSet $X \cap R_i$, so the estimator
+of Definition~\ref{def:estimator} is a function of the $m$ register
+slices. The strength is bought at a price: register slices carry no
+token-level information. A partial HLLSet $X \cap R_i$ records only which
+positions of register $i$ are occupied --- the register value $\rho_i(X)$
+is precisely the maximal information a register retains --- and it cannot
+be materialized back into the tokens that set those bits. Splitting by
+register adds no reconstruction power, because a register slice is just a
+$b$-bit window of the plane with no cross-view evidence about token
+structure. Splitting by n-gram order, by contrast, creates the redundancy
+that materialization exploits: the same token stream is measured
+independently at orders 1, 2, and 3, and the 3-gram evidence resolves
+almost all 1-gram ambiguities through the LUT (Book~II,
+Section~\ref{sec:channels-arch}). In short: registers give the
+\emph{stronger} orthogonal basis --- collision-free across slices --- but
+the \emph{weaker} semantics, serving estimation only; n-gram channels
+give the \emph{weaker} orthogonal basis but the \emph{stronger}
+semantics, since they are what allow an HLLSet to be materialized into
+original tokens. The two splittings are complementary partitions of the
+plane (their refinement is the splitting by register $\times$ channel),
+and the implementation uses each for what it is good at: the channel
+gates for measurement and materialization, the register slices for the
+estimator statistics and per-register diagnostics (Book~II,
+Section~\ref{sec:channels-arch}).
+\end{remark}
+
+\begin{remark}[Token nesting vs.\ bit orthogonality]\label{rem:nesting}
+The channels are orthogonal in the image (bit space), while the token
+structures they measure are nested in the preimage: a shared 3-gram
+contains a shared 2-gram and shared 1-grams, so token-level relational
+overlap implies element overlap --- but not conversely. A shared element
+in different contexts has empty 2- and 3-gram \emph{token}
+intersections, and therefore, under the gated disjoint channels, empty
+2- and 3-gram \emph{bit} intersections as well (this is the exact
+disjointness certificate of Proposition~\ref{prop:disjoint-cert}, whose
+only error mode is a false positive). Strictly speaking, the bit-level
+claim presumes the gates: if the 1-, 2-, and 3-gram views of an HLLSet
+were built over the same ungated plane --- sharing the same bit ranges
+and registers --- a cross-order hash collision could in principle make
+two order channels share a bit. Such an overlap is exceptionally rare:
+for occupancies $o_1$ and $o_2$ it has expected size $o_1 o_2 / N$, the
+same count as the fake overlap of Proposition~\ref{prop:fake-overlap}.
+The nesting information lives in the LUT (Book~II,
+Section~\ref{sec:lut}); the bitmasks provide three independent
+coordinates.
+\end{remark}
+
+\section{Error Narrowing Under Orthogonality}\label{sec:error-narrowing}
+
+The orthogonality of channels turns BSS into independent observables and
+narrows error in two ways. Both statements below are formal under the
+uniform-hashing convention (Remark~3.1).
+
+\begin{proposition}[Exact disjointness certificate]\label{prop:disjoint-cert}
+If $A$ and $B$ share no $n$-gram token, then $A_n \cap B_n =
+\varnothing$ \emph{exactly} (deterministically). Contrapositively,
+\begin{equation}
+  A_n \cap B_n = \varnothing
+  \;\Longrightarrow\;
+  \text{$A$ and $B$ share no $n$-grams,}
+\end{equation}
+with zero false negatives: the only error mode of the bitwise intersection
+is a false positive (a hash collision between distinct $n$-grams).
+\end{proposition}
+
+\begin{proof}
+Inscription is deterministic (Definition~3.2): a shared token sets the same
+bits in both fingerprints. Hence disjoint fingerprints cannot come from a
+shared token. A nonempty bitwise intersection either comes from a genuinely
+shared token (true positive) or from two distinct tokens hashed to the same
+patch (collision false positive); there is no mechanism for a false
+negative.
+\end{proof}
+
+\begin{proposition}[Multiplicative narrowing of fake overlap]\label{prop:fake-overlap}
+Let channels $\Om_1,\dots,\Om_q$ have sizes $m_n$, and let $A, B$ have
+channel occupancies $o_{A,n} = |A_n|$, $o_{B,n} = |B_n|$, with no genuine
+$n$-gram overlap. Under uniform hashing, the expected number of fake
+( colliding) overlaps in channel $n$ is $o_{A,n} o_{B,n}/m_n$; the
+aggregate expected fake overlap is
+\begin{equation}
+  \sum_{n=1}^{q} \frac{o_{A,n}\, o_{B,n}}{m_n},
+\end{equation}
+and the probability that \emph{all} channels simultaneously show fake
+overlap (the joint agreement test) is
+\begin{equation}
+  \varepsilon \;=\; \prod_{n=1}^{q} \varepsilon_n,
+  \qquad
+  \varepsilon_n \;\approx\; \frac{o_{A,n}\, o_{B,n}}{m_n},
+\end{equation}
+which narrows multiplicatively, because disjoint channels use disjoint
+ranges of a random hash and are therefore independent.
+\end{proposition}
+
+\begin{proof}
+There are $o_{A,n} o_{B,n}$ ordered pairs of one bit from $A_n$ and one
+from $B_n$; under uniform hashing each pair collides with probability
+$1/m_n$, and linearity of expectation gives the per-channel count. The
+joint test requires a fake overlap in every channel; independence of the
+disjoint hash ranges gives the product (using the per-channel fake-overlap
+probabilities $\varepsilon_n$).
+\end{proof}
+
+The trade-off --- orthogonality costs per-channel resolution, so channel
+sizes must be budgeted against expected occupancy --- is an engineering
+decision treated in Book~II (Remark~\ref{rem:bitbudget}). The formal
+content relevant to
+Book~I is only the two certificates above.
+
+% =============================================================================

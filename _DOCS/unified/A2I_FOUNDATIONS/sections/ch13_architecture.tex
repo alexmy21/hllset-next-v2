@@ -1,0 +1,377 @@
+% =============================================================================
+% Chapter 13. The A2I Architecture: Principles and Components
+% =============================================================================
+\chapter[Principles and Components]{The \AII Architecture: Principles and
+Components}\label{ch:architecture}
+
+Book~II gives the operational layer in condensed form. Everything in this
+chapter is grounded in Book~I: the principles are the engineering readings
+of theorems already proved, and the components are concrete realizations of
+the abstract objects (plane, LUT, DRN, ring basis, atlas). This chapter
+consolidates the Emerging World Models document \cite{ewm} and the
+operational parts of \cite{rings2026,causal2026}.
+
+\section{Four Design Principles}\label{sec:principles}
+
+\begin{principle}[Emergent Ontology]\label{prin:emergence}
+The elements of an \AII system are not defined a priori. They emerge from
+the accumulation of measurement interactions. An element is \emph{what
+persists} across repeated observation.
+\end{principle}
+
+\begin{principle}[IICA Relations]\label{prin:iica}
+Every relation between elements is an IICA morphism
+(Definition~\ref{def:iica}):
+Idempotent, Immutable, Content-Addressed. Composition of IICA morphisms
+is IICA (Theorem~\ref{thm:iica}, in the precise form of
+Remark~\ref{rem:iica-precise}). This single
+theorem eliminates the need for coordination, consensus, or naming at any
+scale of system composition.
+\end{principle}
+
+\begin{principle}[Ashby--Bootstrap Correspondence]\label{prin:ashby}
+Ashby's Requisite Variety Law \cite{ashby1952} implies that connected
+systems must match in representational capacity. When cardinalities are
+mismatched, \AII resolves the imbalance not by reducing capacity but by
+\emph{bootstrap permutation} --- multiplying measurements to expand the
+effective cardinality of the smaller system until it matches the larger.
+\end{principle}
+
+\begin{principle}[Noether Evolution]\label{prin:noether}
+In an \AII system, every symmetry of the measurement regime yields a
+conserved quantity. Structural change is governed by conservation laws,
+not by gradient descent: the system evolves by redistributing information
+across the lattice while preserving global invariants. The formal content
+is Chapter~5: the DRN decomposition, the Noether steering law
+(Theorem~\ref{thm:noether}), the union invariant
+(Theorem~\ref{thm:union}), and the jet hierarchy
+(Proposition~\ref{prop:jet}).
+\end{principle}
+
+\begin{remark}[Why ``emerging''?]\label{rem:emerging}
+``Emerging'' signals three properties that distinguish \AII from
+classical world models \cite{ewm}. \emph{Ontological emergence:} the
+identity of an element is recognized when a measurement pattern stabilizes
+across repeated observations, not assigned by a designer. \emph{Structural
+emergence:} relations are computed as IICA morphisms between
+content-addressed fingerprints, not wired by an architect. \emph{
+Evolutionary emergence:} the system continuously reorganizes as new
+measurements arrive and the novelty/retention balance shifts --- evolution
+is structural (governed by conservation laws), not parametric.
+\end{remark}
+
+\section{Emergent Ontology and the LUT}\label{sec:lut}
+
+\begin{definition}[Measurement event; element]\label{def:measurement}
+A \emph{measurement event} at time $t$ is a pair $(t_i, p_i)$ where
+$t_i \in \mathcal T$ is a token and $p_i = h(t_i) \in \Om$ its patch
+assignment (Definition~3.2). An \emph{element} is a token $t$ whose
+accumulated term frequency $\mathrm{TF}(t)$ exceeds an emergence threshold
+$\theta_e$ and whose temporal distribution across layers is non-uniform
+(it has a ``lifetime,'' not a single appearance):
+\begin{equation}
+  e \in \mathcal E
+  \;\Longleftrightarrow\;
+  \sum_{i=0}^{K} \mathrm{TF}_i(t) > \theta_e
+  \;\;\land\;\;
+  \exists\, i,j : \mathrm{TF}_i(t) \gg \mathrm{TF}_j(t) .
+\end{equation}
+The element set $\mathcal E$ is not fixed: it grows as tokens accumulate
+measurements and contracts as tokens fade.
+\end{definition}
+
+The \emph{Lookup Table} (LUT) is the system's ontology at any moment: a
+monotonic CRDT mapping each hash bucket to the tokens observed there with
+their term frequencies. It is the inverse image of the inscription map
+(Definition~\ref{def:collision}'s ambiguity data) with statistics attached. A new token
+does not need to be ``added to the vocabulary'': it is hashed, its bit is
+set, and its LUT entry is created or incremented. The provenance-scoped
+discipline of Section~6.6 (original versus virtual records, scope
+\texttt{original}/\texttt{virtual}/\texttt{both}) is implemented by the
+LUT layers.
+
+\section{The IICA Pipeline}\label{sec:pipeline}
+
+In the reference implementation, the full measurement pipeline is an IICA
+composition (Theorem~\ref{thm:iica}):
+\begin{equation}
+\begin{aligned}
+& \text{Tokens} \xrightarrow{h_1} \text{Token Hashes (u64)}
+  \xrightarrow{h_2} \text{Bit Positions}
+  \xrightarrow{h_3} \text{Bridge HLLSet} \\
+& \quad \xrightarrow{h_4} \text{Materialized Tokens}
+  \xrightarrow{h_5} \cdots
+\end{aligned}
+\end{equation}
+Each $h_i$ is a MurmurHash3-based stage. The composition has the three
+consequences that define the platform's operating model: (i) \emph{no
+consensus protocols} --- two nodes ingesting the same tokens produce
+identical HLLSets, and the lattice converges by construction
+(Theorem~\ref{thm:union}
+is the convergence proof); (ii) \emph{no versioning} --- HLLSets are
+immutable, ``version $n+1$'' is a new HLLSet with a new CID, and the old
+one remains valid and addressable; (iii) \emph{no naming} --- every
+HLLSet's CID is its SHA-1 hash (Definition~\ref{def:cid}); no directory or
+registry
+is needed. \emph{Arbitrary nesting:} a swarm of $N$ robots with $M$
+sensors each produces $N \times M$ IICA pipelines whose composition at the
+command post is IICA --- the theory does not change, only the scale.
+
+\begin{remark}[R-links: morphisms as objects]\label{rem:rlinks}
+A critical structural feature is that IICA morphisms between elements are
+themselves elements. The R-link $R_{AB} = A \cap B$ is both a morphism
+from $A$ to $B$ (it captures the structural overlap relating them) and an
+object (an HLLSet with its own CID, composable with further
+intersections). Proposition~\ref{prop:heyting} identifies R-links as pullbacks over the
+subobject classifier; the self-referential property --- morphisms as
+objects --- is the structural signature of a category that can model its
+own relations.
+\end{remark}
+
+\section{Bootstrap Permutation}\label{sec:bootstrap}
+
+\begin{definition}[Bootstrap permutation]\label{def:bootstrap}
+Let $\Pi = \{\pi_1,\dots,\pi_k\}$ be a family of permutations on token
+sequences. Given a token stream $S = (t_1,\dots,t_n)$, the
+\emph{bootstrapped measurement} is
+\begin{equation}
+  H_{\Pi}(S) \;\defeq\; \bigoplus_{j=1}^{k} H(\pi_j(S))
+  \;=\; \bigcup_{j=1}^{k} H(\pi_j(S)),
+\end{equation}
+where $H(\pi_j(S))$ is the HLLSet of the permuted stream and the
+combination is bitwise OR. Each permutation produces a different ``view''
+of the same stream; the union of views is a richer measurement --- multiple
+bit positions per original token, finer discrimination, better
+materialization fidelity.
+\end{definition}
+
+\begin{remark}[Omar Khayyam's bootstrap]\label{rem:khayyam}
+This principle --- precision through multiplication of primitive
+measurements --- has a striking historical precedent \cite{ewm}. In 1079,
+Omar Khayyam reformed the Persian solar calendar using only an astrolabe
+and naked-eye observations --- instruments orders of magnitude cruder
+than those of 19th-century European astronomers --- yet achieved an error
+of one day in about 5{,}000 years, better than the Gregorian calendar's
+one day in 3{,}330 years. The secret was not instrument quality but
+measurement multiplication: many nights over many years, and statistical
+convergence of many primitive views. Bootstrap permutation is the same
+idea in the measurement-theoretic domain: the family of n-gram views
+replaces the family of nightly observations, and the HLLSet union replaces
+the calendar average.
+\end{remark}
+
+\section{n-Grams as Bootstrap}\label{sec:ngrams}
+
+In the current implementation the bootstrap family is the n-gram
+tokenizer: for a stream $(t_1, t_2, t_3, t_4, \ldots)$, the 2-gram view is
+$((t_1,t_2), (t_2,t_3), (t_3,t_4), \ldots)$ and the 3-gram view is
+$((t_1,t_2,t_3), (t_2,t_3,t_4), \ldots)$, with boundary padding. Each
+n-gram is hashed as a compound token, producing a distinct set of bit
+positions.
+
+\begin{proposition}[n-Gram cardinality expansion]\label{prop:ngram}
+A vocabulary of $|V|$ tokens, measured with n-grams up to order $K$,
+produces up to $\sum_{n=1}^{K} |V|^n$ distinct measurement points. For
+$|V| = 80{,}000$ and $K = 3$ this is approximately
+$5.12 \times 10^{14}$ possible n-gram tokens, massively exceeding the
+$32{,}768$ HLLSet bit positions.
+\end{proposition}
+
+The bootstrap permutation thereby bridges the cardinality gap in both
+directions: a vocabulary ``too small'' relative to the plane is expanded
+through n-gram composition; a vocabulary ``too large'' is aggregated
+through hash collisions into the fixed bit space. The balance is achieved
+by measurement multiplication, not cardinality reduction. General
+bootstrap families (skip-grams, convolutional windows, spectral
+permutations, random projections, cross-modal bootstraps) are design
+parameters of the system; the family choice determines what patterns the
+system can recognize, exactly as architecture selection does in neural
+networks.
+
+\section{Orthogonal Channels and the Dual Presentation}\label{sec:channels-arch}
+
+The n-gram bootstrap has a structural refinement: the 1-, 2-, and 3-gram
+views are hashed into \emph{pairwise disjoint} bit ranges. Within every
+HLLSet, $H_1 \cap H_2 = H_1 \cap H_3 = H_2 \cap H_3 = \varnothing$, so
+\begin{equation}
+  H \;=\; H_1 \sqcup H_2 \sqcup H_3,
+  \qquad
+  |H| \;=\; |H_1| + |H_2| + |H_3|,
+\end{equation}
+where $H_n = H \cap G_n$ and $G_n$ is the global order-$n$ gate (bit-range
+mask). This is the orthogonal decomposition of Definition~\ref{def:orthogonal} with $q=3$;
+its formal consequences are Proposition~\ref{prop:channel-bss} (channel
+additivity of BSS and DRN),
+Proposition~\ref{prop:disjoint-cert} (exact disjointness certificates),
+and Proposition~\ref{prop:fake-overlap} (multiplicative error
+narrowing).
+
+The same additivity machinery has a second, register-level
+instantiation. The plane splits into the $m = 1024$ register slices
+$R_i$ of Definition~\ref{def:registers}, giving $1024$ partial HLLSets
+$X \cap R_i$ whose disjointness is structural in the strongest sense: a
+bit lies in exactly one register, so two register slices can never
+intersect --- a cross-register intersection is impossible for any two
+HLLSets, with no hash collision of any kind possible across registers,
+whereas two measurement views sharing a bit range (say, a 1-gram HLLSet
+and a 2-gram HLLSet over the same ungated plane) may intersect through a
+cross-order collision (Remark~\ref{rem:register-decomposition}). The
+register values $\rho_i(X)$ of the HyperLogLog estimator are exactly the
+register-slice statistics. The two splittings are complementary rather
+than interchangeable: register slices serve estimation only --- they
+carry no token-level information and cannot be decompiled into original
+tokens --- while the n-gram channels carry the redundancy that makes
+materialization possible. The production profile therefore keeps the
+three channel gates for measurement and materialization; register
+slicing is available for per-register statistics, per-register DRN, or
+register-level diagnostics, and the two splittings commute.
+
+The 3-gram channel is
+nearly deterministic: for almost every set bit $b \in H_1$ the 3-gram
+evidence reduces the LUT candidate set to a singleton, so materialization
+is the evaluation of a partial section; only on the ambiguity set
+$\{b : |\phi^{-1}(b)| > 1\}$, of collision measure $\sim 10^{-5}$, is a
+local repair needed (TF ranking or local De Bruijn). The materializer is
+thereby demoted from pipeline stage to exception handler; the lattice
+dynamics (BSS, DRN, N-steering) never require it.
+
+\begin{remark}[Bit-budget trade-off]\label{rem:bitbudget}
+Orthogonality costs resolution: each channel receives only a fraction of
+the $32{,}768$ bits, so per-channel collision rates are higher than in a
+shared space. The near-optimal allocation equalizes density, $m_n$
+proportional to the expected occupancy of order $n$. For streaming
+measurement the three occupancies are comparable and an equal split is
+adequate; for corpus-scale 3-gram accumulation the 3-gram channel
+saturates first and deserves a larger range.
+\end{remark}
+
+\begin{definition}[Adjacency matrix; dual presentation]\label{def:am}
+Let $\mathcal L$ be the node's LUT registration order of \emph{active
+encodings}. The \emph{adjacency matrix} (AM) has rows and columns indexed
+by $\mathcal L$ and two channels: $A^{\mathrm{co}}$ (co-occurrence of
+encodings in one HLLSet, undirected) and $A^{\mathrm{seq}}$ (succession in
+the materialized order, directed: cell $(i,j)$ is the weight of column $j$
+following row $i$). The AM is the \emph{encoding-level projection} of the
+lattice history --- the I/O shadow of Chapter~11, Section~11.7. The two
+presentations (lattice/ring and AM) advance on the same commit boundary,
+but only the lattice presentation reasons (Theorem~\ref{thm:gossip}).
+\end{definition}
+
+\section{Temporal Pyramid and [UM]-Net}\label{sec:pyramid-arch}
+
+The \emph{temporal pyramid} is the operational realization of
+Definition~\ref{def:pyramid}: a configurable $K$-layer compression stack (default
+$K = 7$: second, minute, hour, day, week, month, year). Each layer
+$L_i$ accumulates all measurement events in its window by monotonic union;
+at window boundaries the layer cascades into the next coarser layer
+($L_{i+1} \leftarrow L_{i+1} \cup L_i$, then $L_i$ resets). Compression
+ratios range from $60:1$ (seconds $\to$ minutes) to $12:1$ (months
+$\to$ years); seven layers compress approximately $3.15 \times 10^7$
+seconds into one year-layer HLLSet. Theorem~\ref{thm:union} guarantees the system
+state $H_{\mathrm{system}} = \bigcup_i L_i$ is monotone and convergent.
+
+A \textbf{[UM]} (unified model) is the concrete implementation of one
+\AII node: a processor that receives a stream of materialized encodings
+from the external environment \texttt{[E]}, ingests them into its internal
+HLLSet lattice, and materializes the result back to a disambiguated
+encoding stream for downstream consumption:
+\begin{equation}
+  \text{[UM]} \;=\;
+  \text{(encodings)} \xrightarrow{\text{ingest}} \{\text{HLLSets}\}
+  \xrightarrow{\text{materialize}} \text{(encodings)} .
+\end{equation}
+Each stage (hashing, union, LUT projection) is IICA; the node as a whole
+is IICA \emph{between commits}. State changes occur only at commit events
+(Definition~5.1). A \textbf{[UM]-Net} is a directed graph $G = (A,E)$ of
+[UM] nodes connected by fire-and-forget edges; convergence is guaranteed
+by IICA and CRDT union at confluence nodes. Cycles are not prohibited: a
+recurrent loop $a \to \cdots \to a$ is a short-term memory structure
+resolved by temporal separation --- $\mathrm{out}_a(t)$ feeds back as
+$\mathrm{in}_a(t+k)$ after $k$ ingestion steps, so each pass produces a
+new observation at a later time, not a re-entry of the same data.
+
+\section{Rank Algebra}\label{sec:rank}
+
+Learning in \AII is \emph{rank rearrangement}: HLLSets are immutable
+(IICA); only their relevance to the current context changes.
+
+\textbf{TF is stored. Rank is derived.} The term-frequency vector
+(TF-Vec) is a shared, monotonic CRDT of $32{,}768$ f64 values --- one per
+bit position --- updated only during ingestion. Rank is computed locally
+from TF at query time and never persisted in the protocol. The separation
+has two consequences: TF requires the same token base for comparison (it
+is hash-function-dependent), while rank is hash-function-agnostic and
+meaningful across domains connected by the Universal Bridge; and an HLLSet
+created years ago can rise in relevance today because the TF-Vec evolved
+around it --- the HLLSet itself never changed.
+
+\textbf{Five-level rank propagation.} Rank propagates from raw token
+frequency to compound lattice operations through five compositional
+levels, each aggregating the signal from below via a pluggable monotone
+function:
+\begin{center}
+\small
+\begin{tabular}{@{}ccl@{}}
+\toprule
+\textbf{Level} & \textbf{Function} & \textbf{Definition} \\
+\midrule
+5. Compound HLLSet rank & $L, M$ & $L(\max\{R_i\})$ for union,
+                                    $M(\min\{R_i\})$ for intersection \\
+4. HLLSet rank           & $K$     & $K(\text{degree in lattice DAG})$ \\
+3. Register rank         & $H$     & $H(\{\text{bit-R}[tz] \mid tz \in 0..31\})$ \\
+2. Bit rank              & $G$     & $G(\{\text{token-R} \mid \text{tokens hashing to } (r,tz)\})$ \\
+1. Token rank            & $F$     & $F(\mathrm{TF})$ --- rank from token frequency \\
+\bottomrule
+\end{tabular}
+\end{center}
+Levels 1--3 operate within a single HLLSet; level 4 lifts to the lattice
+DAG (a HLLSet's structural importance is its degree in the intersection
+graph); level 5 composes ranks across lattice operations (union takes the
+maximum, intersection the minimum). The Forth DSL serves as the canonical
+AST unifying all backends (Lua simulation, Rust native, Verilog FPGA), and
+the Forth dictionary is the \emph{only} component that learns: the
+tokenizer and materializer are deterministic functions; the dictionary
+assigns ranks. A rank adjustment is a structural change --- which HLLSet
+drives action --- without any parametric change to the HLLSets themselves,
+satisfying Principle~4.
+
+\section{The Universal Bridge}\label{sec:bridge}
+
+The \emph{Universal Bridge} translates representations between hash
+worlds: format each bit position of the source as a token and re-hash it
+into the target space (the direct image), with materialization back
+through the source LUT as the approximate inverse image. Its formal
+reading is the geometric morphism of Section~12.3, and its correctness
+question is the $\epsilon$-isometry hypothesis of Section~4.4
+(OP8, Section~12.5). The \emph{Statistics Constraint} is empirical and
+load-bearing: TF vectors are not transferred across bridges (LUT
+initialization fails when they are); the conjectural categorical
+explanation is Remark~\ref{rem:statistics}.
+
+\section{The Operative State and Admission Thresholds}\label{sec:operative-arch}
+
+The operative state $\mathcal S(t)$ of Definition~\ref{def:operative} is maintained by two
+admission thresholds, formalized in Definition~\ref{def:thresholds} (Book~II,
+Chapter~17): the inclusion threshold $\theta_{\tau}$ (an HLLSet is
+admitted only if $\BSS_{\tau}(H_i \to H_{\mathrm{context}}) \ge
+\theta_{\tau}$) and the divergence threshold $\theta_{\rho}$ (excluded if
+$\BSS_{\rho}(H_i \to H_{\mathrm{context}}) > \theta_{\rho}$). The
+thresholds define a validity region in BSS space; excluded HLLSets remain
+content-addressed and re-admissible at any time (Remark~\ref{rem:departure}). The DRN
+balance of Theorem~\ref{thm:noether} is asserted on the operative state, exactly as
+gauge fixing requires (Section~5.6).
+
+\section{What Alternative AI Is Not}\label{sec:not}
+
+To fix the scope, \AII is \emph{not}: a neural network (no weight
+matrices, no activations, no backpropagation --- the lattice is the
+computation, ranks are the attention, the dictionary is the memory); a
+token-based model with fixed vocabulary (elements emerge from measurement
+accumulation); a probabilistic model in the Bayesian sense (BSS is a
+deterministic bitwise measure, not a probability); or a database (the
+lattice is a computational structure, not a storage system --- the HLPP
+protocol specifies persistence, but the lattice operations are the
+computation). These exclusions are the operational side of the
+black-box separation (Theorem~\ref{thm:gossip}).
+
+% =============================================================================

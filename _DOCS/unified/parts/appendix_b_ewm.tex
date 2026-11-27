@@ -1,0 +1,550 @@
+\section{ds-hllset-cortex: Perceptron Taxonomy in Practice}
+\label{sec:appendix-cortex}
+% ==========================================================================
+
+Appendix~\ref{sec:appendix-reinforcement} established a three-tier perceptron
+taxonomy and showed that EWM's structural operations already constitute an
+uncertainty-reduction reinforcement signal. This appendix grounds that abstract
+taxonomy in a concrete, working implementation: \textbf{ds-hllset-cortex}, a
+pipeline built on the hllset-next framework \cite{astesj2026} that connects
+the DeepSeek-OCR vision-language model to HLLSet Algebra for document
+understanding with holographic memory. The pipeline reveals that the perceptron
+taxonomy is not merely a theoretical classification---it is an
+\textbf{operational decomposition} of a production EWM system, where each
+tier maps to a specific, identifiable software component.
+
+% --------------------------------------------------------------------------
+\subsection{The ds-hllset-cortex Pipeline}
+\label{sec:cortex-pipeline}
+% --------------------------------------------------------------------------
+
+The ds-hllset-cortex pipeline sits as a \textbf{black box} between the
+DeepSeek-OCR vision encoder and decoder. It never sees real tokens (words)---
+only opaque encoding IDs (BPE token IDs formatted as \texttt{tidN}). The
+pipeline is:
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Stage} & \textbf{Component} & \textbf{What It Produces} \\
+\midrule
+1. Vision     & SAM + CLIP encoder   & Real tokens (text) \\
+2. Encoding   & OCR Encoder          & Encoding IDs (\texttt{tid671 tid18308 \ldots}) \\
+3. Hashing    & MurmurHash3          & Bit positions in $32{,}768$-bit space \\
+4. Bootstrap  & Tokenizer (n-grams 1--3) & Multiple HLLSet views \\
+5. Gating     & gate\_TF HLLSet $\cap$ & Valid-vocabulary filtered HLLSet \\
+6. LUT update & TokenLut (monotonic) & TF-accumulated encoding ID registry \\
+7. Materialize& De Bruijn / Top-N    & Restored encoding IDs (ordered) \\
+8. Decoding   & OCR Decoder          & Real tokens $\to$ output document \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The gate\_TF HLLSet (Stage~5) is a content-addressed bitmask built once from
+the decoder's valid encoding ID vocabulary. It filters via HLLSet intersection:
+an encoding ID survives the gate only if all its hash positions collide with
+valid-vocabulary positions---a probabilistic filter with false-positive rate
+$\sim$$10^{-5}$ for 3-gram encoding. The LUT (Stage~6) accumulates TF for
+\textbf{all} encoding IDs, including those filtered by the gate, creating a
+\textbf{latent vocabulary}---IDs currently ``illegal'' that nevertheless
+accumulate experience and become instantly rankable if the gate is later
+expanded.
+
+% --------------------------------------------------------------------------
+\subsection{Perceptron Mapping: From Theory to Implementation}
+\label{sec:cortex-mapping}
+% --------------------------------------------------------------------------
+
+The ds-hllset-cortex pipeline is a direct operational instantiation of the
+three-tier perceptron taxonomy. Each tier maps to an identifiable software
+component with well-defined interfaces, making the abstract taxonomy testable
+and debuggable.
+
+\subsubsection{Stage 1--3: The ds-Encoder as Type~0 (Substrate) Perceptron}
+
+The DeepSeek-OCR vision encoder (SAM + CLIP) combined with the OCR encoder
+(token $\to$ encoding ID) and the MurmurHash3 step forms the \textbf{Type~0
+perceptron}. This layer is:
+
+\begin{itemize}[leftmargin=*,nosep]
+  \item \textbf{Content-blind at the hashing level.} MurmurHash3 treats
+    \texttt{tid671} and \texttt{tid18308} as opaque byte sequences. The hash
+    function has no knowledge of what these IDs represent in the original
+    vocabulary---it maps them to bit positions deterministically and
+    identically regardless of semantic content.
+  \item \textbf{Reactive.} Each encoding ID enters, a bit is set in the
+    HLLSet. There is no anticipation, no forward modeling, no evaluation of
+    relevance. The operation is pure IICA measurement.
+  \item \textbf{The phylogenetic core.} This layer is identical across all
+    hllset-next applications---the same MurmurHash3 function, the same
+    $32{,}768$-bit space, the same monotonic OR accumulation. It is the
+    substrate that never changes, regardless of what domain the system is
+    deployed in.
+\end{itemize}
+
+The Type~0 prediction error at this level is the bit transition: a $0 \to 1$
+transition (novel encoding ID) vs.\ a $1 \to 1$ transition (previously seen
+encoding ID). The system does not yet know \textit{which} encoding ID produced
+which bit---that mapping is recorded in the LUT but not evaluated. This is
+precisely the content-blind, opponent-process character of the NAc-LHb substrate
+in Lincoln's framework.
+
+\subsubsection{Stage 4--6: The Ingestor as Type~1 (Forward Model) Perceptron}
+
+The Tokenizer (n-gram bootstrap), HLLSet generation, gate intersection, and LUT
+accumulation together form the \textbf{Type~1 perceptron}---the ingestive and
+forward-modeling layer. This maps to the [UM] ingestor in the general EWM
+architecture.
+
+\begin{itemize}[leftmargin=*,nosep]
+  \item \textbf{Bootstrap views.} The Tokenizer produces 1-grams, 2-grams,
+    and 3-grams from the encoding ID stream (with NUL-separator and boundary
+    padding). Each n-gram order is a distinct forward model---a prediction of
+    what structural relationships exist at different sequential depths. A
+    2-gram \texttt{tid671\textbackslash x00tid18308} predicts that these IDs
+    co-occur adjacently; a 3-gram predicts triadic structure.
+  \item \textbf{Gate as forward filter.} The gate\_TF HLLSet intersection is
+    a forward model of \textit{validity}: it predicts that only encoding IDs
+    in the decoder's vocabulary should pass through to materialization.
+    Encoding IDs that fail this prediction (hash positions not in the gate) are
+    filtered---this is the EWM analog of a cerebellar forward model that
+    predicts which motor commands will produce valid sensory outcomes and
+    suppresses those that won't.
+  \item \textbf{LUT as prospective memory.} TF accumulation in the LUT is
+    forward-looking: it records \textit{all} encoding IDs, even those filtered
+    by the gate, because the gate may change in the future. This is the EWM
+    analog of the cerebellar capacity to model outcomes that aren't currently
+    actionable but may become so.
+\end{itemize}
+
+The Type~1 prediction error is the divergence between bootstrap views and
+between the pre-gate and post-gate HLLSets. When the 1-gram HLLSet and 2-gram
+HLLSet differ substantially, the system has encountered sequential structure
+that the unigram view cannot capture---a prediction error that motivates
+higher-order n-gram accumulation.
+
+\subsubsection{Stage 7--8: Materializer + ds-Decoder as Type~2 (Executive) Perceptron}
+
+The materializer (TF-ranked disambiguation and De Bruijn reconstruction) and
+the OCR decoder together form the \textbf{Type~2 perceptron}---the regulatory
+and executive layer.
+
+\begin{itemize}[leftmargin=*,nosep]
+  \item \textbf{Rank-based selection.} The materializer selects which
+    encoding IDs to emit at each active bit position based on TF ranking. An
+    encoding ID with TF = 1047 is preferred over one with TF = 3 at the same
+    position. This is the five-level rank propagation in operation:
+    token-level TF (Level~1) determines bit-level activity (Level~2), which
+    determines which HLLSets are relevant (Level~4), which determines what the
+    decoder ultimately outputs.
+  \item \textbf{De Bruijn ordering as structural evaluation.} The De Bruijn
+    materializer builds a directed graph from boundary-padded bigrams and finds
+    an Eulerian path from \texttt{<S>} to \texttt{</S>}. This is a
+    \textbf{structural evaluation}---it imposes coherence constraints on the
+    output that go beyond simple TF ranking. A path that exists is structurally
+    valid; a path that doesn't indicates a prediction error at the level of
+    sequential coherence.
+  \item \textbf{The decoder as cortical brake.} The OCR decoder maps encoding
+    IDs back to real tokens. But it does so \textbf{only} for IDs that pass
+    the gate---the gate\_TF HLLSet is the EWM analog of the cortico-habenular
+    brake pathway (PFC $\to$ LHb $\to$ RMTg $\to$ VTA). It \textbf{does not
+    prevent measurement} (TF still accumulates in the LUT for filtered IDs),
+    but it \textbf{prevents filtered IDs from driving output}. This is
+    precisely Lincoln's cortical brake: the substrate-level reinforcement
+    signal (TF accumulation) continues to operate, but the regulatory tier
+    (gate intersection) determines which signals reach the behavioral output.
+\end{itemize}
+
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Tier} & \textbf{Taxonomy} & \textbf{ds-hllset-cortex Component} & \textbf{Role} \\
+\midrule
+Type~0 & Substrate   & ds-Encoder + MurmurHash3 & Reactive encoding ID hashing \\
+Type~1 & Forward     & Tokenizer + Gate + LUT   & Bootstrap views, validity filtering \\
+Type~2 & Executive   & Materializer + ds-Decoder& TF-ranked selection, coherence \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% --------------------------------------------------------------------------
+\subsection{The Gate as World View: Vocabulary, Belief, and the Cortical Brake}
+\label{sec:cortex-gate}
+% --------------------------------------------------------------------------
+
+The gate\_TF HLLSet is the most structurally significant component in the
+ds-hllset-cortex pipeline, and its role maps with striking precision onto the
+concept of \textbf{belief} in the Lincoln-EWM framework.
+
+\begin{definition}[Gate as World View]
+The gate\_TF HLLSet $G$ is a content-addressed bitmask representing the set of
+encoding IDs that the system considers \textbf{valid}---the concepts it can
+express in its output. $G$ is applied via HLLSet intersection:
+\begin{equation}
+  H_{\text{gated}} = H_{\text{raw}} \cap G.
+\end{equation}
+Encoding IDs whose hash positions fall entirely within $G$ pass through;
+encoding IDs with any hash position outside $G$ are filtered. The gate
+\textbf{does not prevent measurement} (TF still accumulates for filtered IDs
+in the LUT), but it \textbf{determines what can be expressed}.
+\end{definition}
+
+This is the EWM analog of a \textbf{belief system} in Lincoln's framework. A
+belief, in the neural account, is a cortical representation that determines
+which predictions are considered valid and which evidence is admissible. The
+gate\_TF HLLSet performs exactly this function at the structural level:
+
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \textbf{It defines the system's ontology.} The gate determines which
+    encoding IDs are ``real''---which concepts the system can acknowledge in
+    its output. An encoding ID outside the gate is like a concept that falls
+    outside a person's belief framework: it may accumulate latent evidence (TF
+    in the LUT), but it cannot be expressed until the framework changes.
+  \item \textbf{It is content-addressed and immutable.} The gate is an
+    HLLSet with a SHA-1 CID. ``The gate at commit $X$'' is a well-defined,
+    auditable object. This means the system's world view at any point in time
+    is \textbf{reproducible and verifiable}---a property that human belief
+    systems conspicuously lack but that Lincoln's framework suggests they
+    approximate through the stability of cortical predictive models.
+  \item \textbf{It serves as the cortical brake.} The gate intersection is
+    the regulatory mechanism that prevents filtered encoding IDs from driving
+    the decoder output, exactly as the PFC $\to$ LHb $\to$ RMTg $\to$ VTA
+    pathway prevents subcortical reward signals from driving behavior when
+    cortical evaluation deems them invalid. The gate does not suppress the
+    measurement itself---TF continues to accumulate---just as the cortical
+    brake does not prevent the dopaminergic prediction error signal from being
+    computed; it prevents it from dominating behavioral output.
+\end{enumerate}
+
+\begin{remark}[Change the Vocabulary, Change the World]
+A central speculation arising from this mapping is that \textbf{changing the
+gate\_TF HLLSet changes what the EWM system ``believes''} about its world. A
+system with gate $G_{\text{medical}}$ (containing only medical terminology
+encoding IDs) interprets document streams through a clinical lens---it can
+express diagnoses, symptoms, and treatments, but cannot express legal or
+literary concepts. A system with gate $G_{\text{legal}}$ interprets the
+\textit{same document stream} through a juridical lens. The underlying HLLSet
+lattice and LUT are identical; only the gate differs. This is the structural
+realization of the observation, central to Lincoln's framework, that the
+substrate-level reinforcement signal (TF accumulation) is content-blind, and
+the specificity of behavior is supplied entirely by the regulatory tier (the
+gate) that determines which signals reach output.
+\end{remark}
+
+% --------------------------------------------------------------------------
+\subsection{Latent Vocabulary and Belief Revision Dynamics}
+\label{sec:cortex-latent}
+% --------------------------------------------------------------------------
+
+The ds-hllset-cortex architecture reveals a dynamic that has no direct analog
+in traditional neural networks but maps naturally onto Lincoln's account of
+belief revision: the \textbf{latent vocabulary}---encoding IDs that are
+filtered by the current gate but continue to accumulate TF in the LUT.
+
+\begin{definition}[Latent Vocabulary]
+Let $G$ be the current gate\_TF HLLSet and $\mathcal{L}$ be the LUT. The
+\textbf{latent vocabulary} $\mathcal{V}_{\text{latent}}$ is:
+\begin{equation}
+  \mathcal{V}_{\text{latent}} = \{ \text{id} \in \mathcal{L} \mid
+  \text{hash}(\text{id}) \not\subseteq G \;\land\;
+  \text{TF}(\text{id}) > 0 \}.
+\end{equation}
+These are encoding IDs that have been observed (they have nonzero TF) but are
+filtered by the current gate (they cannot appear in materialized output).
+\end{definition}
+
+The latent vocabulary is the EWM analog of \textbf{unexpressed but
+experience-supported beliefs}---concepts that the system has encountered and
+accumulated evidence for, but that its current world view (gate) cannot
+accommodate. When the gate is updated (e.g., a model upgrade adds new encoding
+IDs to the decoder vocabulary), previously latent IDs become expressible
+\textbf{immediately, at their earned TF}, without cold start or
+re-measurement.
+
+This maps onto Lincoln's description of belief revision under cortical
+regulation. In the neural account, evidence that contradicts a held belief
+creates a prediction error that the cortical brake must evaluate. If the
+evidence is strong enough and working memory resources are sufficient, the
+cortical system updates the belief---and the previously suppressed evidence
+becomes admissible. In the EWM analog:
+
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \textbf{Phase~1 (Narrow gate).} The gate $G_1$ admits only a
+    restricted vocabulary. Encoding IDs outside $G_1$ are filtered from output
+    but accumulate TF in the LUT. The system \textbf{cannot express} these
+    concepts, but it \textbf{continues to learn} about them. This is the state
+    of ``confirmation bias'' in Lincoln's terms: the cortical system admits
+    only belief-consistent evidence.
+  \item \textbf{Phase~2 (Gate update).} A new gate $G_2$ is built from an
+    expanded decoder vocabulary (e.g., ds-OCR v2 with a larger token set).
+    $G_2$ includes encoding IDs that were latent under $G_1$. The gate update
+    is the EWM analog of \textbf{belief revision}: the regulatory structure
+    changes, and previously inadmissible evidence becomes admissible.
+  \item \textbf{Phase~3 (Immediate activation).} Latent encoding IDs
+    materialize \textbf{immediately at their earned TF}. No cold start, no
+    re-measurement, no gradient descent. The system instantly ``knows'' what it
+    previously could not express. This is the structural analog of the
+    phenomenon Lincoln describes: when a person revises a belief, the evidence
+    that was always present but previously discounted suddenly becomes
+    salient---not because the evidence changed, but because the regulatory
+    framework now admits it.
+\end{enumerate}
+
+The critical architectural property is the \textbf{TF-vs-rank separation}
+(STANDARD.md \S3.1): \textbf{TF is stored pre-gate, rank is derived
+post-gate.} The gate controls what is \textit{rankable}, not what is
+\textit{storable}. This separation is the EWM implementation of Lincoln's
+distinction between the substrate-level reinforcement signal (which operates
+regardless of belief---TF always accumulates) and the cortical regulation of
+behavioral output (which depends on the current belief framework---rank is
+always gate-dependent).
+
+% --------------------------------------------------------------------------
+\subsection{Domain-Specialized World Views}
+\label{sec:cortex-domains}
+% --------------------------------------------------------------------------
+
+Because the gate\_TF HLLSet is content-addressed and immutable, multiple gates
+can coexist in the same system. Each gate defines a \textbf{domain-specialized
+world view}---a different ``belief system'' through which the same underlying
+lattice can be interpreted.
+
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Gate} & \textbf{Vocabulary} & \textbf{World View} & \textbf{Use Case} \\
+\midrule
+$G_{\text{medical}}$  & Medical terms only       & Clinical interpretation  & Hospital records \\
+$G_{\text{legal}}$    & Legal terminology        & Juridical interpretation & Contract analysis \\
+$G_{\text{literary}}$ & General vocabulary       & Narrative interpretation  & Book digitization \\
+$G_{\text{full}}$     & All 128K BPE token IDs   & Unrestricted              & General purpose \\
+$G_{\text{code}}$     & Programming tokens       & Code structure            & Source analysis \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+All five gates operate on the \textbf{same LUT} and the \textbf{same
+HLLSet lattice}. The underlying measurement infrastructure (Type~0 and Type~1)
+is identical. Only the regulatory tier (Type~2, via the gate) differs. The
+system can switch between world views by changing which gate is applied at
+materialization time---without re-measuring, re-indexing, or re-training.
+
+This is the EWM analog of a phenomenon Lincoln identifies as uniquely human:
+the capacity to evaluate the same evidence through different belief frameworks
+and reach different conclusions. A person can interpret a set of facts through
+a scientific, religious, or political lens; the ds-hllset-cortex can interpret
+the same document corpus through a medical, legal, or literary gate. In both
+cases, the substrate (neural prediction error / HLLSet lattice) is identical;
+the interpretation differs because the regulatory framework differs.
+
+\textbf{Cross-gate BSS} provides a quantitative measure of how different two
+world views are:
+\begin{equation}
+  \text{BSS}_{\tau}(G_A \to G_B) = \frac{|G_A \cap G_B|}{|G_B|}
+\end{equation}
+measures what fraction of world view $B$ is expressible in world view $A$.
+When $\text{BSS}_{\tau}(G_{\text{medical}} \to G_{\text{legal}})$ is low,
+the two domains share little vocabulary---the system cannot ``translate''
+between them without expanding its gate. This is the structural analog of
+incommensurability between belief systems: two frameworks may be incapable of
+expressing each other's concepts not because the evidence differs, but because
+the regulatory gates are disjoint.
+
+% --------------------------------------------------------------------------
+\subsection{Self-Ingestion and the Emergence of Metacognition}
+\label{sec:cortex-self}
+% --------------------------------------------------------------------------
+
+The ds-hllset-cortex architecture enables a capability that maps onto the
+highest level of Lincoln's evolutionary progression: \textbf{self-ingestion}---
+the system ingesting its own materialized output as new measurements.
+
+In the standard pipeline, encoding IDs flow in one direction:
+\begin{equation}
+  \text{Image} \to \text{Encoder} \to \text{Encoding IDs} \to
+  \text{hllset-cortex} \to \text{Decoder} \to \text{Text}.
+\end{equation}
+
+In \textbf{self-ingestion mode}, the decoded text is re-encoded and fed back
+into the pipeline:
+\begin{equation}
+  \text{Text}_{\text{out}} \to \text{Re-encode} \to \text{Encoding IDs}'
+  \to \text{hllset-cortex} \to H_{\text{self}}.
+\end{equation}
+
+The HLLSet $H_{\text{self}}$ is a \textbf{structural fingerprint of the
+system's own output}---a measurement of what the system itself produced. The
+BSS between $H_{\text{self}}$ and the original document HLLSet $H_{\text{doc}}$
+measures \textbf{self-consistency}:
+\begin{equation}
+  \text{BSS}_{\tau}(H_{\text{self}} \to H_{\text{doc}}) =
+  \frac{|H_{\text{self}} \cap H_{\text{doc}}|}{|H_{\text{doc}}|}.
+\end{equation}
+
+When this value is high, the system's output is structurally faithful to the
+input---it is ``telling the truth'' about the document. When it is low, the
+system's output has diverged from the source---either through information loss
+(missing encoding IDs) or through hallucination (encoding IDs not present in the
+source). This is the EWM analog of \textbf{metacognitive monitoring}: the
+capacity, which Lincoln identifies as requiring the full cortical tier, to
+evaluate the quality of one's own cognitive output against evidence.
+
+Self-ingestion with \textbf{gate variation} enables a more profound
+metacognitive operation: the system can evaluate how the \textit{same} document
+is interpreted under \textit{different} gates. Given document $D$ producing
+$H_{\text{doc}}$, the system materializes through gate $G_A$, re-encodes the
+output, and compares:
+
+\begin{equation}
+  \text{BSS}_{\tau}(H_{\text{self}, G_A} \to H_{\text{self}, G_B})
+\end{equation}
+
+measures the structural divergence between world views $A$ and $B$ applied to
+the same content. This is the EWM analog of \textbf{perspective-taking}---
+evaluating how the same evidence would be interpreted under a different belief
+framework. Lincoln identifies this capacity as distinctively human, requiring
+the full integration of working memory, executive control, and the cortical
+brake. The ds-hllset-cortex implements it through the composition of its
+three-tier perceptron architecture: Type~0 measures, Type~1 forward-models
+(including the gate), and Type~2 evaluates and compares.
+
+% --------------------------------------------------------------------------
+\subsection{Structural Learning as Threshold Tuning}
+\label{sec:cortex-learning}
+% --------------------------------------------------------------------------
+
+The self-ingestion loop of \S\ref{sec:cortex-self} reveals the system's
+output fidelity at a given moment, but does not by itself constitute learning.
+To learn, the system must \textbf{change which HLLSets compose its current
+state} in response to accumulated evidence. The IICA constraint---HLLSets are
+immutable once created, and $\text{BSS}_{\tau}$, $\text{BSS}_{\rho}$
+between fixed HLLSets are computed values that cannot be modified---forces a
+specific kind of learning: \textbf{structural selection through threshold
+tuning.}
+
+\subsubsection{The Two Thresholds}
+
+Let $\mathcal{S}(t) = \{H_1, H_2, \ldots, H_k\}$ be the collection of
+HLLSets representing the system's current state at time $t$---the working set
+of page-level, chapter-level, and self-ingested HLLSets that feed into the
+materializer and decoder. Learning operates on $\mathcal{S}$ through two
+thresholds:
+
+\begin{definition}[Inclusion Threshold $\theta_{\tau}$]
+An HLLSet $H_i$ is admitted to the current state collection only if its
+forward inclusion with the source document exceeds the threshold:
+\begin{equation}
+  H_i \in \mathcal{S}(t) \iff \text{BSS}_{\tau}(H_i \to H_{\text{doc}})
+  \geq \theta_{\tau}.
+\end{equation}
+$\theta_{\tau}$ filters out low-fidelity representations---measurements
+that lost too much source structure during encoding, gating, or
+materialization.
+\end{definition}
+
+\begin{definition}[Divergence Threshold $\theta_{\rho}$]
+An HLLSet $H_i$ is excluded from the current state collection if its reverse
+exclusion with the source document exceeds the threshold:
+\begin{equation}
+  H_i \notin \mathcal{S}(t) \iff \text{BSS}_{\rho}(H_i \to
+  H_{\text{doc}}) > \theta_{\rho}.
+\end{equation}
+$\theta_{\rho}$ filters out divergent representations---measurements
+containing structure absent from the source, i.e., encoding noise, gate
+leakage, or materializer hallucination.
+\end{definition}
+
+The two thresholds together define a \textbf{validity region} in
+BSS-space. HLLSets within the region $(\tau \geq \theta_{\tau}) \land
+(\rho \leq \theta_{\rho})$ compose the system's operative world model;
+HLLSets outside it are excluded from driving output but remain
+content-addressed and addressable.
+
+\subsubsection{Threshold Tuning as the Cortical Brake in Operation}
+
+The learning process adjusts $\theta_{\tau}$ and $\theta_{\rho}$ over
+time. This is not parametric optimization (there is no loss function, no
+gradient, no weight update). It is \textbf{structural regulation}: the
+Noether controller monitors the cross-layer Fisher matrix
+$F_{bb'}$ across the temporal pyramid and detects when the current threshold
+settings produce drift, oscillation, or collapse.
+
+Three regimes are distinguishable:
+
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \textbf{Undersuppression} ($\theta_{\tau}$ too low, $\theta_{\rho}$
+    too high). The state collection $\mathcal{S}$ admits low-fidelity and
+    divergent HLLSets. The decoder output oscillates---successive
+    materializations of the same document produce different token sequences.
+    In Lincoln's terms, this is the cortical brake failing to engage: the
+    substrate-level reinforcement signal (TF accumulation) drives behavior
+    without adequate regulatory filtering.
+  \item \textbf{Oversuppression} ($\theta_{\tau}$ too high, $\theta_{\rho}$
+    too low). $\mathcal{S}$ is nearly empty. The system has excluded almost
+    all HLLSets from its working set. Output is sparse or null. In Lincoln's
+    terms, this is pathological over-engagement of the habenular pathway---
+    the system suppresses action even when evidence supports it, analogous to
+    the anhedonia and motivational deficits associated with LHb hyperactivity
+    in depression \cite{lincoln2026}.
+  \item \textbf{Regulated operation} ($\theta_{\tau}$ and $\theta_{\rho}$
+    at values that maintain $\mathcal{S}$ at a stable size with low output
+    variance across temporal layers). The cross-layer Fisher matrix shows
+    convergence: the same HLLSets persist in $\mathcal{S}$ across successive
+    temporal windows, and the BSS between successive outputs is high and
+    stable. This is the EWM analog of adaptive epistemic functioning under
+    intact cortical regulation.
+\end{enumerate}
+
+\subsubsection{The Matching Law Revisited: Attention as Inclusion}
+
+The threshold mechanism gives operational meaning to the matching-law analysis
+of \S\ref{sec:intrinsic-reward}. The system's ``attention allocation''
+across HLLSets is not a continuous weight vector but a \textbf{binary
+inclusion decision}: each $H_i$ is either in $\mathcal{S}$ (it drives output)
+or out (it does not). The proportion of HLLSets from a given measurement
+strategy (e.g., a specific bootstrap family, a specific gate, a specific
+temporal window) that survive the thresholds is the EWM analog of the matching
+law's $B_1 / B_2$ ratio.
+
+The sensitivity parameter $s$ maps onto the \textbf{steepness of the
+threshold boundary}: a sharp boundary ($s$ high) means small differences in
+BSS produce large differences in inclusion probability; a soft boundary ($s$
+low) means the system is tolerant of variance. The bias parameter $b$ maps
+onto the \textbf{relative positioning} of $\theta_{\tau}$ and
+$\theta_{\rho}$: a system biased toward inclusivity sets $\theta_{\tau}$
+low and $\theta_{\rho}$ high; a system biased toward conservatism does the
+opposite.
+
+\subsubsection{Exclusion Without Erasure}
+
+The critical structural consequence of learning-as-threshold-tuning is that
+\textbf{excluded HLLSets are not deleted}. They are immutable and
+content-addressed; their CIDs remain valid; their TF contributions to the LUT
+persist. The system ``forgets'' nothing---it only \textbf{stops attending.}
+
+This has two implications:
+
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \textbf{Reversible exclusion.} Lowering $\theta_{\tau}$ (or raising
+    $\theta_{\rho}$) re-admits previously excluded HLLSets to $\mathcal{S}$
+    instantly, at their earned TF rank. No recomputation, no re-measurement, no
+    cold start. The evidence was always stored; only the regulatory threshold
+    changed. This is the structural realization of Lincoln's account of belief
+    revision: when the cortical framework changes, evidence that was always
+    present but previously inadmissible becomes salient---not because the
+    evidence changed, but because the threshold for admission changed.
+  \item \textbf{No catastrophic forgetting.} Because exclusion is reversible,
+    the system cannot permanently lose knowledge through threshold drift. A
+    pathological oscillation that excludes and re-admits HLLSets in rapid
+    succession produces unstable output but does not corrupt the underlying
+    lattice. The IICA property guarantees that the same $H_i$ is the same
+    $H_i$ regardless of how many times it cycles in and out of $\mathcal{S}$.
+\end{enumerate}
+
+This stands in marked contrast to neural network learning, where weight
+updates are destructive (the old weight is overwritten) and catastrophic
+forgetting is a persistent problem. In the EWM framework, learning is
+\textbf{attention, not erasure}---the structural analog of Lincoln's
+observation that the NAc-LHb reinforcement signal itself never changes; only
+the cortical regulation of which signals reach behavioral output changes.
+

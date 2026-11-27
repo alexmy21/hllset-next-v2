@@ -1,0 +1,158 @@
+% =============================================================================
+% Front matter: acknowledgments, abstract, reading guide, provenance,
+% conventions.
+% =============================================================================
+
+\chapter*{Acknowledgments}
+\addcontentsline{toc}{chapter}{Acknowledgments}
+
+This manuscript would not have been possible without the participation of
+an AI research assistant --- DeepSeek (\texttt{deepseek-v4-pro}) --- which
+served as the author's collaborator throughout its preparation: reading
+the four source documents in full, merging their overlapping content into
+a single self-contained account, unifying the notation, completing and
+auditing the proofs, identifying and correcting the source errors recorded
+in Appendix~C, reorganizing the material into two Books, and typesetting
+the result. The consolidation itself, the formal structure of Book~I, the
+provenance audit, and the cross-referencing apparatus are in large part
+the assistant's work. Without this help the unified foundation would have
+remained in the author's head only; that it now exists on paper is owed to
+this collaboration. The research itself --- the HLLSet program, the
+theorems, the architecture, and every scientific claim --- remains the
+author's own, and any remaining errors are likewise the author's
+responsibility.
+
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+
+Alternative AI (\AII) is the research program whose central commitment is that
+intelligence can be built on \emph{content-addressed, set-structured memory}
+rather than on gradient-trained weight matrices. This manuscript consolidates
+more than a year of research --- the published HLLSet theory \cite{astesj2026},
+the Emerging World Models consolidation \cite{ewm}, the holographic ring-bases
+specification \cite{rings2026}, and the causal calculus on the HLLSet lattice
+\cite{causal2026} --- into a single, self-contained account in which the
+mathematics is developed completely and does not depend on the earlier
+documents.
+
+The foundation object is the \emph{HLLSet}: a fixed-width bit fingerprint of a
+set of hashed tokens that behaves exactly like a set under bitwise Boolean
+operations while containing no explicit elements. HLLSets form the Boolean
+lattice $\B_N$ over a $N=32{,}768$-bit plane; the same carrier is a Boolean
+ring over $\F_2$. The manuscript develops, with full proofs:
+(i) the inscription functor from token sequences to the plane and the
+HyperLogLog cardinality estimator; (ii) the directed two-component
+\emph{Bell State Similarity} (BSS) and the threshold relations it induces;
+(iii) the \emph{DRN decomposition} (Departed / Retained / Novel) of every
+committed transition, the exact Noether-style steering law it satisfies, and
+its Boolean-group (Lie-type) reading; (iv) the three algebras of HLLSet ring
+bases --- linear RREF span, union closure, and the atom (Venn) basis ---
+together with the \emph{Venn defect} that measures the gap between them;
+(v) a provenance-constrained ontology separating platform-operational
+originals from algebraically admissible virtual HLLSets; (vi) the vertical
+(filtration, elementary shear, collapse-to-union) and horizontal (atlas,
+gluing kernel, polymatroid rank) decomposition theories; (vii) the holographic
+presentation of the combined ring as a colimit of local charts with a kernel
+of redundancy; (viii) the exact algebra of stochastic suppression masks;
+(ix) the causal calculus --- the cause--effect bipartite sub-lattice, BSS
+trajectories, the linear loop operator, lattice moving-average memory, the
+Markov-chain model and its union-memory resolution, and the black-box
+separation (the \emph{gossip bound}); and (x) the Grothendieck-topology target
+formalism toward which the program points.
+
+\emph{Book I} contains all of this mathematics and is written to be read
+independently: the required algebra, linear algebra over $\F_2$, polymatroid,
+category-theoretic, and Markov-chain background is developed in Chapter~2.
+\emph{Book II} collects the condensed operational layer: the four design
+principles of Emerging World Models, the measurement architecture (temporal
+pyramid, orthogonal n-gram channels, rank algebra, Noether controller), the
+exact algorithms, the implementation contract for the \texttt{ellm-kimi}
+codebase, the validated applications, the biological correspondence
+(uncertainty reduction as intrinsic reward), and the roadmap.
+
+\medskip
+\noindent\textbf{Keywords:} HLLSet; HyperLogLog; probabilistic data
+structures; Boolean lattice; Boolean ring; Bell State Similarity (BSS);
+Noether steering; DRN decomposition; Venn defect; RREF; provenance;
+holographic codes; causal calculus; Markov memory; Grothendieck topology;
+Alternative AI.
+
+\chapter*{How to Read This Manuscript}
+\addcontentsline{toc}{chapter}{How to Read This Manuscript}
+
+\paragraph*{Two books, one argument.}
+Book~I (Chapters~1--12) is the mathematical core and the primary object of
+this manuscript. It is \emph{self-contained}: every concept used in a
+theorem is defined in the manuscript, and every numbered result carries a
+proof or an explicit reference to a proof. Book~II (Chapters~13--18) is the
+practical companion: architecture, algorithms, implementation, applications,
+and roadmap. A reader interested only in the mathematics can read Book~I
+and stop; a reader interested in the system reads Book~II after Book~I,
+or skips Book~I on a first engineering pass and returns to it when the
+definitions are needed.
+
+\paragraph*{Derivation of the manuscript.}
+This manuscript is a \emph{rewrite and unification} of the four source
+documents listed in the header of the master file:
+\begin{itemize}[leftmargin=*,nosep]
+\item \textbf{D1} (published): A.~Mylnikov, \emph{HLLSet Theory: A Unified
+  Framework for Probabilistic Knowledge Representation}, ASTESJ, Vol.~11,
+  No.~2, pp.~12--16 (2026), DOI \url{https://dx.doi.org/10.25046/aj110202}
+  \cite{astesj2026}.
+\item \textbf{D2}: \emph{Emerging World Models --- A Structural Framework for
+  Self-Organizing World Representations}, consolidation document, August
+  2026 \cite{ewm}.
+\item \textbf{D3}: \emph{Holographic Ring Bases: Provenance-Constrained
+  Composition and Decomposition of HLLSet Manifolds}, version 0.6, November
+  2026 \cite{rings2026}.
+\item \textbf{D4}: \emph{A Causal Calculus on the HLLSet Lattice: Bipartite
+  Sub-Lattices, BSS Trajectories, and Markov Memory for Alternative AI},
+  November 2026 \cite{causal2026}.
+\end{itemize}
+The verbatim consolidation of the four documents, with its cross-reference
+apparatus and patch audit, remains available as
+\texttt{\_DOCS/unified/HLLSET\_UNIFIED.tex} in the project repository; it is
+the archival record. The present manuscript is the \emph{publication form}:
+overlapping passages are merged rather than repeated, notation is unified,
+proofs are completed, and a small number of source errors are corrected.
+Appendix~C gives the complete provenance map and change audit, so that every
+statement here can be traced to its source (or to its correction).
+
+\paragraph*{Notation and numbering conventions.}
+Notation is fixed once in Chapter~2 and summarized in Appendix~A.
+Definitions, theorems, propositions, lemmas, corollaries, examples, and
+remarks share one counter per chapter (e.g., Definition~3.2 and
+Proposition~3.7); principles of Book~II have their own global counter. Equations are numbered
+per chapter. The reference configuration is fixed in Definition~3.1:
+the bit plane $\Om$ has $N = 32{,}768$ positions, realized as $m=1024$
+registers of $b=32$ bits.
+
+\paragraph*{What is new relative to the sources.}
+Besides unification, the formal part makes the following deliberate
+improvements, each audited in Appendix~C: the BSS identities of
+Section~4.2 are stated and proved in exact popcount form (the published form
+used estimated cardinalities); the published bound
+$\BSS_\tau + \BSS_\rho \le 1$ is replaced by the exact identity
+$\BSS_\tau + \BSS_\rho = |A|/|B|$, which restricts correctly; the Noether
+steering law is stated as an exact bit-level theorem with the collision
+caveat localized to the token-level reading; the threshold relations of
+Section~4.3 are shown to be non-transitive in general and are completed to a
+genuine category by the path construction; the M\"obius pair coefficient of
+Section~8.5 is corrected to its proper sign; and the mask false-acceptance
+analysis of Chapter~10 is derived from the residual coset, making the
+probability lower bound precise.
+
+\chapter*{Provenance Statement}
+\addcontentsline{toc}{chapter}{Provenance Statement}
+
+All four source documents were written by the author; D2 was developed in
+dialogue with Deependra Kumar and DeepSeek (June--August 2026), D4 with
+DeepSeek (deepseek-v4-pro) as design partner and reviewer, and the ASTESJ
+paper acknowledges the assistance of DeepSeek AI, Gemini AI, and KIMI AI in
+the collaborative refinement of concepts. The underlying research direction,
+the HLLSet lattice lineage, and the eLLM foundations are the author's own
+work. The present consolidation was prepared in November 2026 with the AI
+research assistant acknowledged at the beginning of this manuscript. The
+author declares no conflict of interest.
+
+% =============================================================================

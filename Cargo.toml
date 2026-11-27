@@ -10,12 +10,14 @@ license = "MIT"
 
 [workspace.dependencies]
 # ── hllset crates ──
-hllset-cid = { path = "crates/hllset-cid" }
-hllset-morphisms = { path = "crates/hllset-morphisms" }
-hllset-lut = { path = "crates/hllset-lut" }
-hllset-contracts = { path = "crates/hllset-contracts" }
-hllset-core = { path = "crates/hllset-core" }
-hllset-storage = { path = "crates/hllset-storage" }
+# Foundation crates moved to ewm-state-machine (state-centric home):
+hllset-cid = { path = "../ewm-state-machine/crates/hllset-cid" }
+hllset-morphisms = { path = "../ewm-state-machine/crates/hllset-morphisms" }
+hllset-lut = { path = "../ewm-state-machine/crates/hllset-lut" }
+hllset-contracts = { path = "../ewm-state-machine/crates/hllset-contracts" }
+hllset-core = { path = "../ewm-state-machine/crates/hllset-core" }
+hllset-storage = { path = "../ewm-state-machine/crates/hllset-storage" }
+# Tooling crates still living here:
 hllset-dsl = { path = "crates/hllset-dsl" }
 hllset-forth = { path = "crates/hllset-forth" }
 hllset-cli = { path = "crates/hllset-cli" }

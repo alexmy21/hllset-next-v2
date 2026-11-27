@@ -1,0 +1,181 @@
+% =============================================================================
+% Appendix D. Glossary of A2I Terms
+% =============================================================================
+\chapter{Glossary of \AII Terms}\label{app:glossary}
+
+The four source documents use slightly different vocabularies for the
+same objects. The canonical choices of this manuscript are recorded
+below; each entry gives the canonical term, its definition (or a pointer
+to the defining result), and the per-source usage (D1--D4).
+
+\begingroup
+\small
+\newcommand{\gterm}[1]{\par\medskip\noindent\textbf{#1.}\quad}
+
+\gterm{HLLSet}
+A fixed-size bit fingerprint of a set of hashed tokens that behaves like
+a set under bitwise Boolean operations and contains no explicit elements
+(Definition~\ref{def:hllset}). \emph{D1:} register vector
+$R = (R_1,\dots,R_m)$ with $R_i \in \{0,1\}^b$ (``anti-set''); \emph{D2:}
+holographic plate of $32{,}768$ patches; \emph{D3:} subset
+$h \subseteq \Om$ identified with its indicator in $\F_2^{\Om}$;
+\emph{D4:} element $X$ of the Boolean lattice $\B_N$.
+
+\gterm{Bit plane / patch space ($\Om$)}
+The flattened register matrix: $N = m \cdot b$ bits; reference
+configuration $m = 1024$, $b = 32$, $N = 32{,}768$
+(Definition~\ref{def:hllset}). \emph{D1:} $m \times b$ bit matrix;
+\emph{D2:} patch space $\{0,\dots,N-1\}$; \emph{D3:} $\Om$,
+$|\Om| = n = 32{,}768$; \emph{D4:} plane $\B_N$, $N = 2^{15}$.
+
+\gterm{Patch / bit position / cell}
+One bit of the plane. \emph{D1:} position $z$ in register $i$;
+\emph{D2:} patch; \emph{D3:} cell / position $j \in \Om$; \emph{D4:}
+bit. Canonical correspondence: $(\text{register } i,\ \text{position }
+z) \leftrightarrow \text{patch } i \cdot b + z$.
+
+\gterm{Token inscription / measurement event / ingestion}
+Mapping a token to its bit (Definition~\ref{def:inscription}).
+\emph{D1:} inscription of the singleton $\{\!|t|\!\}$ (``one token, one
+bit''); \emph{D2:} measurement event $(t_i, p_i)$, ingestion; \emph{D3:}
+ingest; \emph{D4:} ingestion of environment images.
+
+\gterm{LUT (Lookup Table)}
+Monotonic CRDT mapping hash buckets to the tokens observed there with
+their term frequencies (Section~\ref{sec:lut}). \emph{D1:} implicit in
+ambiguity resolution; \emph{D2:} the LUT \emph{is} the emergent ontology;
+\emph{D3:} LUT with original/virtual scope; \emph{D4:} LUT registration
+order of active encodings.
+
+\gterm{TF (Term Frequency) / TF-Vec / TF stack}
+Accumulated token counts at each bit position
+(Section~\ref{sec:rank}). \emph{D2:} TF-Vec of $32{,}768$ f64 values, TF
+stack for temporal selectivity; \emph{D4:} TF in the LUT.
+
+\gterm{Bell State Similarity (BSS)}
+The directed pair of similarity components
+(Definition~\ref{def:bss}):
+$\BSS_{\tau}(A \to B) = |A \cap B|/|B|$ (inclusion) and
+$\BSS_{\rho}(A \to B) = |A \setminus B|/|B|$ (exclusion).
+\emph{D1:} published with estimated cardinalities; \emph{D2:} exact
+popcounts; \emph{D3:} masked variants $\BSS_m$ (Section~10.3);
+\emph{D4:} BSS vectors / soft keys $w_B(X)$ toward the ring basis.
+
+\gterm{IICA morphism}
+Idempotent, Immutable, Content-Addressed morphism
+(Definition~\ref{def:iica}). \emph{D2:} defined and composed
+(Theorem~\ref{thm:iica}); \emph{D3:} ``second I of IICA''
+(immutability); \emph{D4:} the measurement pipeline is an IICA
+composition.
+
+\gterm{Content address (CID)}
+SHA-1 digest of the HLLSet bytes; equal sets have equal addresses
+(Definition~\ref{def:cid}). \emph{D2:} every HLLSet's CID; \emph{D3:}
+$\cid(o) = H(o)$; \emph{D4:} identity is content addressing.
+
+\gterm{DRN decomposition}
+The canonical commit-time split $N(t) = S(t) \setminus H(t-1)$ (novel),
+$R(t) = S(t) \cap H(t-1)$ (retained),
+$D(t) = H(t-1) \setminus S(t)$ (departed)
+(Definition~\ref{def:drn}). \emph{D1:} $N(t)$ added, $D(t)$ deleted,
+flux $\Phi = |N| - |D|$; \emph{D2:} transition-time form
+$D(t-1), R(t-1), N(t)$; \emph{D3:} set-level recurrence plus ring-level
+law $k_t = R_t + D_t + N_t$; \emph{D4:} turn sandwich
+$M_t = C_t \cap E_t$, $J_t = C_t \cup E_t$.
+
+\gterm{Noether steering condition}
+$|N(t)| - |D(t)| \to 0$: new bits balance departed bits
+(Theorem~\ref{thm:noether}). \emph{D1:} Theorem~1 (balanced updates
+conserve cardinality); \emph{D2:} steering condition, N-steering law,
+measurement hierarchy; \emph{D3:} ring-level $D/R/N$; \emph{D4:}
+agreement/novelty scalars of the turn.
+
+\gterm{Temporal pyramid}
+The $K = 7$ layer compression stack (second \dots year)
+(Section~\ref{sec:pyramid-arch}). \emph{D2} only.
+
+\gterm{Bootstrap permutation / multi-seed views}
+A family of measurement views of the same token stream
+(Definition~\ref{def:bootstrap}). \emph{D1:} multi-seed triangulation
+with $k$ hash seeds; \emph{D2:} $\Pi = \{\pi_1,\dots,\pi_k\}$,
+concretely the n-gram tokenizer.
+
+\gterm{Orthogonal channels / globals}
+Disjoint bit ranges per n-gram order with per-channel gates
+(Section~\ref{sec:channels-arch}). \emph{D2:} channels $H_1, H_2, H_3$
+with global gates $G_n$; \emph{D4:} globals $G_1, G_2, G_3$ (padded 1-,
+2-, 3-gram channel tops). The same additivity machinery applies at
+register granularity: the $1024$ register slices are the second, stronger
+orthogonal decomposition, but they serve estimation only --- register
+slices carry no token-level information and cannot materialize an HLLSet
+into original tokens, which only the n-gram channels enable
+(Remark~\ref{rem:register-decomposition}).
+
+\gterm{Universal Bridge / geometric morphism}
+Translation of representations between hash worlds
+(Sections~\ref{sec:bridge} and \ref{sec:geometric}). \emph{D1:}
+cross-modal lattice mapping; \emph{D2:} Universal Bridge and its
+categorical reading $f_*$, $f^*$; \emph{D3:} cross-world reconstruction
+(open problem).
+
+\gterm{Materialization / door acceptance}
+Recovering tokens from a fingerprint
+(Definition~\ref{def:mat}). \emph{D2:} materializer, De Bruijn
+reconstruction, local repair; \emph{D3:} door contract, coverage $1.0$,
+materialization plans, decompile-originals-first; \emph{D4:}
+materialization to ordered encodings.
+
+\gterm{Ring basis / RREF}
+Reduced row-echelon basis over $\F_2$ (Section~6.2). \emph{D3:}
+\texttt{BoolBasis}; \emph{D4:} ring basis with hard keys (coordinates)
+and soft keys (BSS vectors).
+
+\gterm{Cover}
+$\cover(B) = \bigvee_i b_i$, the bitwise OR of the basis vectors
+(Definition~\ref{def:cover}). \emph{D3:} cover of a basis; \emph{D4:}
+effect cover $\cover^E(t)$.
+
+\gterm{Original vs.\ virtual (platform-operational)}
+\emph{D3} only: platform-operational HLLSets are exactly the originally
+ingested HLLSets; derived HLLSets are algebraically admissible virtual
+provenance terms (Definition~\ref{def:operational}).
+
+\gterm{Venn defect}
+$\delta(B) = a(B) - \dim W_B$, the codimension of the linear span in its
+Boolean closure (Theorem~\ref{thm:venn}). \emph{D3} only.
+
+\gterm{Adjacency matrix (AM)}
+\emph{D4:} encoding-level projection of the lattice history
+(co-occurrence and succession channels, Definition~\ref{def:am}).
+Distinct from the cross-layer Fisher matrix $F_{bb'}$ of D2, which is a
+lattice-internal co-occurrence matrix.
+
+\gterm{Commit}
+Transactional boundary at which LUTs, globals, and frames advance
+(Definition~\ref{def:commit}). \emph{D2:} commit events; \emph{D3:}
+commit events of the state recurrence; \emph{D4:} one commit boundary for
+both presentations.
+
+\gterm{$\epsilon$-isometry}
+Approximate structural equivalence of lattices across hash functions
+(Definition~\ref{def:isometry}); the basis of the sheaf/$\epsilon$-
+isometry program that D2 continues as the Grothendieck-topology target
+and D3 as the atlas colimit.
+
+\gterm{Anti-set}
+\emph{D1:} an object that behaves like a set but contains no explicit
+elements. D2's ``holographic plate'' and D4's ``black box'' are the same
+object under different names.
+
+\gterm{Perceptron taxonomy}
+\emph{D2, Appendices~A--B:} Type~0 substrate / Type~1 forward model /
+Type~2 executive perceptrons, mirroring the Lincoln blueprint
+(Definitions~\ref{def:type0}--\ref{def:type2}).
+
+\gterm{Cause / effect}
+\emph{D4:} the two roles of the causal chain $C_t \to E_t \to C_{t+1}$;
+roles are positions of the $2$-coloring, not kinds of signs
+(Theorem~\ref{thm:roles}).
+\endgroup
+
+% =============================================================================

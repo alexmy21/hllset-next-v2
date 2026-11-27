@@ -227,7 +227,8 @@ mod tests {
     fn context_restores_through_the_morphisms() {
         // Build a context from a generator; restoration goes through
         // hllset-morphisms (LUT-first) — not reimplemented here.
-        use hllset_morphisms::{materialize, Ingest};
+        use hllset_morphisms::materialize::materialize;
+        use hllset_morphisms::Ingest;
 
         let mut ingest = Ingest::new();
         // Pick ids whose seed-0 atoms are pairwise distinct.
@@ -247,7 +248,7 @@ mod tests {
         assert_eq!(chosen.len(), 20);
 
         let ctx = Context::from_generators(vec![ingest.hllset(0).clone()]);
-        let restored = materialize(&[(ctx.state(), ingest.lut(0))], ingest.tf());
+        let restored = materialize(&[(ctx.state(), ingest.lut(0))]);
 
         for id in &chosen {
             assert!(

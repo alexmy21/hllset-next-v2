@@ -1,0 +1,455 @@
+% =============================================================================
+% Chapter 6. HLLSet Rings: Three Algebras and Provenance
+% =============================================================================
+\chapter[Three Algebras and Provenance]{HLLSet Rings: Three Algebras and
+Provenance}\label{ch:rings}
+
+The HLLSet plane carries more than the lattice structure of Chapter~3: it
+is simultaneously a Boolean ring and an $\F_2$-vector space, and the
+operational platform maintains \emph{bases} of these structures. This
+chapter separates three algebras that are frequently conflated --- the
+Boolean ring, the linear span of a reduced row-echelon (RREF) basis, and
+the atom (Venn) basis of the Boolean closure --- measures the gap between
+them (the Venn defect), and then imposes the provenance discipline that
+keeps derived fingerprints from masquerading as measured ones.
+
+\section{The Boolean Ring and the Boolean Lattice on the Plane}\label{sec:ring-lattice}
+
+\begin{definition}[The two structures on $P(\Om)$]\label{def:two-structures}
+On the carrier $P(\Om)$:
+\begin{itemize}[leftmargin=2em,itemsep=0pt]
+\item the \emph{Boolean ring} is
+  $R \defeq (\F_2^{\Om}, \oplus, \meet, 0, \Om)$, with symmetric
+  difference as addition, intersection as multiplication, zero
+  $\varnothing$, and identity $\Om$ (Proposition~\ref{prop:bool-ring});
+\item the \emph{Boolean lattice} is
+  $L \defeq (P(\Om), \join, \meet, \varnothing, \Om)$.
+\end{itemize}
+The two structures are definitionally equivalent via
+$a \join b = a \oplus b \oplus (a \meet b)$. Every element is idempotent:
+$a \meet a = a$.
+\end{definition}
+
+\begin{definition}[Cover]\label{def:cover}
+For a family $\mathcal B = \{b_1,\dots,b_k\}$ of HLLSets, the
+\emph{cover} of $\mathcal B$ is their join:
+\begin{equation}
+  \cover(\mathcal B) \;\defeq\; \bigvee_{i=1}^{k} b_i
+  \;=\; b_1 \cup b_2 \cup \cdots \cup b_k .
+\end{equation}
+The cover is the set of bit positions witnessed by at least one basis
+vector.
+\end{definition}
+
+\begin{definition}[State recurrence, ring level]\label{def:recurrence}
+The platform maintains, at each commit $t$, the tuple
+\begin{equation}
+  H(t) \;=\; \bigl(S(t),\, H(t-1),\, D(t),\, R(t),\, N(t)\bigr),
+\end{equation}
+where the last three sets are the DRN components of Definition~5.2. This
+is the set-level recurrence of Chapter~5; its ring-level counterpart
+(dimensions, not sets) is Section~7.3.
+\end{definition}
+
+\section{Linear RREF Decomposition}\label{sec:rref}
+
+Let $B = (b_1,\dots,b_k)$ be a reduced row-echelon basis of its span
+$W_B = \spanop_{\F_2}(B)$, with pivot set $P$ and complement subspace
+$C_B$ (Section~2.5).
+
+\begin{theorem}[RREF decomposition]\label{thm:rref}
+With the notation of Section~2.5:
+\begin{enumerate}[label=(\roman*),leftmargin=2.4em]
+\item $\F_2^{\Om} = W_B \oplus C_B$;
+\item every HLLSet $h$ has the unique decomposition
+  \begin{equation}
+    h \;=\; w_B(h) \oplus r_B(h),
+    \qquad
+    w_B(h) \in W_B,\quad r_B(h) \in C_B;
+  \end{equation}
+\item $h \in W_B \iff r_B(h) = 0$;
+\item when $r_B(h) = 0$, the coordinate vector $c_B(h) \in \F_2^k$ with
+  $h = \bigoplus_{i : c_i = 1} b_i$ is the canonical address of $h$ in the
+  basis $B$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+This is the direct-sum decomposition of Section~2.5 in the notation of
+Definition~\ref{def:residual}, specialized to $\Om$; the construction of
+$r_B$ and $c_B$ by pivot elimination is given there, and uniqueness follows
+from the direct-sum decomposition.
+\end{proof}
+
+\begin{remark}[Residuals as coset representatives]\label{rem:coset}
+$r_B(h)$ is the canonical representative of the coset $h + W_B$ supported
+on non-pivot coordinates. It depends on the chosen pivot convention (it is
+canonical \emph{for} that convention), and it is not a minimum-weight
+coset leader in general: a different representative of $h + W_B$ may have
+fewer bits. This distinction becomes load-bearing in the mask analysis of
+Chapter~10.
+\end{remark}
+
+\section{Union Closure Versus Linear Span}\label{sec:union-span}
+
+The operational algebra of HLLSets is union; the linear algebra of bases is
+XOR. The two closures of a basis are generally different objects.
+
+\begin{definition}[Union closure]\label{def:union-closure}
+For a finite family $B = \{b_1,\dots,b_k\}$, the \emph{union closure} is
+\begin{equation}
+  U_B \;\defeq\; \Bigl\{ \bigvee_{i \in S} b_i : S \subseteq [k] \Bigr\},
+\end{equation}
+and the \emph{linear span} is
+\begin{equation}
+  W_B \;\defeq\; \Bigl\{ \bigoplus_{i \in S} b_i : S \subseteq [k] \Bigr\}.
+\end{equation}
+\end{definition}
+
+\begin{lemma}[Union--XOR identity]\label{lem:union-xor}
+For any finite family $\{b_i\}_{i \in S}$,
+\begin{equation}
+  \bigvee_{i \in S} b_i
+  \;=\;
+  \bigoplus_{\varnothing \neq T \subseteq S}\;
+  \bigwedge_{i \in T} b_i .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+This is the first identity of Lemma~\ref{lem:mobius-f2} (M\"obius inversion
+modulo $2$),
+reproved pointwise: at a bit $x$ contained in exactly $r$ of the $b_i$, the
+right side counts $\sum_{t=1}^{r} \binom{r}{t} = 2^r - 1 \equiv 1
+\pmod 2$ iff $r \ge 1$, which is exactly the value of the union.
+\end{proof}
+
+\begin{theorem}[Union versus span]\label{thm:union-span}
+For a family $B$:
+\begin{enumerate}[label=(\roman*),leftmargin=2.4em]
+\item $U_B \subseteq W_B$ iff every meet
+  $\bigwedge_{i \in T} b_i$ ($\varnothing \neq T \subseteq B$) lies in
+  $W_B$;
+\item if the $b_i$ are pairwise disjoint, then $U_B = W_B$;
+\item if $B$ is meet-closed, then $U_B \subseteq W_B$, but $W_B$ may
+  contain XOR combinations that are not unions.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i) If all meets lie in $W_B$, Lemma~\ref{lem:union-xor} writes every
+union as an XOR of
+meets, hence as an element of $W_B$. Conversely the inverse identity of
+Lemma~\ref{lem:mobius-f2} writes every meet as an XOR of unions, so union
+closure inside
+$W_B$ forces meet closure inside $W_B$. (ii) For pairwise disjoint
+$b_i$, every meet of two or more distinct vectors is empty and
+$\bigvee_{i \in S} b_i = \bigoplus_{i \in S} b_i$, so the two closures
+coincide. (iii) Meet closure gives the forward direction by (i); the
+existence of XOR combinations outside $U_B$ is Example~\ref{ex:gap}.
+\end{proof}
+
+\begin{example}[The gap between span and union closure]\label{ex:gap}
+Take $\Om = \{a,b,c\}$ and $B = \{ab, bc\} = \{110, 011\}$ (bits ordered
+$a,b,c$). Then
+\begin{equation}
+  W_B = \{000, 110, 011, 101\},
+  \qquad
+  U_B = \{000, 110, 011, 111\} .
+\end{equation}
+The HLLSet $101 = ac$ lies in the span but is not a union of basis
+elements; the HLLSet $111 = abc$ is a union but not in the span; both have
+empty outside-cover support. Consequently \emph{residual plus cover
+containment cannot decide union-decomposability}.
+\end{example}
+
+The pairwise-disjoint case is realized in production by the orthogonal
+n-gram channels of Section~4.5: the disjoint bit ranges $G_1, G_2, G_3$
+make $H = H_1 \sqcup H_2 \sqcup H_3$, so for the channel components the
+two closures coincide --- which is exactly why channel-wise BSS is
+additive (Proposition~\ref{prop:channel-bss}).
+
+\section{Atoms, the Boolean Closure, and the Venn Defect}\label{sec:atoms}
+
+\begin{definition}[Atom partition of a basis]\label{def:atoms}
+Let $G$ be any generator matrix whose rows are a basis of $W_B$. For a bit
+position $j \in \Om$ define its \emph{column signature}
+\begin{equation}
+  \sigma(j) \;\defeq\; \bigl(b_1(j), \dots, b_k(j)\bigr) \in \F_2^k .
+\end{equation}
+Two positions $j, l$ are indistinguishable by every vector of $W_B$ iff
+$\sigma(j) = \sigma(l)$ (linear functionals separate the columns in any
+basis). The nonempty fibers of $\sigma$ inside $\cover(B)$ are the
+\emph{atoms} of the Boolean algebra generated by $W_B$; write
+\begin{equation}
+  \Atoms(W_B) \;\defeq\; \{\text{nonzero atom classes inside }
+  \cover(B)\},
+  \qquad
+  a(B) \;\defeq\; |\Atoms(W_B)| .
+\end{equation}
+Each atom is a bitset; the atoms are pairwise disjoint and partition the
+cover. The \emph{Boolean closure} of $W_B$ is
+\begin{equation}
+  \cl(W_B) \;\defeq\; \spanop_{\F_2}\bigl(\Atoms(W_B)\bigr),
+\end{equation}
+the smallest Boolean subalgebra of $P(\cover(B))$ containing $W_B$.
+\end{definition}
+
+\begin{theorem}[Boolean closure and Venn defect]\label{thm:venn}
+\begin{enumerate}[label=(\roman*),leftmargin=2.4em]
+\item $W_B \subseteq \cl(W_B)$ and $\dim \cl(W_B) = a(B)$;
+\item the \emph{Venn defect}
+  \begin{equation}
+    \delta(B) \;\defeq\; a(B) - k,
+    \qquad k = \dim W_B,
+  \end{equation}
+  is nonnegative and depends only on the subspace $W_B$, not on the chosen
+  basis;
+\item $\delta(B) = 0$ iff $W_B$ is closed under union and intersection,
+  i.e., $W_B$ is a Boolean subalgebra of $P(\cover(B))$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i) Every $w \in W_B$ is constant on each atom, because the column
+signature determines the value of every basis vector at $j$; hence
+$w$ is an XOR of atoms and $W_B \subseteq \cl(W_B)$. The atoms are
+disjoint, hence linearly independent
+(Proposition~\ref{prop:atom-basis}(iii)), and they span
+$\cl(W_B)$ by definition, so $\dim \cl(W_B) = a(B)$.
+(ii) The $k$ pivot columns are the standard basis vectors of $\F_2^k$ in
+RREF coordinates, hence are $k$ distinct nonzero columns; therefore
+$a(B) \ge k$ and $\delta \ge 0$. The equivalence relation
+$\sigma(j) = \sigma(l)$ is determined by which linear functionals of
+$W_B$ separate $j$ and $l$; under any change of basis the columns
+transform by an invertible $k \times k$ matrix over $\F_2$, which
+preserves equality of columns. Hence the atom partition --- and therefore
+$a(B)$ --- depends only on $W_B$.
+(iii) If $\delta = 0$ then $\dim \cl(W_B) = \dim W_B$ and
+$W_B \subseteq \cl(W_B)$ forces $W_B = \cl(W_B)$, which is a Boolean
+subalgebra. Conversely, if $W_B$ is a Boolean subalgebra of
+$P(\cover(B))$, its atoms (Definition~2.2) are exactly the atom classes
+of $W_B$; by Proposition~\ref{prop:atom-basis} they number
+$\dim W_B = k$, so
+$a(B) = k$ and $\delta = 0$.
+\end{proof}
+
+\begin{remark}[The two bases]\label{rem:two-bases}
+The RREF basis is a linear compression of $W_B$; the atom basis is the
+canonical disjoint basis of its Boolean closure. Every element of
+$\cl(W_B)$ has the unique disjoint decomposition
+\begin{equation}
+  h \;=\; \bigoplus_{a \subseteq h} a \;=\; \bigcup_{a \subseteq h} a,
+\end{equation}
+over atoms $a \in \Atoms(W_B)$. The Venn defect $\delta(B)$ is the
+codimension of the linear ring in its Boolean closure: it measures how many
+Venn distinctions are invisible to the linear span.
+\end{remark}
+
+\begin{example}[Venn defect of the gap example]\label{ex:venn}
+For $B = \{110, 011\}$ of Example~\ref{ex:gap}, the columns are
+$\sigma(a) = (1,0)$, $\sigma(b) = (1,1)$, $\sigma(c) = (0,1)$. All three
+are nonzero and distinct, so $a(B) = 3$, $k = 2$, $\delta(B) = 1$. The
+linear span is not a Boolean subalgebra; its Boolean closure is all of
+$P(\{a,b,c\})$.
+\end{example}
+
+\section{The Filter Hierarchy}\label{sec:filter-hierarchy}
+
+The three algebras give a hierarchy of increasingly fine membership
+filters.
+
+\begin{theorem}[Filter hierarchy]\label{thm:filter-hierarchy}
+For any basis $B$,
+\begin{equation}
+  W_B
+  \;\subseteq\;
+  \cl(W_B)
+  \;\subseteq\;
+  \{h : h \subseteq \cover(B)\}
+  \;\subseteq\;
+  \F_2^{\Om}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+$W_B \subseteq \cl(W_B)$ is Theorem~\ref{thm:venn}(i). Every element of
+$\cl(W_B)$ is a union of atoms, and the atoms partition $\cover(B)$, so
+$\cl(W_B) \subseteq \{h : h \subseteq \cover(B)\}$. The last inclusion is
+trivial.
+\end{proof}
+
+The four filters have distinct operational meanings: linear membership
+(RREF residual), \emph{atom-constancy} ($h$ is a union of whole atoms ---
+no partial atoms), cover containment (rejects phantoms outside the cover),
+and unrestricted membership. The middle filter has no false negatives for
+either linear or union decomposition and is strictly stronger than the
+cover filter whenever some atom has size greater than one; it is the
+cheapest sound strengthening of the platform's current
+\texttt{ring\_confirm} (Book~II, Section~\ref{sec:atom-filter}). The exact
+union filter
+$h \in U_B$ is a set-cover question over atom coordinates: trivial when
+$B$ is an atom or disjoint basis, combinatorially hard in general.
+
+\section[Provenance and Materialization]{Provenance: Originals, Virtual
+Terms, and Materialization Plans}\label{sec:provenance}
+
+The algebraic part of this chapter is exact for every fingerprint. The
+\emph{platform} part needs one more distinction: which HLLSets may be
+committed as platform-operational states.
+
+\begin{definition}[Algebraic admissibility]\label{def:admissible}
+Every set operation is algebraically admissible: for any operands,
+\begin{equation}
+  h_1 \cap h_2,\quad h_1 \setminus h_2,\quad h_1 \oplus h_2
+  \;\subseteq\; h_1 \cup h_2 .
+\end{equation}
+Set operations never create new marked bits; every result is a subset of
+the union of its operands and is an ordinary element of the Boolean ring
+and lattice, usable in ring computations, decomposable, comparable, and
+storable as a content-addressed virtual object.
+\end{definition}
+
+\begin{definition}[Content address]\label{def:cid}
+Let $H_{\mathrm{sha}}$ be the platform's content hash (SHA-1 in the
+reference implementation), applied to the canonical bytes of an HLLSet.
+The \emph{content identifier} of $h$ is
+\begin{equation}
+  \cid(h) \;\defeq\; H_{\mathrm{sha}}(h) .
+\end{equation}
+Equal bit vectors have equal content identifiers; this is the
+content-addressed identity of the platform.
+\end{definition}
+
+\begin{definition}[Original HLLSets]\label{def:original}
+An \emph{original HLLSet} is an HLLSet produced directly by ingestion.
+The \emph{platform-operational store} is a set $\Orig$ of originals, each
+carrying its content identifier.
+\end{definition}
+
+\begin{definition}[Provenance terms; virtual HLLSets]\label{def:provenance}
+The \emph{provenance terms} over $\Orig$ are generated by the grammar
+\begin{equation}
+  \pi \;::=\; o \;\mid\; \op(\pi_1,\dots,\pi_m),
+  \qquad
+  o \in \Orig,\quad \op \in \{\cup, \cap, \oplus, \setminus\} .
+\end{equation}
+The evaluation $e(\pi) \in \F_2^{\Om}$ is defined recursively in the
+obvious way; the content identifier of a term is
+$\cid(\pi) \defeq \cid(e(\pi))$. A \emph{virtual HLLSet} is a pair
+\begin{equation}
+  v \;=\; \bigl(\pi,\ \cid(\pi)\bigr) .
+\end{equation}
+The optional \emph{provenance identity} $\mathsf{pid}(\pi) \defeq
+H_{\mathrm{sha}}(\pi)$ (the hash of the term itself) is a logical label
+for the derivation; it is not a second physical key.
+\end{definition}
+
+\begin{definition}[Platform-operational versus virtual]\label{def:operational}
+A provenance term is \emph{platform-operational} iff it is a leaf
+$o \in \Orig$. Every term --- leaf or not --- is algebraically admissible:
+its evaluation is an ordinary HLLSet usable in ring computations. A
+non-leaf term is \emph{virtual}: a reference, query, coordinate frame, or
+summary. Virtual HLLSets are not stored as platform-operational states
+even when their content identifier is a valid SHA-1.
+\end{definition}
+
+The provenance terms form a hash-consed directed acyclic graph
+$\Virt$: leaves are originals, internal nodes are operations, and an edge
+points from a term to a subterm. Each node stores its operation, its
+children, its content identifier, and optionally a materialization plan.
+Original versus virtual is a \emph{scope} attached to one physical SHA-1
+key: the first occurrence of a content identifier is the original record;
+later derivations with the same content are virtual records carrying full
+provenance.
+
+\begin{remark}[Why the discipline]\label{rem:materializability}
+Materialization (recovering tokens from a fingerprint through the door and
+the LUT) is a different predicate from algebraic membership. Union is
+safe: if a token signature is present in either operand, all of its cells
+are present in the union, so unions of materializable originals are
+materializable. Intersection, symmetric difference, and set difference can
+break a token's cell triple, leaving a partial signature that is
+algebraically valid but may fail the door. The provenance discipline
+therefore does not restrict algebra membership; it restricts which
+fingerprints may be committed as operational states.
+\end{remark}
+
+\begin{definition}[Materialization plans]\label{def:mat}
+For an original $o$, $\Mat(o)$ is the door materialization of $o$; by the
+platform-operational invariant below it succeeds with coverage $1.0$. For
+a compound term $\op(\pi_1,\dots,\pi_m)$, $\Mat$ executes:
+\begin{enumerate}[label=\arabic*.,leftmargin=2.2em]
+\item decompile the term to its original leaf list and operation tree;
+\item materialize every original leaf; fail closed if any leaf fails;
+\item form the \emph{original union}
+  $u_{\pi} \defeq \bigvee_{o \in \operatorname{Leaves}(\pi)} o$ and obtain
+  door acceptance for $u_{\pi}$;
+\item evaluate the operation tree on the resulting token sets;
+\item accept only if the result covers $e(\pi)$ with coverage $1.0$ and
+  passes the shadow/quorum guard.
+\end{enumerate}
+\end{definition}
+
+Decompilation must preserve the operation tree, not only the set of leaves:
+for union and intersection the leaf set is idempotent, but for symmetric
+difference and set difference the tree structure carries algebraic
+information, and flattening before evaluation can change the result.
+
+\begin{proposition}[Provenance-grounded materialization]\label{prop:provenance-mat}
+For any virtual term $\pi$: if every original leaf in $\pi$ is
+materializable and the token-level evaluation of the decompiled operation
+tree passes the coverage and shadow/quorum checks, then $\Mat(\pi)$ is
+grounded in original door materializations; otherwise the plan fails
+closed. No virtual bitmap is ever sent directly to the door; the door
+acceptance object is the union of the original leaves.
+\end{proposition}
+
+\begin{proof}
+Induction on the term structure. A leaf is an original and is materialized
+by the door. For a compound term, the induction hypothesis materializes
+every child from its original leaves; the operation tree then combines the
+resulting token sets; the final coverage and shadow checks either accept
+the grounded result or fail closed. At no point is the derived bitmap of a
+virtual node used as a materialization input.
+\end{proof}
+
+\begin{proposition}[Union materialization]\label{prop:union-mat}
+If every $o \in P \subseteq \Orig$ is materializable, then the union term
+\begin{equation}
+  \kappa(P) \;\defeq\; \bigvee_{o \in P} o
+\end{equation}
+is materializable: materialize each $o$, take the union of the resulting
+token sets, and the union covers $\kappa(P)$ with coverage $1.0$.
+\end{proposition}
+
+\begin{proof}
+Every bit of $\kappa(P)$ belongs to at least one $o \in P$; the
+materialization of $o$ covers every bit of $o$; hence the union of the
+materializations covers every bit of $\kappa(P)$.
+\end{proof}
+
+\begin{definition}[Platform-operational invariant O-Mat]\label{def:o-mat}
+Every platform-operational HLLSet is an original and has a successful door
+materialization. An ingested object that fails the round trip is
+quarantined and does not enter $\Orig$.
+\end{definition}
+
+\begin{remark}[Consequences for the ring basis]\label{rem:ring-consequences}
+The provenance ontology changes the interpretation of the ring, not its
+linear algebra: (i) an RREF basis vector $b = \bigoplus_{o \in S} o$ is a
+virtual XOR term with content identifier and provenance over $S$ ---
+algebraically admissible, not platform-operational, and not required to be
+materializable; (ii) an atom is a virtual Boolean term (an intersection of
+basis vectors and complements); (iii) a group basis, a residual, a cover,
+and a collapsed summary are virtual frames with provenance, expandable to
+originals; (iv) the global span $W_M$ is the span of the original store,
+so every original lies in $W_M$, and the global Boolean closure contains
+every original as a union of atoms; (v) the combined ring is a coordinate
+frame over the operational store, not a second store of derived HLLSets;
+(vi) ingest and materialize remain morphisms with their own contracts at
+the boundary --- because derived HLLSets are virtual, a materialization
+contract cannot silently become an algebraic relation in the ring.
+\end{remark}
+
+% =============================================================================

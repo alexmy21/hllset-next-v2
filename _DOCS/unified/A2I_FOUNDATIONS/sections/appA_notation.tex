@@ -1,0 +1,122 @@
+% =============================================================================
+% Appendix A. Notation
+% =============================================================================
+\chapter{Notation}\label{app:notation}
+
+All notation is introduced where it is first used and summarized here.
+Book~I (formal) notation is listed first; Book~II (operational) notation
+second.
+
+\section{Plane, Sets, and Algebra}
+
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Symbol & Meaning \\
+\midrule
+$\N$, $[n]$ & naturals; $\{0,\dots,n-1\}$ (bit positions numbered from 0) \\
+$\F_2$ & the two-element field; addition is XOR \\
+$\Om$ & bit plane, $|\Om| = N = 32{,}768$ (Definition~\ref{def:hllset}) \\
+$m, b$ & registers and width; $m = 1024$, $b = 32$, $N = m \cdot b$ \\
+$X, A, B, h$ & HLLSets: subsets of $\Om$ identified with bit vectors \\
+$|X|$, $\pop(X)$ & popcount (exact cardinality of the bit vector) \\
+$|\widehat X|$ & estimated cardinality (HyperLogLog,
+  Definition~\ref{def:estimator}) \\
+$\join, \meet, \neg$ & bitwise OR (union), AND (intersection), NOT \\
+$\oplus, \triangle$ & symmetric difference (XOR) \\
+$\sqcup$ & union of sets known to be disjoint \\
+$\mathcal T$, $\phi$, $\{\!|t|\!\}$ & tokens, inscription map, singleton \\
+$\rho_i(X)$ & HLL register value (Definition~\ref{def:regvals}) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Similarity and Dynamics}
+
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Symbol & Meaning \\
+\midrule
+$\BSS_{\tau}(A \to B)$ & inclusion component $|A \cap B|/|B|$
+  (Definition~\ref{def:bss}) \\
+$\BSS_{\rho}(A \to B)$ & exclusion component $|A \setminus B|/|B|$ \\
+$(\tau, \rho)$ & morphism thresholds (Definition~\ref{def:threshold}) \\
+$\mathsf{HLL}(\tau,\rho)$ & the path category of admissible arrows \\
+$S(t), H(t)$ & observation and state at commit $t$
+  (Definition~\ref{def:commit}) \\
+$N(t), R(t), D(t)$ & novel, retained, departed sets
+  (Definition~\ref{def:drn}) \\
+$\Phi(t)$ & net flux $|N(t)| - |D(t)|$ \\
+$L_i, H_{\mathrm{system}}$ & temporal layers and system state
+  (Definition~\ref{def:pyramid}) \\
+$v, \delta N, \delta D, a, F$ & steering observables
+  (Definition~\ref{def:observables}) \\
+$\mathcal S(t)$ & operative state (Definition~\ref{def:operative}) \\
+$\theta_{\tau}, \theta_{\rho}$ & admission thresholds
+  (Definition~\ref{def:thresholds}) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Rings, Atlas, and Holography}
+
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Symbol & Meaning \\
+\midrule
+$W_B, U_B$ & linear span and union closure of a basis
+  (Definition~\ref{def:union-closure}) \\
+$\cover(B)$ & bitwise OR of the basis vectors (Definition~\ref{def:cover}) \\
+$P$, $C_B$ & pivot set and complement subspace (Section~2.5) \\
+$r_B(h)$, $c_B(h)$ & RREF residual and coordinates (Definition~\ref{def:residual}) \\
+$\sigma(j)$ & column signature of position $j$ (Definition~\ref{def:atoms}) \\
+$\Atoms(W)$, $a(B)$ & atom classes and their count \\
+$\cl(W_B)$ & Boolean closure of the span \\
+$\delta(B)$ & Venn defect $a(B) - k$ (Theorem~\ref{thm:venn}) \\
+$\Orig$, $\Virt$ & original store; provenance DAG of virtuals \\
+$\cid$, $\mathsf{pid}$ & content and provenance identities (Section~6.6) \\
+$\kappa(P)$, $C(P)$ & collapse-to-union and its summary
+  (Definition~\ref{def:collapse}) \\
+$W_i$, $W_G$, $r(G)$ & local, group subspaces; polymatroid rank
+  (Definition~\ref{def:local-bases}) \\
+$K_G$ & gluing kernel (Definition~\ref{def:gluing}) \\
+$m(S)$ & M\"obius interaction coefficient (Definition~\ref{def:mobius-coeff}) \\
+$d(h)$ & holographic depth (Definition~\ref{def:reconstruction}) \\
+$\operatorname{Hol}(h)$ & holographic signature
+  (Definition~\ref{def:hol-signature}) \\
+$m$, $D_m$, $K_m$ & suppression mask and masked view (Definition~\ref{def:mask}) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Causal Calculus}
+
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Symbol & Meaning \\
+\midrule
+$C_t$, $E_t$ & cause and effect images (Definition~\ref{def:cause-effect}) \\
+$M_t$, $J_t$ & turn meet $C_t \cap E_t$; turn join $C_t \cup E_t$ \\
+$B^E(t)$, $d(t)$ & effect ring basis and its dimension \\
+$w_B(X)$ & BSS vector (soft key) toward $B$ (Definition~\ref{def:soft-key}) \\
+$w^{\mathrm{cause}}_t$, $w^{\mathrm{effect}}_t$ & trajectory vectors \\
+$M$, $M'$, $T$ & perception--action, action--perception, unified maps \\
+$\varepsilon_t$ & BSS novelty residual (Definition~\ref{def:novelty-residual}) \\
+$C^*_t(w)$, $E^*_t(w)$ & window unions (Definition~\ref{def:window-union}) \\
+$U_s(w)$ & Markov memory state (Construction~\ref{cons:union-chain}) \\
+$\mle(y \mid x)$ & estimated transition probability \\
+$\mathcal A$, $A^{\mathrm{co}}$, $A^{\mathrm{seq}}$ & AM history and
+  channels (Definition~\ref{def:am}) \\
+$G_1, G_2, G_3$ & padded n-gram channel tops (globals) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% =============================================================================

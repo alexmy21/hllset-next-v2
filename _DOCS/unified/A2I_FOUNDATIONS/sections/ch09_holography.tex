@@ -1,0 +1,212 @@
+% =============================================================================
+% Chapter 9. Holographic Presentation
+% =============================================================================
+\chapter{Holographic Presentation}\label{ch:holography}
+
+The word ``holographic'' is used here in a precise algebraic sense: a bulk
+object is reconstructed from local shares, with redundancy measured by a
+kernel and with subregion reconstruction governed by a monotone access
+structure. This is the same combinatorial pattern as holographic
+error-correcting codes and secret sharing \cite{pastawski2015holographic,
+dimakis2010network}; no claim about physical AdS/CFT dualities is made.
+This chapter assembles the structures of Chapters~6--8 into that
+presentation.
+
+\section{Additive Holography: Bulk and Boundary}\label{sec:bulk-boundary}
+
+\begin{definition}[Bulk, boundary, shares]\label{def:bulk}
+Treat the combined ring $W_M$ as the \emph{bulk} and the local rings
+$W_i$ ($i \in M$) as \emph{boundary charts}. The share map
+\begin{equation}
+  \sigma_M : \bigoplus_{i \in M} W_i \longrightarrow W_M,
+  \qquad
+  \sigma_M\bigl((w_i)\bigr) = \sum_{i \in M} w_i
+\end{equation}
+is the \emph{encoding}; the kernel $K_M$ (Definition~8.2) is the
+\emph{redundancy}. For a boundary region $G \subseteq M$:
+\begin{itemize}[leftmargin=2em,itemsep=0pt]
+\item the \emph{reconstructible bulk} is $W_G$;
+\item the \emph{hidden bulk} is the quotient $W_M / W_G$;
+\item the \emph{ambiguity of local descriptions} is $K_G$;
+\item the \emph{capacity/area analogue} is $r(G) = \dim W_G$.
+\end{itemize}
+A group reconstructs a target $h$ exactly when $h \in W_G$; the family
+$\mathcal R(h)$ of Definition~\ref{def:reconstruction} is the \emph{access structure} of $h$.
+\end{definition}
+
+\begin{proposition}[Holographic entropy cone]\label{prop:entropy-cone}
+The capacity function $r$ satisfies, for all $A, B, C \subseteq M$,
+\begin{equation}
+  r(A) + r(B) \;\ge\; r(A \cup B) + r(A \cap B),
+\end{equation}
+\begin{equation}
+  r(A \cup B) + r(B \cup C) \;\ge\; r(B) + r(A \cup B \cup C),
+\end{equation}
+by Proposition~8.2: the atlas realizes an entropy cone of holographic
+type, with the M\"obius coefficients of Section~8.5 as its higher-order
+interaction terms.
+\end{proposition}
+
+\section{Boolean Holography: Partitions and Resolution}\label{sec:boolean-holography}
+
+\begin{definition}[Global atom partition]\label{def:global-atoms}
+Each local basis $W_i$ induces an atom partition $P_i$ on its cover
+(Definition~\ref{def:atoms}). The \emph{global atom partition} is their
+common
+refinement
+\begin{equation}
+  P_M \;\defeq\; \bigwedge_{i \in M} P_i .
+\end{equation}
+Two positions are in the same global atom iff every local chart assigns
+them the same column signature.
+\end{definition}
+
+Thus: the local partitions are the boundary data; the global partition is
+the bulk Boolean resolution; the meet (common refinement) is the
+reconstruction of distinctions. If $P_M$ is discrete (every atom has size
+$1$), the charts collectively distinguish every bit position. If
+$W_M = \F_2^{\Om}$, every HLLSet is linearly reconstructible; this implies
+$P_M$ is discrete, but the converse is false (distinctions may be Boolean
+without being linear).
+
+\begin{proposition}[Boolean emergence of the combined ring]\label{prop:boolean-emergence}
+The global Boolean closure is
+$\cl(W_M) = \spanop_{\F_2}(\Atoms(W_M))$, and
+\begin{equation}
+  W_M \;\subseteq\; \cl(W_M),
+  \qquad
+  \delta_M \;\defeq\; \dim \cl(W_M) - \dim W_M .
+\end{equation}
+Combining charts can create atoms that no local chart has:
+\begin{equation}
+  \cl\Bigl(\sum_{i \in M} W_i\Bigr)
+  \;\supseteq\;
+  \sum_{i \in M} \cl(W_i) .
+\end{equation}
+The gap is the \emph{Boolean emergence} of the combined ring; the linear
+sum may not capture it, the closure does, and the defect $\delta_M$
+measures how much of the emergent closure is linearly accessible.
+\end{proposition}
+
+\begin{proof}
+The inclusion $W_M \subseteq \cl(W_M)$ is Theorem~\ref{thm:venn}(i)
+applied to the
+global basis. For the emergence inequality, note that
+$\cl(\sum_i W_i)$ contains each $W_j$, hence (being Boolean closed)
+contains $\cl(W_j)$ for every $j$, hence contains their sum; the inclusion
+can be strict, as in the following example.
+\end{proof}
+
+\begin{example}[Emergent resolution]\label{ex:emergent}
+Let
+\begin{equation}
+  W_1 = \spanop\{1100\},
+  \qquad
+  W_2 = \spanop\{0110\} .
+\end{equation}
+Each local closure is coarse (each chart alone distinguishes only two
+positions), but the common refinement separates all four positions: the
+column signatures in the concatenated basis are
+$(1,0),(1,1),(0,1),(0,0)$, all distinct. The Boolean closure of
+$W_1 + W_2$ is $\F_2^4$, while the linear sum has dimension only $2$:
+two coarse charts create four-bit resolution.
+\end{example}
+
+\section{The Holographic Filter and Signature}\label{sec:holographic-filter}
+
+The membership test for the combined ring is not a single predicate but a
+hierarchy of six, ordered from cheapest to ground truth:
+
+\begin{enumerate}[leftmargin=2.2em,itemsep=2pt]
+\item \emph{Support}: $h \subseteq \cover(B)$. Rejects phantom bits
+  outside the cover.
+\item \emph{Atom}: $h$ is a union of whole nonzero atoms of $B$. Rejects
+  partial atoms; has no false negatives for $W_B$ or $U_B$.
+\item \emph{Linear}: $r_B(h) = 0$. Exact for the linear span $W_B$.
+\item \emph{Group}: $r_{B_G}(h) = 0$. Exact for linear shareability by
+  the group $G$.
+\item \emph{Union}: $h$ is an OR of original generator atom-sets. Exact
+  union decomposition; a set-cover problem in general.
+\item \emph{Door}: materialization with coverage $1.0$ and the
+  shadow/quorum guard. The ground truth.
+\end{enumerate}
+
+Under the provenance ontology of Section~6.6, step 6 is the only step that
+may create an operational state; steps 1--5 are structural filters over
+virtual frames. The formal content of each step was established in
+Chapter~6 (support, atom, linear), Section~8.2 (group), and
+Section~6.6 (door); the algorithms are Book~II, Chapter~14.
+
+\begin{definition}[Holographic signature]\label{def:hol-signature}
+The \emph{holographic signature} of $h$ is the tuple
+\begin{equation}
+  \operatorname{Hol}(h)
+  \;\defeq\;
+  \Bigl(
+    \bigl(r_{W_i}(h)\bigr)_{i \in M},\;
+    \bigl(r_{W_G}(h)\bigr)_{G \in \mathcal G},\;
+    d(h),\;
+    \text{minimal groups}
+  \Bigr),
+\end{equation}
+where $\mathcal G$ is a selected family of groups. It is a routing and
+deduplication fingerprint: two HLLSets with the same signature have the
+same reconstruction profile for the atlas, even if they are not equal.
+\end{definition}
+
+\section{The Combined Ring as a Colimit}\label{sec:colimit}
+
+In the category of $\F_2$-vector spaces, the colimit of the local
+subspaces with inclusion maps is their sum $W_M$. The colimit forgets
+which local chart carries which direction. The holographic object is not
+the colimit but the \emph{diagram}:
+\begin{equation}
+  \{W_i\}_{i \in M}
+  \quad+\quad
+  \{K_G\}_{G \subseteq M}
+  \quad+\quad
+  \text{the inclusion and refinement maps}.
+\end{equation}
+
+\begin{proposition}[The colimit is not the hologram]\label{prop:colimit}
+The combined ring $W_M$ is the shadow of the atlas on the bulk; the atlas
+is the hologram. The combined ring alone is insufficient because it is the
+colimit, not the diagram: it loses the gluing kernel and the access
+structure. Precisely: the data $(W_i, K_G, \text{maps})$ determine $W_M$
+up to isomorphism via the colimit, but $W_M$ alone determines neither the
+$W_i$ nor the kernels.
+\end{proposition}
+
+\begin{proof}
+The first sentence restates the colimit construction (the colimit of a
+diagram of inclusions of subspaces of a common ambient space is their
+sum). For the failure of the converse it suffices to exhibit two
+different atlases with the same $W_M$: take
+$W_1 = \spanop\{e_1, e_2\}$, $W_2 = \spanop\{e_2\}$ on one hand and
+$W'_1 = \spanop\{e_1, e_2\}$, $W'_2 = \spanop\{e_1\}$ on the other.
+Both sums equal $\spanop\{e_1, e_2\}$, but the intersection --- and hence
+the gluing kernel $K_{\{1,2\}}$ of Definition~8.2 --- is
+$\spanop\{e_2\}$ in the first atlas and $\spanop\{e_1\}$ in the second.
+\end{proof}
+
+\section{Phantoms and Synthesized HLLSets}\label{sec:phantoms}
+
+A \emph{synthesized} bitmap is any bit vector proposed to the platform
+from outside the ingestion pipeline (e.g., assembled by an optimizer or
+guessed by a model). The holographic filter classifies it exactly.
+
+\begin{definition}[Phantom]\label{def:phantom}
+A bit $j$ is a \emph{phantom} (relative to the basis $B$) if $j \notin
+\cover(B)$. A synthesized bitmap $F$ with phantom bits cannot materialize:
+no original underlies those cells, so the door must reject it. The support
+filter $F \subseteq \cover(B)$ rejects phantoms; the atom filter rejects
+partial atoms; the linear filter and the provenance plan decide whether
+$F$ has a structural decomposition and whether it can be actualized.
+\end{definition}
+
+Because $F$ is virtual (Section~6.6), a failed materialization does not
+corrupt the operational store: it remains a query or is quarantined. This
+is the ring-level counterpart of the ambiguity-resolution framework of
+Section~3.6 and of the exact disjointness certificates of Section~4.6.
+
+% =============================================================================

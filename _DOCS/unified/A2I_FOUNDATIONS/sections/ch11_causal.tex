@@ -1,0 +1,452 @@
+% =============================================================================
+% Chapter 11. The Causal Calculus on the Lattice
+% =============================================================================
+\chapter{The Causal Calculus on the Lattice}\label{ch:causal}
+
+This chapter gives the closed perception--action loop of an HLLSet memory
+system a precise causal account. The starting point is a correction to the
+standard loop: the encodings produced by reasoning are not merely a reply
+to a host model --- materialized as a padded n-gram HLLSet they are a
+\emph{new original HLLSet}, submitted to the lattice with the standard LUT
+and globals update, and thereby an \emph{effect} standing in a causal chain
+with the ingested environment images \cite{causal2026}.
+
+\section{The Causal Chain and the Bipartite Sub-Lattice}\label{sec:cc-causal}
+
+\begin{definition}[Cause and effect families]\label{def:cause-effect}
+For turn $t$:
+\begin{itemize}[leftmargin=2em,itemsep=0pt]
+\item $C_t$ is the \emph{cause HLLSet} --- the environment image ingested
+  at $t$ (the current turn unioned with the recent committed images);
+\item $E_t$ is the \emph{effect HLLSet} --- the image materialized from
+  the reasoned encoding sequence and submitted to the lattice with the
+  standard LUT/globals update.
+\end{itemize}
+Both pass the same pipeline. The timeline is the zig-zag
+\begin{equation}
+  C_0 \to E_0 \to C_1 \to E_1 \to \cdots
+\end{equation}
+with the two edge families $c_t : C_t \to E_t$ (perception $\to$ action)
+and $f_t : E_t \to C_{t+1}$ (action $\to$ next perception).
+\end{definition}
+
+\begin{definition}[Bipartite sub-lattice]\label{def:bipartite}
+The \emph{bipartite cause--effect sub-lattice} is the graph
+\begin{equation}
+  \mathcal B \;=\; \bigl(\mathcal C \sqcup \mathcal E,\ \{c_t, f_t\}_t\bigr),
+\end{equation}
+whose partite sets are the two families. Because both families live in
+$\B_N$, each partite set generates a sublattice $L_{\mathcal C}$,
+$L_{\mathcal E}$ of $\B_N$; $\mathcal B$ is the bipartite presentation of
+the combined history.
+\end{definition}
+
+One turn is:
+
+\begin{center}
+\begin{tikzpicture}[node distance=1.5cm,>=Stealth,font=\small]
+\node (c)  {$C_t$ (ingested env.\ image)};
+\node (e)  [right=1.9cm of c] {$E_t$ (generated image)};
+\node (c2) [right=1.9cm of e] {$C_{t+1}$};
+\draw[->] (c) -- node[above] {reasoning} (e);
+\draw[->] (e) -- node[above] {submission $+$ world} (c2);
+\node [below=0.4cm of e] {commit boundary: LUTs, $G_1,G_2,G_3$, AM};
+\end{tikzpicture}
+\end{center}
+
+\begin{proposition}[Turn sandwich and globals decomposition]\label{prop:sandwich}
+For $M_t \defeq C_t \meet E_t$ (the turn \emph{meet}) and
+$J_t \defeq C_t \join E_t$ (the turn \emph{join}):
+\begin{enumerate}[label=(\roman*),leftmargin=2.4em]
+\item $M_t \subseteq C_t \subseteq J_t$ and
+  $M_t \subseteq E_t \subseteq J_t$;
+\item the globals update of one turn is the folding of $J_t$ into the
+  channel tops: $G_i(t) = G_i(t-1) \join J_t$ (per channel, up to channel
+  semantics);
+\item the turn carries the scalar invariants
+  \begin{equation}
+    \mathrm{sim}_t \;\defeq\; \frac{|M_t|}{|J_t|}
+    \qquad \text{(agreement)},
+    \qquad
+    \mathrm{nov}_t \;\defeq\; \frac{|E_t \setminus C_t|}{|E_t|}
+    \qquad \text{(effect novelty)}.
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) is the definition of meet and join. (ii) Both presentations
+contribute to the same channels, so the per-turn contribution is the union
+$J_t$; folding into the channel tops is monotone union. (iii) is
+cardinality bookkeeping: $\mathrm{sim}_t$ is the Jaccard agreement of the
+two images of the turn (compare Corollary~4.1), and
+$\mathrm{nov}_t = |E_t \setminus C_t|/|E_t| = 1 - \BSS_{\tau}(C_t \to
+E_t)$ is the fraction of the effect that its cause does not cover.
+\end{proof}
+
+\section{Roles, Not Kinds: The Relativity Model}\label{sec:cc-roles}
+
+\begin{theorem}[Role relativity]\label{thm:roles}
+The conversation is a single chain
+$\cdots \to x_{s-1} \to x_s \to x_{s+1} \to \cdots$ of lattice elements,
+and the bipartition $\{\mathcal C, \mathcal E\}$ is the $2$-coloring of
+that chain by position: $\role(x_s) \in \{\text{cause}, \text{effect}\}$
+is determined by whether $x_s$ is the tail or the head of the current
+arrow. In particular:
+\begin{enumerate}[label=(\roman*),leftmargin=2.4em]
+\item the same HLLSet (same content address) may appear at several
+  positions with different roles;
+\item the bipartition is a view, not an intrinsic decomposition of the
+  history;
+\item origin does not decide role --- a generated sign may later be
+  ingested as a cause, and an ingested sign may be another node's effect.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+The statements are the definitions of the chain and the coloring; the
+content-addressed identity (Definition~\ref{def:cid}) is what makes (i)
+precise:
+``same HLLSet'' means equal bit vector, hence equal content address,
+whatever its origin. (ii) and (iii) follow because nothing in the chain
+structure distinguishes the two families except position.
+\end{proof}
+
+\begin{corollary}[One transition operator]\label{cor:one-operator}
+Let $w_s \defeq w_B(x_s)$ be the BSS vectors of the unified chain
+(Definition~\ref{def:trajectory}), and let $T$ be the least-squares operator
+$w_{s+1} = T w_s$ fitted over all arrows. Then the perception--action map
+$M$ and the action--perception map $M'$ of Section~11.4 are the
+restrictions of $T$ to arrows leaving cause and effect positions
+respectively, and the closed-loop map is $T^2$: the cause--effect cycle is
+two steps of one walk, and the training corpus is one corpus viewed twice.
+\end{corollary}
+
+\section{The Effect Ring Basis and the BSS Valuation}\label{sec:cc-effect-basis}
+
+Let $B^E(t) = (b_1,\dots,b_{d(t)})$ be the local RREF basis of
+$\spanop\{E_0,\dots,E_t\}$, grown by insertion (Chapter~7); $d(t)$ is
+nondecreasing and $\cover^E(t) = \bigcup_i b_i$.
+
+\begin{definition}[Soft keys: the BSS vector]\label{def:soft-key}
+For $X \in \B_N$ and a ring basis $B = (b_1,\dots,b_d)$, the \emph{soft
+key} (BSS vector) of $X$ toward $B$ is
+\begin{equation}
+  w_B(X) \;\defeq\;
+  \Bigl( \frac{|X \cap b_i|}{|b_i|} \Bigr)_{i=1}^{d}
+  \;\in\; [0,1]^d,
+\end{equation}
+with $0/0 \defeq 0$: coordinate $i$ is the inclusion component
+$\BSS_{\tau}(X \to b_i)$ of Definition~4.1. The \emph{hard key} is the
+coordinate vector $c_B(X) \in \F_2^d$ of an in-span $X$
+(Definition~\ref{def:residual}) --- local, comparable only within one basis digest.
+\end{definition}
+
+\begin{proposition}[BSS is a lattice valuation]\label{prop:bss-valuation}
+For $w \defeq w_{B}$ with $B$ fixed:
+\begin{enumerate}[label=(\roman*),leftmargin=2.4em]
+\item (monotonicity) $X \subseteq Y \;\Rightarrow\; w(X) \le w(Y)$
+  coordinatewise;
+\item (M\"obius identity) $w(X \join Y) + w(X \meet Y) = w(X) + w(Y)$;
+  hence $w$ is a \emph{valuation} of the lattice (monotone, not additive);
+\item (blindness to novelty) $w(X)$ depends only on
+  $X \cap \cover(B)$: bits outside the cover --- the bits that would
+  extend the basis --- are invisible to BSS.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Each coordinate is $|X \cap b_i|/|b_i|$, a normalized measure on the block
+$b_i$. (i) If $X \subseteq Y$ then $X \cap b_i \subseteq Y \cap b_i$.
+(ii) For every block $b_i$, the identity
+$|(X \join Y) \cap b_i| + |(X \meet Y) \cap b_i|
+= |X \cap b_i| + |Y \cap b_i|$ holds pointwise, since
+$\mathbf 1_{X \cup Y} + \mathbf 1_{X \cap Y} = \mathbf 1_X + \mathbf 1_Y$
+on every coordinate; divide by $|b_i|$. (iii) Every $b_i$ is supported
+inside $\cover(B)$.
+\end{proof}
+
+\begin{corollary}[Three-piece decomposition]\label{cor:three-piece}
+Every cause and every effect splits, with respect to the effect basis,
+into (a) the \emph{hard part} in span (coordinates, Definition~\ref{def:residual}),
+(b) the \emph{soft residue} in cover but not in span (visible to BSS,
+invisible to the hard key), and (c) the \emph{novelty} outside cover
+(visible only to the ring residual).
+\end{corollary}
+
+\begin{definition}[Trajectory vectors]\label{def:trajectory}
+$w^{\mathrm{cause}}_t \defeq w_{B^E}(C_t)$ and
+$w^{\mathrm{effect}}_t \defeq w_{B^E}(E_t)$; the causal zig-zag is the
+vector trajectory
+\begin{equation}
+  w^{\mathrm{cause}}_0 \to w^{\mathrm{effect}}_0 \to
+  w^{\mathrm{cause}}_1 \to \cdots .
+\end{equation}
+\end{definition}
+
+\begin{remark}[Frame relativity]\label{rem:frame-relativity}
+When an effect admits novelty, $d(t)$ grows and the basis rotates
+(Proposition~7.1). Trajectories are comparable only within one basis
+generation; across generations one must freeze the basis (project onto
+$B^E(t_0)$) or use generation-relative quantities.
+\end{remark}
+
+\section{The Linear Cause--Effect Trajectory Model}\label{sec:cc-linear}
+
+Over a window $[k,m]$, fit the least-squares maps
+\begin{equation}
+  M \;=\; \arg\min_{A} \sum_{t=k}^{m}
+  \bigl\| w^{\mathrm{effect}}_t - A\, w^{\mathrm{cause}}_t \bigr\|^2,
+\end{equation}
+\begin{equation}
+  M' \;=\; \arg\min_{A} \sum_{t=k}^{m}
+  \bigl\| w^{\mathrm{cause}}_{t+1} - A\, w^{\mathrm{effect}}_t \bigr\|^2 .
+\end{equation}
+By Corollary~\ref{cor:one-operator} both are faces of one operator $T$; the closed loop is
+the discrete linear system
+\begin{equation}
+  w^{\mathrm{cause}}_{t+1} \;\approx\; T^2\, w^{\mathrm{cause}}_t .
+\end{equation}
+
+\begin{proposition}[Spectral reading of the loop]\label{prop:spectral}
+The spectrum of the fitted $T^2$ classifies the loop: all eigenvalues
+inside the unit disk mean contraction toward an attractor; a conjugate
+pair near $e^{\pm i\theta}$ on the unit circle is a persistent oscillatory
+cause--effect mode (a behavioral cycle); spectral radius above $1$ is a
+divergence alarm. The top eigenvectors of $T^2$ are the dominant
+cause--effect modes of the conversation.
+\end{proposition}
+
+\begin{proof}
+This is the standard classification of linear discrete dynamics applied to
+$T^2$ (real matrices have eigenvalues in conjugate pairs; $|T^2|$ spectral
+radius governs asymptotic growth; unit-circle eigenvalues with nonzero
+imaginary part give sustained oscillation). The model is descriptive: it
+reads committed trajectory data, it does not posit a generative mechanism.
+\end{proof}
+
+\begin{definition}[Novelty residual]\label{def:novelty-residual}
+\begin{equation}
+  \varepsilon_t \;\defeq\; w^{\mathrm{effect}}_t - M\, w^{\mathrm{cause}}_t .
+\end{equation}
+Small $\|\varepsilon_t\|$ means the effect is a near-linear continuation
+of its cause in BSS space; large $\|\varepsilon_t\|$ means either
+structural novelty arrived (the ring residual will confirm a new basis
+dimension) or the model is exercised outside its regime. The pair
+\begin{equation}
+  \bigl(\|\varepsilon_t\|,\ \res_{B^E}(E_t)\bigr)
+\end{equation}
+is the two-level novelty signal of the loop: BSS-space novelty plus
+ring-space novelty.
+\end{definition}
+
+\section{Moving-Average Memory on the Lattice}\label{sec:cc-ma}
+
+\begin{definition}[Window union]\label{def:window-union}
+\begin{equation}
+  C^*_t(w) \;\defeq\; \bigcup_{s=t-w+1}^{t} C_s
+\end{equation}
+is the moving-average cause of window $w$;
+$w^{\mathrm{cause}*}_t(w) \defeq w_{B^E}(C^*_t(w))$. Symmetrically,
+$E^*_t(w) \defeq \bigcup_{s=t-w+1}^{t} E_s$.
+\end{definition}
+
+\begin{proposition}[Monotonicity and saturation]\label{prop:ma}
+\begin{enumerate}[label=(\roman*),leftmargin=2.4em]
+\item $C^*_t(w) \subseteq C^*_t(w+1)$, hence
+  $w^{\mathrm{cause}*}_t(w)$ is coordinatewise nondecreasing in $w$;
+\item as $w \to \infty$, the vector converges (in finitely many steps) to
+  $w_{B^E}\bigl(\bigcup_{s \le t} C_s\bigr)$ --- the cumulative union
+  saturates, and the per-coordinate convergence profile is a
+  \emph{persistence signature} of the cause stream.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) is monotonicity of union. (ii) The unions form a monotone sequence of
+subsets of the finite set $\Om$, which stabilizes after at most $|\Om|$
+strict increases (as in Theorem~\ref{thm:union}); $w$ is monotone by
+Proposition~\ref{prop:bss-valuation}(i), so the images stabilize together.
+\end{proof}
+
+\begin{remark}[Union MA is not vector EMA]\label{rem:union-vs-ema}
+By Proposition~\ref{prop:bss-valuation}(ii), $w(C_s \join C_{s+1}) \neq w(C_s) + w(C_{s+1})$
+in general. Hence the set-level union MA and the vector EMA
+$\hat w_t = \alpha\, w(C_t) + (1-\alpha)\,\hat w_{t-1}$ are different
+models: the union is faithful to the lattice (overlaps do not double-count
+--- the HLLSet way), while the EMA gives classical moving-average
+analytics. The \emph{frequency-weighted union} (bit counts across the
+window used as weights) interpolates between them. The monotone,
+saturating window union is the causal counterpart of the
+collapse-to-union operator of Section~7.5, which likewise trades
+distinctions for monotonicity under union.
+\end{remark}
+
+\section{The Markov-Chain View and Its Memory}\label{sec:cc-markov}
+
+\subsection{First-order blindness}
+
+Let $S$ be the finite set of distinct HLLSets visited by the unified chain
+(distinctness by content address). The first-order Markov chain has
+transition counts
+$n(x \to y) = \#\{s : x_s = x,\ x_{s+1} = y\}$ and maximum-likelihood
+transitions $\mle(y \mid x) = n(x \to y)/n(x)$.
+
+\begin{proposition}[Blindness as a mixture equation]\label{prop:blind}
+The first-order transition is the mixture of the context-conditioned
+transitions over all histories $U$ ending at $x$:
+\begin{equation}
+  \mle(\cdot \mid x) \;=\; \sum_{U} \mle(U \mid x)\;\mle(\cdot \mid U, x) .
+\end{equation}
+Histories ending at the same sign are merged, and context-dependent
+differences are averaged away: the first-order chain counts direct links
+between connected nodes and nothing else.
+\end{proposition}
+
+\begin{proof}
+This is the identity established in Section~2.9: each occurrence of a
+transition $x \to y$ is counted exactly once by its unique history $U$,
+and $\sum_U \mle(U \mid x) = 1$.
+\end{proof}
+
+\begin{remark}[Connection to the adjacency matrix]\label{rem:am-markov}
+The directed sequence channel of the AM (Book~II,
+Definition~\ref{def:am}) is
+precisely the matrix of direct-link counts $n(i \to j)$ projected onto
+encodings; the first-order Markov chain over HLLSets is the AM's preimage
+at bit resolution. The AM's one-step limitation is the Markov limitation.
+\end{remark}
+
+\subsection{Union memory resolves the limitation}
+
+\begin{construction}[Union-augmented chain]\label{cons:union-chain}
+The \emph{memory state} is the window union
+\begin{equation}
+  U_s(w) \;\defeq\; \bigcup_{k=0}^{w-1} x_{s-k};
+\end{equation}
+the \emph{union-augmented chain} has states $(U_s(w), x_s)$ and
+transitions
+\begin{equation}
+  \mle\bigl(x_{s+1} \mid U_s(w), x_s\bigr),
+\end{equation}
+estimated by counting occurrences of the same memory state. Since
+$x_s \subseteq U_s(w)$, the pair (memory, current) is the full state.
+\end{construction}
+
+\begin{proposition}[What the union restores and forgets]\label{prop:union-memory}
+\begin{enumerate}[label=(\roman*),leftmargin=2.4em]
+\item The union is a set-valued sufficient summary of the window: it
+  records which bits occurred in the last $w$ steps and forgets their
+  order and multiplicities.
+\item The memory is nested in $w$: $w = 0$ degenerates to the first-order
+  chain; $w \to \infty$ is the cumulative union (presence of everything
+  ever seen, without timing).
+\item Conditioning on $U_s(w)$ separates the mixture components of
+  Proposition~\ref{prop:blind} that first-order averaging merges.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) is the definition: union forgets order by commutativity/idempotence
+(Proposition~\ref{prop:functor}) and multiplicity by idempotence. (ii)
+$U_s(w) \subseteq U_s(w+1)$; $U_s(0) = \varnothing$ makes the augmented
+state $(\varnothing, x_s)$ equivalent to $x_s$ alone; as $w$ grows the
+unions exhaust the finite past. (iii) Histories with different window
+unions land in different augmented states, so the mixture of
+Proposition~\ref{prop:blind} is refined by the union statistic.
+\end{proof}
+
+The full \emph{memory ladder} is
+\begin{equation}
+  \text{first-order}
+  \;\to\;
+  \text{union memory}
+  \;\to\;
+  \text{exact order-}w
+  \;\to\;
+  \text{unbounded memory},
+\end{equation}
+where the exact order-$w$ chain restores order and the frequency-weighted
+union restores multiplicities.
+
+\subsection{Markov prediction is the guess}
+
+The system's \emph{guess} about the environment is the one-step prediction
+\begin{equation}
+  \hat x_{s+1} \;=\; \arg\max_{y \in S}\; \mle\bigl(y \mid U_s(w), x_s\bigr),
+\end{equation}
+restricted to signs already in the lattice (original or compound). Guess
+and actual ingestion form the measurable corpus: log-loss, the hit rate on
+$\hat x_{s+1} = x_{s+1}$, and the BSS error
+$\|w(\hat x_{s+1}) - w(x_{s+1})\|$. On recurrent classes the chain has a
+stationary distribution $\pi$; the loop's long-run behavior is the
+stationary prediction --- the Markov correspondent of the $T^2$ attractor
+of Section~11.4.
+
+\begin{remark}[Bipartite period 2]\label{rem:period2}
+The role coloring of Theorem~\ref{thm:roles} splits the transition matrix into the
+blocks $\mathcal C \to \mathcal E$ and $\mathcal E \to \mathcal C$: the
+chain is bipartite with period $2$, and the same-role two-step skeleton
+is $T^2$. The two faces $M$ and $M'$ of Corollary~\ref{cor:one-operator} are the two
+blocks of this period-2 structure.
+\end{remark}
+
+\section{The Black-Box Separation}\label{sec:cc-blackbox}
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,font=\small]
+\node (io)  {\textbf{encodings in}};
+\node (box) [right=0.9cm of io, draw, minimum width=5.4cm,
+             minimum height=2.2cm, align=center]
+  {HLLSet lattice $+$ ring\\[2pt]
+   \footnotesize committed HLLSets, ring basis, globals $G_1,G_2,G_3$, LUTs};
+\node (oo)  [right=0.9cm of box] {\textbf{encodings out}};
+\draw[->] (io) -- (box);
+\draw[->] (box) -- (oo);
+\node [below=0.25cm of box] {the black box};
+\end{tikzpicture}
+\end{center}
+
+\begin{theorem}[Gossip bound]\label{thm:gossip}
+Let $\mathcal A$ be the adjacency-matrix history (the delta sequence) of
+the box's public I/O stream. Any model fitted from $\mathcal A$ alone ---
+Markov chain, GNN, or trajectory map --- is an estimator of the box's I/O
+behavior and never of its interior:
+\begin{enumerate}[label=(\roman*),leftmargin=2.4em]
+\item the AM evolution is the \emph{I/O shadow} of the box: true facts
+  about which encodings followed which, and no facts about why
+  (\emph{history in gossips});
+\item the GNN trained on the AM learns to \emph{present} the reasoning
+  obtained from HLLSets --- the box's I/O mapping, how to say it --- and
+  cannot reason \emph{from} the deltas, because causality lives inside
+  the box;
+\item its residual errors measure the un-presentable part of the box, not
+  the box's failure.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+This theorem is a statement about the two presentations of the loop
+(Definition~\ref{def:am}), not a probabilistic claim, so its proof is
+conceptual. The AM stores, by construction, co-occurrence and succession
+counts of encodings at the I/O boundary. Every quantity computed from
+$\mathcal A$ is a function of those boundary counts; the lattice
+presentation, by contrast, contains the ring basis, the DRN components,
+the BSS relations, and the provenance terms, none of which is determined
+by boundary counts (different lattices can produce the same I/O stream,
+just as different atlases can produce the same colimit,
+Proposition~\ref{prop:colimit}). Hence (i)--(iii): any fitted model estimates boundary
+behavior, presentation is the only skill its training signal supports,
+and its residuals quantify the gap between the shadow and the box, not a
+failure of the box.
+\end{proof}
+
+Consequently the two presentations of the loop are not symmetric in
+power: the lattice presentation is the machine; the AM presentation is its
+public log. Both advance on the same commit boundary, but only one of
+them reasons. The asymmetry parallels the original/virtual distinction of
+Section~6.6: the lattice presentation corresponds to the
+platform-operational store, and the AM presentation to a derived,
+non-operational projection.
+
+% =============================================================================

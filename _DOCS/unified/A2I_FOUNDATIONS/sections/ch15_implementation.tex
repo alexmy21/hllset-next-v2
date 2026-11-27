@@ -1,0 +1,166 @@
+% =============================================================================
+% Chapter 15. Implementation Contract
+% =============================================================================
+\chapter{Implementation Contract for \texttt{ellm-kimi}}\label{ch:implementation}
+
+This chapter is the development contract for the \texttt{ellm-kimi}
+codebase; it condenses the specification of \cite{rings2026}. Each entry
+names a module or API and its mathematical meaning in Book~I.
+
+\section{Current Code Mapping}\label{sec:code-mapping}
+
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Code & Meaning \\
+\midrule
+\texttt{BoolBasis.reduce} & residual $r_B(h)$ in the direct sum of
+  Theorem~\ref{thm:rref} \\
+\texttt{BoolBasis.coordinates} & coordinates of $w_B(h)$ when
+  $r_B = 0$ \\
+\texttt{BoolBasis.insert} & RREF insertion and elementary shear
+  (Proposition~\ref{prop:shear}) \\
+\texttt{BoolBasis.cover} & bitwise OR $\cover(B)$
+  (Definition~\ref{def:cover}) \\
+\texttt{basis\_digest} & path-dependent RREF history \\
+\texttt{span\_digest} & canonical endpoint span \\
+\texttt{cover\_digest} & support endpoint \\
+\texttt{ring\_confirm} & linear residual plus cover containment
+  (the outer filters of Theorem~\ref{thm:filter-hierarchy}) \\
+\texttt{assess\_ring} & posture thresholds on
+  residual/cover/rotation/density \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Proposed Modules}\label{sec:modules}
+
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+\item \texttt{ellm/nodeattach/provenance.py}: provenance terms, content
+  and provenance identifiers, the provenance DAG, materialization plans
+  (Section~6.6).
+\item \texttt{ellm/nodeattach/atoms.py}: atom partition, Boolean closure,
+  Venn defect, atom-constant prefilter (Sections~6.4--6.5,
+  Algorithm~\ref{alg:atom-filter}).
+\item \texttt{ellm/nodeattach/atlas.py}: local/group bases, rank profile,
+  gluing kernels, M\"obius interactions, minimal reconstructing groups,
+  holographic depth (Chapter~8).
+\item \texttt{ellm/nodeattach/ring.py}: extend \texttt{BoolBasis} with
+  \texttt{merge}, \texttt{intersect}, \texttt{quotient},
+  \texttt{atom\_partition}, \texttt{defect}, \texttt{tagged\_reduce}, and
+  \texttt{collapse} (Chapter~14).
+\item \texttt{ellm/nodeattach/verification.py}: split structural filters
+  from the door verdict; add the atom-constant filter and the
+  provenance-aware ring confirmation (Sections~6.5 and 9.3).
+\end{itemize}
+
+\section{Frame and Digest Extensions}\label{sec:frame}
+
+The measurement frame should carry:
+\begin{equation}
+\begin{aligned}
+& \texttt{span\_digest},\quad
+  \texttt{cover\_digest},\quad
+  \texttt{basis\_digest},\\
+& \texttt{atom\_digest},\quad
+  \texttt{venn\_number} = a,\quad
+  \texttt{defect} = a - k,\\
+& \texttt{rank\_profile\_digest},\quad
+  \texttt{provenance\_digest}.
+\end{aligned}
+\end{equation}
+The first three already exist; the atom and provenance fields are the new
+holographic invariants. Two frames that share \texttt{span\_digest} and
+\texttt{cover\_digest} but differ in \texttt{atom\_digest} or
+\texttt{provenance\_digest} are structurally close but not
+holographically identical.
+
+\section{Public API Sketch}\label{sec:api}
+
+\begin{verbatim}
+class RingAtlas:
+    def add_local(self, name: str, basis: BoolBasis,
+                  provenance: ProvenanceTerm) -> None: ...
+    def group_basis(self, group: frozenset[str]) -> BoolBasis: ...
+    def rank(self, group: frozenset[str]) -> int: ...
+    def kernel(self, group: frozenset[str]) -> list[ProvenanceTerm]: ...
+    def residual_profile(self, h: int) -> dict[frozenset[str], int]: ...
+    def minimal_groups(
+        self, h: int,
+        max_size: int | None = None
+    ) -> list[frozenset[str]]: ...
+    def holographic_depth(self, h: int) -> int: ...
+    def collapse(self, group: frozenset[str]) -> ProvenanceTerm: ...
+    # scope: "original" | "virtual" | "both"
+    def lookup(self, cid: str,
+               scope: str = "both") -> list[ProvenanceRecord]: ...
+    def search(self, query: str,
+               scope: str = "both") -> list[ProvenanceRecord]: ...
+\end{verbatim}
+
+\section{Tests}\label{sec:tests}
+
+Conformance and property tests, each named by the formal result it
+exercises:
+\begin{enumerate}[leftmargin=2em,itemsep=0pt]
+\item the union--span counterexample of Example~\ref{ex:gap}: $101$
+  versus $111$;
+\item the Venn defect: $a = 3$, $k = 2$, $\delta = 1$ for
+  $B = \{110, 011\}$ (Example~\ref{ex:venn});
+\item Boolean closure: $\delta = 0$ for disjoint/Boolean subalgebras
+  (Theorem~\ref{thm:venn}(iii));
+\item group sharing: any two of three charts in the $(2,3)$ example span
+  the bulk; kernel dimensions follow the exact sequence
+  (Definition~\ref{def:gluing});
+\item tagged RREF: zero-reduction tags form a basis of the gluing kernel;
+  nonzero tags yield valid local decompositions (Construction~\ref{cons:tagged});
+\item collapse monotonicity: the semantic closure and materializable
+  support are monotone under append-only originals
+  (Theorem~\ref{thm:collapse-monotone});
+\item provenance round-trip: every virtual object's content identifier
+  matches its evaluation, and every platform-operational object is a leaf
+  (Definition~\ref{def:operational});
+\item LUT scope: the same SHA-1 recorded once as original and later as a
+  virtual derivation; lookup with \texttt{original}, \texttt{virtual},
+  and \texttt{both} returns the correct record(s);
+\item decompile-before-materialize: a virtual term is expanded to
+  original leaves; their union is presented to the door as the acceptance
+  envelope; no virtual bitmap is passed directly; failure of any original
+  leaf fails the plan closed (Proposition~\ref{prop:provenance-mat});
+\item atom prefilter: no false negatives on in-span HLLSets
+  (Section~6.5).
+\end{enumerate}
+
+\section{Experiments}\label{sec:experiments}
+
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+\item \textbf{Linear versus materialization confusion matrix.} On real
+  side-car HLLSets, compare linear membership, atom-constancy, union
+  closure, and door coverage; measure false positives and false negatives
+  of every structural filter.
+\item \textbf{Atom prefilter rejection rate.} Measure the fraction of
+  foreign HLLSets rejected before RREF reduction, as a function of
+  $k$, $a$, and $\delta$.
+\item \textbf{Temporal atlas.} Track $(k_t, a_t, \delta_t)$, rotation,
+  residual ratios, and ring-level $D/R/N$ over real sequences; test
+  whether they predict commit/surprise better than set-level $D/R/N$
+  alone.
+\item \textbf{Group reconstruction.} For $m = 3$--$10$, compute all
+  subset ranks and kernels; verify the M\"obius expansion; measure the
+  distribution of holographic depth.
+\item \textbf{Collapse pruning.} Compare active-rank reduction, semantic
+  coverage, provenance depth, and reconstruction latency for different
+  collapse granularities.
+\end{enumerate}
+
+\section{Migration and Backward Compatibility}\label{sec:migration}
+
+The existing \texttt{BoolBasis} API remains unchanged; the new layers are
+additive. Provenance is optional at construction and becomes mandatory
+for operational frames; atom and atlas fields are optional frame
+extensions; the current \texttt{ring\_confirm} semantics remain valid as
+the linear-plus-cover filter; and the new filter hierarchy of
+Section~9.3 is a strict refinement, not a breaking change.
+
+% =============================================================================

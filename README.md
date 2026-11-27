@@ -11,28 +11,34 @@ all Rust, `cargo` only, no Go/Python/ROS 2/Redis.
 
 ## Architecture
 
+> **Foundation moved (2026-09-10).** The six foundation crates
+> (`hllset-contracts`, `hllset-core`, `hllset-lut`, `hllset-morphisms`,
+> `hllset-cid`, `hllset-storage`) now live in
+> [`../ewm-state-machine`](../ewm-state-machine) — the state-centric home.
+> This workspace keeps the tooling crates (DSL, Forth, CLI, bridge, context,
+> ranks), the docs, and the notebooks, and consumes the foundation by path.
+
 ```text
 hllset-next-v2/
-├── Cargo.toml                 # Workspace manifest (12 crates)
+├── Cargo.toml                 # Workspace manifest (tooling crates)
 ├── crates/
-│   ├── hllset-contracts/      # Soldered invariants: hashing, BitAddress, token encodings
-│   ├── hllset-core/           # HLLSet bitmap, IICA lattice ops, serialization, cardinality
-│   ├── hllset-lut/            # The LUT lattice: LutNode (nodes of 2^T), fibers K_i, AtomTree
-│   ├── hllset-morphisms/      # The two morphisms: complete single-touch ingest,
-│   │                          #   LUT-first materialization (TF only for ambiguity)
 │   ├── hllset-context/        # The Noether context: S(t) generators, D/R/N, tropical FollowMatrix
 │   ├── hllset-ranks/          # Five-level rank algebra: TF stored, rank derived (F→G→H→K→L)
-│   ├── hllset-cid/            # Embedded content-addressed identifiers (SHA-1 CIDs)
 │   ├── hllset-dsl/            # Lua VM bindings, tokenizer, LatticeElement, storage API
 │   ├── hllset-forth/          # Forth frontend: source → AST → Lua
 │   ├── hllset-bridge/         # 3-gram fingerprinting bridge (n-gram ingest helpers)
-│   ├── hllset-storage/        # Storage trait + MemoryStorage + SledStorage (embedded CID)
 │   └── hllset-cli/            # CLI: Lua -e, Forth --forth, REPL
 ├── _DOCS/
 │   ├── dev/                   # Design and governance documents
 │   └── notebooks/             # 6 gen2 notebooks (Rust kernel, executed green)
 └── README.md
 ```
+
+The foundation crates moved to `../ewm-state-machine/crates/`:
+`hllset-contracts` (soldered invariants), `hllset-core` (the state
+representation), `hllset-lut` (the LUT lattice), `hllset-morphisms` (the two
+morphisms + the default `api`), `hllset-cid` (embedded SHA-1 CIDs), and
+`hllset-storage` (memory + sled).
 
 Dropped from the legacy line (kept in the frozen `fractal_manifold/` tree):
 `hllset-mesh` (no coordination needed), `hllset-materialize` (the morphism lives
@@ -55,6 +61,41 @@ cargo run -- --forth '"neural" "network" 2 INSCRIBE KEY'
 cargo run -- --repl
 ```
 
+## Direct interface (no DSL)
+
+The DSL is the default surface for custom HLLSet building, but when nothing
+special is needed the two morphisms are directly callable from application
+code:
+
+```rust
+use hllset_morphisms::{ingest, ingest_key, materialize, materialize_no_order};
+
+// Default ingest: 1 start pad + 2 end pads, 1-/2-/3-gram encoding.
+// The default return is the SHA1 of the new HLLSet (projection G1∪G2∪G3);
+// the side effects preserve the work: token LUTs + hllsetLUT.
+let ing = ingest(["the", "cat", "sat"]);
+assert!(ing.key.starts_with("h:"));
+assert_eq!(ing.hllset_lut.len(), 3);          // one channel HLLSet per gram
+assert_eq!(ingest_key(["the", "cat", "sat"]), ing.key);
+
+// Default materialize: LUT-first, restored in the original order.
+let ordered = materialize(&ing);
+assert_eq!(ordered, vec![b"the".to_vec(), b"cat".to_vec(), b"sat".to_vec()]);
+
+// no_order: the plain restored set.
+let set = materialize_no_order(&ing);
+```
+
+For a different HLLSet building recipe, script the DSL instead and use the
+low-level builder:
+
+```lua
+local b = hllset.builder()
+hllset.add_token(b, "hello")
+b:add_token("world")
+local e = b:build()
+```
+
 ## Test Suite
 
 ```bash
@@ -71,7 +112,7 @@ frozen line.
 | # | Notebook | Description |
 | --- | ---------- | ------------- |
 | 01 | `hllset_algebra` | The hinge, LUT lattice, ingest/materialize, Noether context, ranks, finest symmetry |
-| 02 | `tokenizer_materialization` | DSL Tokenizer + the one materialization morphism (LUT-first, TF for ambiguity) |
+| 02 | `tokenizer_materialization` | App-dev guide to the direct interface (`hllset-morphisms::api`): padded n-gram ingest, ordered / `no_order` materialize, and both escape hatches |
 | 03 | `hllset_core` | IICA laws, content keys (o:/h:), sub-lattice collapse, serialization, atoms, cardinality |
 | 04 | `lua_dsl_and_forth` | Lua DSL (inscribe, operators, store/load) + Forth parse→lower→run |
 | 05 | `noether_context_tree` | S(t) generators, D/R/N invariants, tropical follow matrix, atom tree = same element |

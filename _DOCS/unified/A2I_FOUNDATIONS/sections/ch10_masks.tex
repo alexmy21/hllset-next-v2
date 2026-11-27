@@ -1,0 +1,225 @@
+% =============================================================================
+% Chapter 10. Measurement Masks
+% =============================================================================
+\chapter{Measurement Masks}\label{ch:masks}
+
+\noindent\textit{Status: formal mathematics for a future feature. The
+current platform profile is deterministic; this chapter develops the exact
+algebra of the proposed stochastic measurement layer. The policy,
+experiments, and safety constraints live in Book~II, Chapter~18.}
+
+A deterministic platform can be made stochastic without randomizing the
+HLLSet algebra itself: keep the originals and the ring algebra exact, and
+randomize only the \emph{measurement view} --- a per-commit mask decides
+which cells are temporarily dead. The mask is a read-time projection, never
+a mutation; this preserves immutability (the second ``I'' of IICA,
+Chapter~13). Conditional on the mask, all ring operations remain exact.
+
+\section{Hard Mask Algebra}\label{sec:mask-algebra}
+
+\begin{definition}[Suppression mask]\label{def:mask}
+A \emph{suppression mask} is a bit vector $m \in \{0,1\}^{\Om}$; a set bit
+$m_j = 1$ marks cell $j$ dead for the current measurement. The
+\emph{masked view} operator is
+\begin{equation}
+  D_m(h) \;\defeq\; h \meet \neg m \;=\; h \setminus m .
+\end{equation}
+\end{definition}
+
+\begin{proposition}[$D_m$ is an idempotent Boolean-ring homomorphism]\label{prop:mask-hom}
+For every mask $m$:
+\begin{enumerate}[label=(\roman*),leftmargin=2.4em]
+\item $D_m^2 = D_m$ (idempotent);
+\item $D_m(h \oplus g) = D_m(h) \oplus D_m(g)$ and
+  $D_m(h \meet g) = D_m(h) \meet D_m(g)$;
+\item the image of $D_m$ is the coordinate subring
+  $P(\Om \setminus m)$ of sets disjoint from $m$, and $D_m$ is a
+  \emph{non-unital} ring homomorphism onto it (the identity $\Om$ maps to
+  $\neg m$, not to $\Om$);
+\item the kernel is $K_m \defeq \{h : h \subseteq m\} = P(m)$, with
+  $\dim K_m = |m|$, and there is an exact sequence
+  \begin{equation}
+    0 \longrightarrow K_m \longrightarrow \F_2^{\Om}
+    \xrightarrow{\ D_m\ } \F_2^{\Om \setminus m} \longrightarrow 0 ;
+  \end{equation}
+\item masks compose by union: $D_m \circ D_n = D_{m \join n}$; the mask
+  family is therefore a join-semilattice with identity $m = \varnothing$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) Removing $m$ twice removes $m$ once: $(h \setminus m) \setminus m
+= h \setminus m$. (ii) Pointwise: on each coordinate, removing the dead
+cells commutes with both XOR and AND. (iii) The image consists exactly of
+vectors with zeros on $m$; restricted to that image the operator is the
+identity; $D_m$ preserves addition and multiplication but maps the unit
+$\Om$ to $\neg m \neq \Om$ whenever $m \neq \varnothing$. (iv)
+$D_m(h) = 0$ iff $h$ has no live cells, i.e., $h \subseteq m$; the
+kernel has $2^{|m|}$ elements, hence dimension $|m|$; exactness follows
+from (ii)--(iii) and Definition~\ref{def:exact}. (v) $D_n(h) = h \setminus n$;
+applying $D_m$ gives $h \setminus (m \cup n)$.
+\end{proof}
+
+\section{Masked Membership and the False-Acceptance Probability}\label{sec:masked-acceptance}
+
+Apply the mask before structural measurement:
+\begin{equation}
+  h \mapsto D_m(h),
+  \qquad
+  \cover_m(B) = D_m(\cover(B)),
+  \qquad
+  r_{B,m}(h) = r_{D_m(B)}\bigl(D_m(h)\bigr) .
+\end{equation}
+The masked rank and gluing kernel of a group are
+\begin{equation}
+  r_m(G) = \dim D_m(W_G),
+  \qquad
+  \kappa_m(G) = \sum_{i \in G} \dim D_m(W_i) - r_m(G) .
+\end{equation}
+
+\begin{proposition}[Masked acceptance enlarges the acceptance set]\label{prop:mask-accept}
+\begin{equation}
+  D_m(h) \in D_m(W_G)
+  \qquad\Longleftrightarrow\qquad
+  h \in W_G + K_m .
+\end{equation}
+The mask therefore enlarges the acceptance set by exactly the erased
+subspace $K_m$.
+\end{proposition}
+
+\begin{proof}
+$D_m(h) \in D_m(W_G)$ iff $D_m(h) = D_m(w)$ for some $w \in W_G$, iff
+$h \oplus w \in \ker D_m = K_m$ (Proposition~\ref{prop:mask-hom}(iv)), iff
+$h \in w + K_m \subseteq W_G + K_m$.
+\end{proof}
+
+\begin{proposition}[False-acceptance probability]\label{prop:false-accept}
+Let $h \notin W_G$ and let the mask be Bernoulli: each cell is dead
+independently with suppression probability $p$. Let
+$\rho_{\min} \defeq \min_{u \in h + W_G} \pop(u)$ be the minimum
+coset-leader weight of the coset $h + W_G$. Then the masked-acceptance
+probability is
+\begin{equation}
+  \Pr\bigl[D_m(h) \in D_m(W_G)\bigr]
+  \;=\;
+  \Pr\bigl[\exists\, u \in h + W_G : u \subseteq m\bigr]
+  \;\ge\; p^{\rho_{\min}},
+\end{equation}
+because for any fixed representative $u$ of weight $\rho$,
+$\Pr[u \subseteq m] = p^{\rho}$. The bound is attained exactly when the
+acceptance event coincides with $\{u^* \subseteq m\}$ for a minimum-weight
+representative $u^*$ (for instance, when every other representative of
+the coset contains $u^*$); otherwise the probability is strictly larger.
+With $k$ independent masks that must all accept, the probability is the
+$k$-th power of the single-mask acceptance probability.
+\end{proposition}
+
+\begin{proof}
+By Proposition~\ref{prop:mask-accept}, acceptance means some representative
+$u \in h + W_G$ is fully contained in the mask (all its $1$-cells dead).
+For a fixed $u$ of weight $\rho$, the probability that the Bernoulli mask
+covers all $\rho$ cells is $p^{\rho}$. The acceptance event is the union,
+over the coset, of the events $\{u \subseteq m\}$; hence its probability
+is at least the probability for any single representative, and the
+tightest single-representative bound is given by a minimum-weight
+representative: $\Pr[\text{accept}] \ge p^{\rho_{\min}}$. The bound is
+attained exactly when the acceptance event coincides with
+$\{u^* \subseteq m\}$ for some minimum-weight representative $u^*$ ---
+for instance, when every other representative of the coset contains
+$u^*$; otherwise the probability is strictly larger. The $k$-mask claim
+is independence.
+\end{proof}
+
+\begin{remark}[Masked acceptance is a measurement, not a certificate]\label{rem:mask-warning}
+The bound has two faces. It gives a statistical test (repeated independent
+masks whose joint acceptance has probability $p^{k\rho_{\min}}$), but it
+is also a warning: masked acceptance is a \emph{measurement}, never a
+materialization certificate. The door must continue to materialize the
+unmasked originals and provenance envelope; a mask may never be used to
+turn a foreign HLLSet into a platform-operational state.
+\end{remark}
+
+\section{Masked Similarity and Soft Gating}\label{sec:soft-gating}
+
+The same mask can gate soft weight vectors,
+\begin{equation}
+  w_i^{(m)} \;=\; (1 - m_i)\, w_i,
+\end{equation}
+or implement stochastic dropout,
+\begin{equation}
+  w_i^{(m)} \;=\; \epsilon_i\, w_i,
+  \qquad
+  \epsilon_i \sim \mathrm{Bernoulli}(1-p) .
+\end{equation}
+Hard masking and soft gating have different safety semantics and should
+normally use separate masks, $m^{\mathrm{hard}}$ and $m^{\mathrm{soft}}$.
+
+For two-sided masked similarity,
+\begin{equation}
+  \BSS_m(c,q) \;=\; \frac{|D_m(c) \cap D_m(q)|}{|D_m(q)|},
+  \qquad
+  J_m(a,b) \;=\; \frac{|D_m(a) \cap D_m(b)|}{|D_m(a) \cup D_m(b)|},
+\end{equation}
+and the one-sided (occlusion/attention) variants are
+\begin{equation}
+  \BSS_m^{\mathrm{query}}(c,q) \;=\; \frac{|c \cap D_m(q)|}{|D_m(q)|},
+  \qquad
+  \BSS_m^{\mathrm{context}}(c,q) \;=\; \frac{|D_m(c) \cap q|}{|q|} .
+\end{equation}
+Two-sided masking is symmetric; one-sided masking is an occlusion
+operator and must be labeled explicitly.
+
+A single global mask is one $m$. A per-coordinate atlas is a family
+$\{m^{(c)}\}_{c \in C}$, one mask per local chart; for a group $G$ the two
+natural policies are
+\begin{equation}
+  m_G^{\join} = \bigvee_{c \in G} m^{(c)},
+  \qquad
+  m_G^{\meet} = \bigwedge_{c \in G} m^{(c)} .
+\end{equation}
+The join policy kills a cell if any chart says it is dead; the meet policy
+kills it only if all charts agree. The policy must be explicit and
+recorded in the frame. Under a group mask, the reconstruction condition
+becomes $D_{m_G}(h) \in D_{m_G}(W_G)$ with ambiguity $K_{m_G}$, and the
+holographic depth of Definition~\ref{def:reconstruction} becomes a random variable under the
+mask distribution.
+
+\begin{definition}[Selective measurement scope]\label{def:mask-scope}
+A \emph{mask policy} assigns a mask, or the identity, to each measurement
+family. The recommended default is selective: masks for similarity and
+soft weights, no mask for structural filters, acceptance, provenance, and
+the door. The safe pipeline order is
+\begin{equation}
+  \text{unmasked structural gate}
+  \;\longrightarrow\;
+  \text{masked similarity / ranking}
+  \;\longrightarrow\;
+  \text{unmasked door} .
+\end{equation}
+The mask can reorder candidates but cannot turn a structurally foreign
+HLLSet into an accepted state; when recall matters, use an ensemble
+$\bar S(a,b) = \frac{1}{k}\sum_{j=1}^{k} S_{m_j}(a,b)$ or a deterministic
+fallback. The measurement frame records
+$\texttt{mask\_scope} \in \{\texttt{none}, \texttt{similarity},
+\texttt{similarity+soft}, \texttt{full}\}$, with \texttt{full} explicitly
+excluded from acceptance decisions.
+\end{definition}
+
+A mask has the lifespan of one commit interval: $M(t) = m_t$ for
+$t \in [t, t+1)$; at commit $t+1$ it expires or is resampled according to
+a mask policy $\mu_t$. The mask is \emph{not} an HLLSet component; if a
+measurement context is shown in the state tuple it belongs after a
+semicolon,
+\begin{equation}
+  H(t) \;=\; \bigl(S(t),\, H(t-1),\, D,\, R,\, N;\; M_t\bigr),
+\end{equation}
+where $M_t$ is a view parameter, not a sixth HLLSet component. The
+measurement frame records
+\begin{equation}
+  \Frame_t \;=\; (\text{world},\ \text{span\_digest},\ \text{atom\_digest},\
+  \text{mask\_digest},\ \text{mask\_scope},\ \text{mask\_ttl}),
+\end{equation}
+and the original store and its content IDs are untouched: only the
+measurement view is stochastic.
+
+% =============================================================================

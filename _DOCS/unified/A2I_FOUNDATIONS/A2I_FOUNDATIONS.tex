@@ -1,0 +1,169 @@
+% =============================================================================
+% A2I_FOUNDATIONS.tex
+% Alternative AI (A^2 I): Mathematical Foundations of HLLSet-Based
+% Probabilistic Knowledge Representation and Its Causal Calculus
+%
+% A single manuscript derived from the lossless compilation
+%   _DOCS/unified/HLLSET_UNIFIED.tex  (Parts I--IV, Appendices A--H),
+% which itself consolidates the four source documents D1--D4:
+%   D1  HLLSet Theory (ASTESJ 2026), published.
+%   D2  Emerging World Models (consolidation, Aug 2026).
+%   D3  Holographic Ring Bases (v0.6, Nov 2026).
+%   D4  A Causal Calculus on the HLLSet Lattice (Nov 2026).
+%
+% Structure (as chosen): two Books in one manuscript.
+%   Book I  Formal Foundations: complete, detailed, self-contained mathematics.
+%   Book II Architecture and Applications: condensed practical/operational text.
+%   Appendices: notation, index of results, provenance and change audit,
+%               glossary; consolidated bibliography.
+% The manuscript is a *rewrite*: overlapping source texts are merged,
+% notation is unified, proofs are made complete, and a small number of
+% source errors are corrected (audited in Appendix C).
+% =============================================================================
+
+\documentclass[11pt,a4paper,oneside]{book}
+
+% ── Packages ────────────────────────────────────────────────────────────────
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{amscd}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{url}
+\usepackage[colorlinks=true,linkcolor=hlblue,urlcolor=hlblue,citecolor=hlblue]{hyperref}
+
+\definecolor{hlblue}{RGB}{0,80,160}
+\definecolor{notecol}{RGB}{0,110,60}
+
+\allowdisplaybreaks
+\setlength{\emergencystretch}{2em}
+
+% ── Notation (unified across the whole manuscript) ──────────────────────────
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\B}{\mathbb{B}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Om}{\Omega}
+\newcommand{\spanop}{\operatorname{span}}
+\newcommand{\pop}{\operatorname{popcount}}
+\newcommand{\res}{\operatorname{res}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\cover}{\gamma}
+\newcommand{\Prov}{\operatorname{Prov}}
+\newcommand{\Mat}{\operatorname{Mat}}
+\newcommand{\cid}{\operatorname{cid}}
+\newcommand{\lsb}{\operatorname{lsb}}
+\newcommand{\defeq}{\mathrel{:=}}
+\newcommand{\join}{\vee}
+\newcommand{\meet}{\wedge}
+\newcommand{\role}{\mathsf{role}}
+\newcommand{\mle}{\hat P}
+\newcommand{\Atoms}{\mathcal{A}}
+\newcommand{\Orig}{\mathcal{O}}
+\newcommand{\Virt}{\mathcal{V}}
+\newcommand{\Coll}{\mathcal{C}}
+\newcommand{\Frame}{\mathcal{F}}
+\newcommand{\op}{\mathsf{op}}
+\newcommand{\BSS}{\mathrm{BSS}}
+\newcommand{\AII}{A$^2$I\ }
+\newcommand{\bignote}{\par\medskip\noindent{\color{notecol}\textbf{Note.}}}
+
+% ── Theorem environments ────────────────────────────────────────────────────
+% One shared counter per chapter for the mathematical results and definitions
+% of Book I; principles of Book II keep their own global counter.
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[chapter]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{principle}{Principle}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{construction}[theorem]{Construction}
+\newtheorem{example}[theorem]{Example}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{chapter}
+
+% ── Title ───────────────────────────────────────────────────────────────────
+\title{\textbf{Alternative AI (A$^2$I):\\[2pt]
+Mathematical Foundations of HLLSet-Based Probabilistic Knowledge
+Representation and Its Causal Calculus}\\[10pt]
+\large A self-contained manuscript consolidating the HLLSet research program
+(2025--2026) as the formal foundation of Alternative AI\\[6pt]
+\large \textsc{Book I --- Formal Foundations}\quad
+\textsc{Book II --- Architecture and Applications}}
+\author{Alex Mylnikov\\[2pt]\small SGS / eLLM Project --- Independent Researcher,
+South Amboy, NJ, USA}
+\date{November 27, 2026}
+
+\begin{document}
+
+\frontmatter
+\maketitle
+
+\tableofcontents
+
+\input{sections/frontmatter}
+
+\mainmatter
+
+% =============================================================================
+% BOOK I -- FORMAL FOUNDATIONS
+% =============================================================================
+\part{Formal Foundations}
+
+\input{sections/ch01_intro}
+\input{sections/ch02_prelim}
+\input{sections/ch03_hllset}
+\input{sections/ch04_bss}
+\input{sections/ch05_dynamics}
+\input{sections/ch06_rings}
+\input{sections/ch07_vertical}
+\input{sections/ch08_atlas}
+\input{sections/ch09_holography}
+\input{sections/ch10_masks}
+\input{sections/ch11_causal}
+\input{sections/ch12_topos}
+
+% =============================================================================
+% BOOK II -- ARCHITECTURE AND APPLICATIONS
+% =============================================================================
+\part{Architecture and Applications}
+
+\input{sections/ch13_architecture}
+\input{sections/ch14_algorithms}
+\input{sections/ch15_implementation}
+\input{sections/ch16_applications}
+\input{sections/ch17_bio}
+\input{sections/ch18_roadmap}
+
+% =============================================================================
+% APPENDICES
+% =============================================================================
+\appendix
+
+\input{sections/appA_notation}
+\input{sections/appB_results}
+\input{sections/appC_sourcemap}
+\input{sections/appD_glossary}
+
+% =============================================================================
+% BIBLIOGRAPHY
+% =============================================================================
+\input{sections/bibliography}
+
+\end{document}

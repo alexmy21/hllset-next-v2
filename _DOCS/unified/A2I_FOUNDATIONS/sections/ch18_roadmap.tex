@@ -1,0 +1,139 @@
+% =============================================================================
+% Chapter 18. Roadmap and Open Problems
+% =============================================================================
+\chapter{Roadmap and Open Problems}\label{ch:roadmap}
+
+This closing chapter collects the operational roadmap, the experimental
+program, and the open problems, and states the manuscript's conclusion.
+The formal open problems OP1--OP8 were listed at the end of Book~I
+(Section~12.5); the problems here are their operational complements.
+
+\section{The Stochastic Suppression-Mask Roadmap}\label{sec:mask-roadmap}
+
+\noindent\textit{Status: future work. The current profile is
+deterministic; the mask algebra of Chapter~10 is developed, but the
+feature is not implemented.}
+
+\textbf{Roadmap experiments} \cite{rings2026}:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+\item \textbf{Masked rank/defect sensitivity.} Sample Bernoulli and block
+  masks; measure distributions of $r_m(G)$, atom count, and Venn defect.
+\item \textbf{False-acceptance audit.} For known out-of-span HLLSets,
+  enumerate the residual coset; compare observed masked-acceptance
+  probability with the exact coset probability and the $p^{\rho_{\min}}$
+  bound of Proposition~\ref{prop:false-accept}.
+\item \textbf{Per-coordinate atlas robustness.} Compare join and meet
+  mask policies (Section~10.3); measure reconstruction-depth
+  distributions and which groups remain stable.
+\item \textbf{Soft-mask ranking.} Apply dropout masks to ranker weights;
+  measure ranking stability and calibration.
+\item \textbf{Selective masking.} Compare similarity-only and
+  similarity+soft policies against the unmasked baseline; verify that
+  structural verdicts and door outcomes are unchanged
+  (Definition~\ref{def:mask-scope}).
+\item \textbf{Lifespan policies.} Compare resample-per-commit,
+  accumulate-until-reset, and windowed masks for reproducibility, drift,
+  and exploration.
+\item \textbf{Safety red-team.} Attempt to use a mask to hide a foreign
+  residual and pass the door; verify that the unmasked materialization
+  path still fails closed (Remark~\ref{rem:mask-warning}).
+\end{enumerate}
+
+\textbf{Design constraints} carried by the roadmap: immutability (masks
+are read-time projections; originals are never mutated); materialization
+safety (masked acceptance is never a certificate); reproducibility (every
+stochastic measurement carries a mask seed/digest and lifespan in its
+frame); separation of concerns (hard, soft, global, per-coordinate masks
+are distinct and the active policy is explicit); deterministic algebra
+(conditional on the mask, all ring, atom, and atlas operations are
+exact); auditability (mask lineage is provenance, and content IDs remain
+the unmasked identities).
+
+\section{The Experimental Program of the Causal Calculus}\label{sec:causal-program}
+
+The propositions of Chapter~11 are all computable from committed data;
+the experimental program follows directly \cite{causal2026}:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+\item Which cause model predicts $w^{\mathrm{effect}}$ best: raw $C_t$,
+  window union $C^*_t(w)$, vector EMA, or the frequency-weighted union?
+\item Saturation profiles of $C^*_t(w)$ per basis coordinate --- does the
+  regulated vocabulary produce a small persistent cover?
+\item Basis-rotation robustness across $B^E$ generations; stability of
+  the frozen-basis projection (Remark~\ref{rem:frame-relativity}).
+\item Spectral radius of the fitted $T^2$; does it separate the habit
+  policy from the uniform policy (Proposition~\ref{prop:spectral})?
+\item Role relativity in practice: does one transition $T$ beat the two
+  role-restricted maps when signs recur on both sides
+  (Corollary~\ref{cor:one-operator})?
+\item Markov memory: which window $w$ minimizes out-of-sample log-loss of
+  the union-augmented chain, and does it beat $w = 0$
+  (Construction~\ref{cons:union-chain})?
+\item Where on the memory ladder does order information start paying for
+  itself; what is the back-off policy for unseen windows?
+\item Can $(\|\varepsilon_t\|, \res(E_t))$ serve as the grounding
+  disposition signal (accept / repair / quarantine) in the harness
+  (Definition~\ref{def:novelty-residual})?
+\end{enumerate}
+
+\section{Open Problems, Operational Layer}\label{sec:open-operational}
+
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+\item \textbf{Optimal bootstrap families.} What is the minimal set of
+  permutations guaranteeing $\epsilon$-accurate materialization for a
+  given token-stream distribution? The n-gram choice is empirical
+  \cite{ewm}.
+\item \textbf{Convergence rates of the Noether controller.} Under what
+  conditions does the controller converge to a stable layer-selection
+  policy, and how does environmental volatility affect convergence time?
+\item \textbf{Cross-modal emergence.} If tokens come from different
+  sensory modalities, how does the unified lattice represent cross-modal
+  elements? The Universal Bridge provides translation; emergence across
+  modalities is unexplored.
+\item \textbf{Learn the frame/atlas policy.} Which local bases to
+  promote, which groups to cache, and when to collapse or expand --- as a
+  structured decision problem over the polymatroid of Chapter~8.
+\item \textbf{Extend provenance and holography across hash worlds,} where
+  cross-world reconstruction requires a bridge (OP8 of Section~12.5).
+\item \textbf{Harden the implementation.} Complete the FPGA backend,
+  distributed mesh networking, and self-ingestion pipeline to validate
+  the principles at scale.
+\item \textbf{The intrinsic-reward hypothesis, tested.} Inject a neutral
+  token $t_N$ into the measurement stream only at moments when
+  $\Delta \mathrm{BSS}_t > 0$ (the lattice is converging); the prediction
+  is that $t_N$ acquires elevated TF and rank and that HLLSets containing
+  it drive action. If rank does not diverge from baseline, the
+  uncertainty-reduction-as-primary-reinforcer hypothesis is falsified
+  for \AII agents (Chapter~17).
+\end{enumerate}
+
+\section{Conclusion}\label{sec:conclusion}
+
+We have consolidated more than a year of research into a single
+manuscript whose formal core is complete and self-contained. The
+foundation object is the HLLSet --- a content-addressed fingerprint on a
+fixed Boolean plane that behaves exactly like a set while containing no
+elements. On this object we built, with full proofs: the exact algebra of
+inscription, set operations, and cardinality estimation; the directed
+Bell State Similarity and the path category of threshold relations; the
+DRN decomposition with its Noether steering law, its Boolean-group
+reading, and its jet hierarchy; the three algebras of ring bases with the
+Venn defect; the provenance ontology that keeps materializability an
+invariant rather than a hope; the vertical and horizontal decomposition
+theories with their collapse and gluing structures; the holographic
+presentation with its entropy cone, filter hierarchy, and colimit
+theorem; the algebra of stochastic suppression masks; the causal calculus
+of the closed loop with its role relativity, BSS trajectories, union
+memory, and gossip bound; and the Grothendieck-topology target that
+organizes the remaining open problems.
+
+The practical layer --- the four design principles, the measurement
+architecture, the exact algorithms, the implementation contract, the
+validated applications, and the biological correspondence --- is grounded
+in that mathematics point by point. The program's claim is modest in
+form and ambitious in content: an intelligence built from content-
+addressed set structure, conserved evolution, and directed similarity can
+remember, relate, steer, reconstruct, and reason --- without gradients,
+without weight matrices, and without a predefined ontology. That is
+Alternative AI.
+
+% =============================================================================

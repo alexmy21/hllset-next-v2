@@ -1,0 +1,38 @@
+\section{Toy Examples}
+% =====================================================================
+
+\paragraph{Union versus span.}
+For $B=\{110,011\}$:
+\[
+W_B=\{000,110,011,101\},\qquad
+U_B=\{000,110,011,111\}.
+\]
+The atom columns are $(1,0),(1,1),(0,1)$, so $a=3$, $k=2$, $\delta=1$.
+
+\paragraph{Any two of three.}
+Let
+\[
+W_1=\spanop\{100,010\},\quad
+W_2=\spanop\{010,001\},\quad
+W_3=\spanop\{100,001\}.
+\]
+Each $W_i$ has dimension $2$; every pair sums to $\F_2^3$.  For a pair,
+\[
+\dim K=2+2-3=1;
+\]
+for all three,
+\[
+\dim K=2+2+2-3=3.
+\]
+This is a $(2,3)$ additive sharing pattern.
+
+\paragraph{Emergent Boolean resolution.}
+For
+\[
+W_1=\spanop\{1100\},\qquad W_2=\spanop\{0110\},
+\]
+the linear sum has dimension $2$, while the Boolean closure of the sum is
+$\F_2^4$.  The common refinement of the two local atom partitions separates
+all four positions.
+
+% =====================================================================

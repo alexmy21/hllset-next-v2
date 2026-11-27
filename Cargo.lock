@@ -294,7 +294,7 @@ dependencies = [
 
 [[package]]
 name = "hllset-cid"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "hllset-contracts",
 ]
@@ -321,17 +321,16 @@ dependencies = [
 
 [[package]]
 name = "hllset-contracts"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "hex",
  "murmur3",
- "serde",
  "sha1",
 ]
 
 [[package]]
 name = "hllset-core"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "hllset-contracts",
  "roaring",
@@ -361,7 +360,7 @@ dependencies = [
 
 [[package]]
 name = "hllset-lut"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "hllset-contracts",
  "hllset-core",
@@ -369,7 +368,7 @@ dependencies = [
 
 [[package]]
 name = "hllset-morphisms"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "hllset-contracts",
  "hllset-core",
@@ -388,7 +387,7 @@ dependencies = [
 
 [[package]]
 name = "hllset-storage"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "hllset-cid",
  "hllset-core",

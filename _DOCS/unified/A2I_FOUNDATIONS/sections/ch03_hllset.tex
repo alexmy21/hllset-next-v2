@@ -1,0 +1,286 @@
+% =============================================================================
+% Chapter 3. HLLSets: The Measurement Plane
+% =============================================================================
+\chapter{HLLSets: The Measurement Plane}\label{ch:hllset}
+
+This chapter constructs the foundation object of Alternative AI. The
+construction proceeds in two steps that the literature frequently runs
+together, and that we separate here: first an abstract step (a finite
+measurement plane with a deterministic inscription map), then the concrete
+realization used in every implementation (registers, hash functions,
+trailing zeros). All later chapters depend only on the abstract step.
+
+\section{The Plane and the HLLSet}\label{sec:plane}
+
+\begin{definition}[Bit plane; HLLSet]\label{def:hllset}
+Fix a finite set
+\begin{equation}
+  \Om \defeq [N] = \{0,1,\dots,N-1\},
+\end{equation}
+the \emph{bit plane} (also called the \emph{patch space}). Its elements are
+\emph{patches}, \emph{cells}, or \emph{bit positions}. An \emph{HLLSet}
+(HyperLogLog Set) is a subset $X \subseteq \Om$, identified with its
+indicator vector in $\F_2^{\Om} \cong \F_2^N$. The empty HLLSet is
+$\varnothing$. The \emph{reference configuration} used throughout this
+manuscript and in all implementations is
+\begin{equation}
+  N = 32{,}768 = 2^{15},
+\end{equation}
+realized as $m = 1024$ registers of $b = 32$ bits each (Definition~\ref{def:registers}).
+\end{definition}
+
+An HLLSet \emph{contains no explicit elements}: its data is a fixed-width
+bit vector. This is the ``anti-set'' property of the founding paper
+\cite{astesj2026}: an HLLSet behaves like a set under every operation
+(Section~3.3), yet its elements are never stored; only the fingerprint is.
+The whole manuscript is the study of what can be said exactly about this
+fingerprint.
+
+\section{Token Inscription and the Register Realization}\label{sec:inscription}
+
+\begin{definition}[Tokens; inscription]\label{def:inscription}
+Let $\mathcal T$ be a universe of \emph{tokens} (concretely: byte strings).
+An \emph{inscription map} (hash) is a deterministic function
+\begin{equation}
+  h : \mathcal T \longrightarrow \Om .
+\end{equation}
+The \emph{singleton} of a token $t$ is the HLLSet
+$\{\!|t|\!\} \defeq \{h(t)\}$. The inscription of a finite token sequence
+$\mathbf t = (t_1,\dots,t_k)$ is
+\begin{equation}
+  \phi(\mathbf t) \defeq \{\!|t_1|\!\} \cup \{\!|t_2|\!\} \cup \cdots \cup
+  \{\!|t_k|\!\} .
+\end{equation}
+Inscription is \emph{idempotent}: inserting the same token twice changes
+nothing, because $\{\!|t|\!\} \cup \{\!|t|\!\} = \{\!|t|\!\}$. This is the
+\textbf{one token, one bit} principle: each token contributes exactly one
+bit to the fingerprint; distinct tokens may contribute the same bit
+(a \emph{collision}).
+\end{definition}
+
+\begin{definition}[Register realization]\label{def:registers}
+In the reference configuration, $\Om$ is realized as the Cartesian product
+of \emph{register} and \emph{position}:
+\begin{equation}
+  \Om \;=\; [m] \times [b],
+  \qquad
+  \text{patch } i \cdot b + z \;\leftrightarrow\; (\text{register } i,\
+  \text{position } z),
+\end{equation}
+with $m = 1024$, $b = 32$. Given a token $t$, compute a hash
+$H = \mathrm{hash}(t)$ of at least $\lceil\log_2 m\rceil + b$ bits and set
+\begin{equation}
+  i \;=\; H \bmod m,
+  \qquad
+  q \;=\; H \gg \lceil\log_2 m\rceil,
+  \qquad
+  z \;=\; \min\bigl(\nu(q),\, b-1\bigr),
+\end{equation}
+where $\nu(q)$ is the number of trailing zeros in the binary expansion of
+$q$ (with $\nu(0) = \infty$ by convention, capped as shown). The token's
+patch is $h(t) = i \cdot b + z$. The register vector of an HLLSet $X$ is
+$(R_1,\dots,R_m)$ with $R_i \in \{0,1\}^b$ the bit vector of $X$ in
+register $i$; equivalently $X$ is the $m \times b$ bit matrix
+$X(i,z) = \mathbf 1_{i \cdot b + z \in X}$.
+\end{definition}
+
+The register realization reproduces the classic HyperLogLog address
+splitting: $i = H \bmod m$ selects the register, and the remaining bits
+determine the position through their trailing-zero count, so that a token
+with a ``rarer'' trailing-zero pattern lands in a higher position. The
+probabilistic guarantees of Section~3.5 depend only on the uniformity of
+the hash, not on any particular choice such as MurmurHash3 (the
+implementation choice of Book~II). Note that the same hash value supplies
+both the register index and the trailing-zero count, exactly as in the
+published construction \cite{astesj2026}.
+
+\begin{remark}[Uniformity convention]\label{rem:uniform}
+Throughout Book~I, probabilistic statements (collision rates, estimator
+error, mask acceptance) are made under the \emph{uniform hashing}
+convention: the hash $h$ behaves like a uniformly random function
+$\mathcal T \to \Om$ on the observed token stream, independent across
+tokens. The deterministic IICA property (Chapter~13) is about
+\emph{reproducibility}; the uniform convention is about \emph{typicality}.
+Nothing in the algebraic chapters (3--9, 11) needs either convention: the
+set algebra is exact for every hash.
+\end{remark}
+
+\section{Set Operations}\label{sec:setops}
+
+\begin{definition}[Set operations]\label{def:setops}
+For HLLSets $A, B \subseteq \Om$ define
+\begin{align}
+  A \cup B &= A \join B  && \text{(union; bitwise OR)}, \\
+  A \cap B &= A \meet B  && \text{(intersection; bitwise AND)}, \\
+  A \setminus B &= A \meet \neg B && \text{(difference; bitwise AND-NOT)}, \\
+  A \triangle B &= A \oplus B && \text{(symmetric difference; bitwise XOR)}.
+\end{align}
+All four are computed on the bit vectors; no token materialization is
+required.
+\end{definition}
+
+Because $P(\Om)$ is a Boolean lattice (Section~2.2), these operations
+satisfy all the usual identities of set algebra: associativity,
+commutativity, idempotence, distributivity, absorption, and De Morgan's
+laws. In particular the operation $\cup$ is \emph{monotone}:
+$A \subseteq A \cup B$ and $B \subseteq A \cup B$; it is the accumulation
+operation of the whole platform. The symmetric difference makes
+$P(\Om)$ a Boolean ring (Proposition~\ref{prop:bool-ring}) and, equivalently, an
+$\F_2$-vector space of dimension $N$.
+
+\begin{remark}[Why ``anti-set'' is an advantage]\label{rem:anti-set}
+A classical set stores its elements; its operations are performed element by
+element. An HLLSet stores only $N$ bits and performs its operations in
+parallel bitwise operations ($N/64$ machine words in practice). The price is
+ambiguity: several token sets can share one fingerprint (Section~3.6).
+The founding insight of the program is that this ambiguity is not a defect
+to be eliminated but a controlled resource: it is exactly what makes
+similarity relations (Chapter~4), conservation laws (Chapter~5), and
+emergent ontologies (Chapter~13) possible.
+\end{remark}
+
+\section{The Inscription Functor}\label{sec:functor}
+
+Let $\mathrm{Seq}(\mathcal T)$ denote the free monoid of finite token
+sequences with concatenation $\cdot$ and empty sequence $\varepsilon$.
+
+\begin{proposition}[Inscription is a monoid homomorphism]\label{prop:functor}
+The map $\phi : \mathrm{Seq}(\mathcal T) \to P(\Om)$ of
+Definition~\ref{def:inscription} satisfies
+\begin{equation}
+  \phi(\varepsilon) = \varnothing,
+  \qquad
+  \phi(s \cdot t) = \phi(s) \cup \phi(t),
+\end{equation}
+i.e., it is a monoid homomorphism from $(\mathrm{Seq}(\mathcal T), \cdot,
+\varepsilon)$ to the idempotent commutative monoid $(P(\Om), \cup,
+\varnothing)$.
+\end{proposition}
+
+\begin{proof}
+The empty sequence contributes no singletons, so $\phi(\varepsilon) =
+\varnothing$. For $s = (s_1,\dots,s_k)$ and $t = (t_1,\dots,t_\ell)$,
+\begin{equation}
+  \phi(s \cdot t) \;=\; \bigcup_{i=1}^{k} \{\!|s_i|\!\} \;\cup\;
+  \bigcup_{j=1}^{\ell} \{\!|t_j|\!\}
+  \;=\; \phi(s) \cup \phi(t),
+\end{equation}
+by associativity and commutativity of union. Idempotence of the target
+monoid is the token-level form of ``one token, one bit'':
+$\phi(t) \cup \phi(t) = \phi(t)$.
+\end{proof}
+
+Because the target is a commutative idempotent monoid, $\phi$ forgets order
+and multiplicity. Order is recovered in the platform by orthogonal
+n-gram channels (Section~4.5 and Book~II); multiplicity is recorded
+separately in the LUT term-frequency stack (Book~II,
+Section~\ref{sec:rank}).
+
+\section{Cardinality Estimation}\label{sec:cardinality}
+
+The fingerprint does not record how many distinct tokens were inscribed,
+but the register realization makes the classical HyperLogLog estimator
+\cite{flajolet2007} available, and this estimator is part of the published
+HLLSet definition \cite{astesj2026}. We reconstruct it here in the language
+of this manuscript.
+
+\begin{definition}[Register values]\label{def:regvals}
+For an HLLSet $X$ with register vectors $(R_1,\dots,R_m)$, define the
+\emph{register value}
+\begin{equation}
+  \rho_i(X) \defeq \begin{cases}
+    0, & R_i = 0, \\
+    1 + \max\{z : \text{bit } z \text{ of } R_i \text{ is } 1\}, & R_i \neq 0.
+  \end{cases}
+\end{equation}
+\end{definition}
+
+Thus $\rho_i$ is one plus the highest occupied position in register $i$.
+Under the uniform-hashing convention, a token lands in register $i$ with
+probability $1/m$, and its position equals $z$ with probability
+$2^{-(z+1)}$ for $0 \le z < b-1$ (and $2^{-(b-1)}$ for the capped position
+$z = b-1$). Consequently $\rho_i = 1 + \max(z_1,\dots,z_{n_i})$ for the
+$n_i$ tokens of register $i$ behaves like the classical HLL register.
+
+\begin{definition}[HyperLogLog estimator]\label{def:estimator}
+The \emph{estimated cardinality} of $X$ is
+\begin{equation}
+  |\widehat X| \;=\; \alpha_m\, m^2
+  \left( \sum_{i=1}^{m} 2^{-\rho_i(X)} \right)^{-1},
+\end{equation}
+where $\alpha_m$ is the standard bias-correction factor
+($\alpha_m \approx 0.7213/(1 + 1.079/m)$ for $m \ge 128$; exact values are
+tabulated in \cite{flajolet2007}).
+\end{definition}
+
+\begin{proposition}[Estimator quality]\label{prop:estimator}
+Under the uniform-hashing convention, $|\widehat X|$ is an approximately
+unbiased estimator of the number of distinct inscribed tokens, with
+relative standard error $1.04/\sqrt{m} \approx 3.25\%$ for the reference
+$m = 1024$ (when $b$ is large enough that truncation is negligible, and for
+cardinalities in the estimator's linear regime; small and huge cardinalities
+use the standard linear-counting and $m \log_2(m/\cdot)$ corrections of
+\cite{flajolet2007}).
+\end{proposition}
+
+We record the classical reasoning, since the estimator is quoted throughout
+the program. Each register value $\rho_i$ has expectation
+$\mathbb E[2^{-\rho_i}] \approx 1/(2m)$ times a slowly varying factor for a
+cardinality $n$ in the working range, so
+$\sum_i 2^{-\rho_i} \approx m \cdot (1/(2m)) \cdot (m/n)$-type dependence
+makes $\alpha_m m^2 / \sum_i 2^{-\rho_i}$ track $n$; the full analysis,
+including the harmonic-mean stochastic averaging and the bias constants, is
+\cite{flajolet2007}. For this manuscript the only structural use of the
+estimator is the following convention.
+
+\begin{remark}[Estimated vs.\ exact cardinality]\label{rem:hat}
+The published BSS definition \cite{astesj2026} uses estimated cardinalities
+$|\widehat A|$, $|\widehat B|$, $|\widehat{A \cap B}|$. All subsequent
+documents of the program \cite{ewm,rings2026,causal2026}, and this
+manuscript, use the \emph{exact popcounts} $|A|$, $|B|$, $|A \cap B|$ of
+the bit vectors. The two conventions agree up to estimator error. We adopt
+the exact form throughout as the canonical one, and mention the estimated
+form only when discussing the published paper (Remark~4.2).
+\end{remark}
+
+\section{Collisions, Ambiguity, and Multi-Seed Triangulation}\label{sec:ambiguity}
+
+\begin{definition}[Collision; ambiguity set]\label{def:collision}
+A \emph{collision} is a pair of distinct tokens $t \neq t'$ with
+$h(t) = h(t')$. The \emph{ambiguity set} of a set bit $j \in X$ is the
+preimage $h^{-1}(j)$, i.e., the tokens that could have set it; the LUT of
+Book~II records exactly this inverse image together with term frequencies.
+Under uniform hashing with $k$ inscribed tokens, the expected number of
+colliding pairs in a patch of interest is $\binom{k}{2}/N$.
+\end{definition}
+
+Collisions create two kinds of ambiguity. First, \emph{inscription
+ambiguity}: the same HLLSet $X$ is $\phi(\mathbf t)$ for many different
+token sequences. Second, \emph{materialization ambiguity}: given $X$, the
+set of token sets $\{T \subseteq \mathcal T : \phi(T) = X\}$ can be large.
+The founding paper's first remedy is \emph{multi-seed triangulation}
+\cite{astesj2026}.
+
+\begin{construction}[Multi-seed triangulation]\label{cons:multiseed}
+Fix $k$ independent hash seeds $s_1,\dots,s_k$, giving inscription maps
+$h_{s_1},\dots,h_{s_k}$ and, for a token stream $S$, the candidate
+fingerprints $X_j = \phi_{s_j}(S)$. For each seed one computes the set
+$C_j$ of candidate token sets that are consistent with $X_j$; the consensus
+estimate is the intersection
+\begin{equation}
+  \mathcal T_{\mathrm{true}} \;\subseteq\; \bigcap_{j=1}^{k} C_j .
+\end{equation}
+\end{construction}
+
+The mechanism is the same as in bootstrap permutation
+(Definition~\ref{def:bootstrap} and Remark~\ref{rem:khayyam}): independent
+views of one stream make
+the intersection of their candidate sets shrink exponentially in $k$. The
+founding paper reports that $k = 8$ seeds achieve $99.2\%$ token
+disambiguation accuracy in its experiments \cite{astesj2026}. The
+systematic analysis of the residual ambiguity is the sheaf-cohomology
+program summarized in Section~12.5; the operational treatment (LUT,
+materializer, joint channel agreement) is Book~II,
+Sections~\ref{sec:lut} and \ref{sec:channels-arch}.
+
+% =============================================================================

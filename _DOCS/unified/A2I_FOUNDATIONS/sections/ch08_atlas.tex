@@ -1,0 +1,280 @@
+% =============================================================================
+% Chapter 8. Horizontal Decomposition: The MLP Atlas
+% =============================================================================
+\chapter{Horizontal Decomposition: The Atlas}\label{ch:atlas}
+
+Where Chapter~7 decomposes the ring in time, this chapter decomposes it in
+\emph{space}: a collection of local bases (one per MLP node) whose sums
+reconstruct global structure. The central object is the \emph{atlas} ---
+the local bases together with their overlap data --- and the central
+discovery is that the atlas carries a polymatroid rank function, an exact
+sequence with a gluing kernel, and higher-order interaction coefficients
+that a pairwise graph cannot see.
+
+\section{Local and Group Bases}\label{sec:local-bases}
+
+\begin{definition}[Local, group, and global bases]\label{def:local-bases}
+Let $M$ be the finite set of MLPs (local processors). For $i \in M$, let
+$B_i$ be the local basis and
+\begin{equation}
+  W_i \;\defeq\; \spanop_{\F_2}(B_i),
+  \qquad
+  k_i \;\defeq\; \dim W_i .
+\end{equation}
+For a group $G \subseteq M$, define the \emph{group subspace}
+\begin{equation}
+  W_G \;\defeq\; \sum_{i \in G} W_i,
+  \qquad
+  r(G) \;\defeq\; \dim W_G,
+\end{equation}
+with a basis given by the RREF of $\bigcup_{i \in G} B_i$. The all-MLP
+ring is $W_M$; the whole plane $\F_2^{\Om}$ is the ambient space.
+\end{definition}
+
+\section{The Rank Polymatroid}\label{sec:polymatroid}
+
+\begin{proposition}[The rank function is a polymatroid]\label{prop:rank}
+The function $r : P(M) \to \N$ is normalized ($r(\varnothing) = 0$),
+monotone, and submodular:
+\begin{equation}
+  r(G) + r(H) \;\ge\; r(G \cup H) + r(G \cap H) .
+\end{equation}
+Equivalently, the marginal gains
+$\Delta_j(G) \defeq r(G \cup \{j\}) - r(G)$ are nonincreasing in $G$.
+Thus the atlas $(M, r)$ is a polymatroid
+(Definition~\ref{def:polymatroid}); its rank values
+are the capacities, its marginal gains the incremental value of each local
+chart, and its base polytope is the convex hull of feasible allocations.
+\end{proposition}
+
+\begin{proof}
+Normalization: $W_{\varnothing} = \{0\}$. Monotonicity:
+$G \subseteq H \Rightarrow W_G \subseteq W_H$. For submodularity,
+Proposition~\ref{prop:dim-identities}(i) gives
+\begin{equation}
+  \dim(W_G + W_H) + \dim(W_G \cap W_H) \;=\; \dim W_G + \dim W_H,
+\end{equation}
+and $W_{G \cap H} \subseteq W_G \cap W_H$ gives
+$\dim(W_G \cap W_H) \ge \dim W_{G \cap H} = r(G \cap H)$. Substituting
+$W_G + W_H = W_{G \cup H}$ yields
+\begin{equation}
+  r(G) + r(H) \;=\; r(G \cup H) + \dim(W_G \cap W_H)
+  \;\ge\; r(G \cup H) + r(G \cap H) .
+\end{equation}
+Diminishing returns is the standard equivalent form of submodularity
+(Definition~\ref{def:polymatroid}).
+\end{proof}
+
+\begin{remark}[Entropy-like inequalities]\label{rem:entropy}
+Because $r$ is a polymatroid rank function, it satisfies the same
+submodularity and strong-subadditivity inequalities as the Shannon
+entropy of jointly distributed variables:
+\begin{equation}
+  r(A) + r(B) \ge r(A \cup B) + r(A \cap B),
+\end{equation}
+\begin{equation}
+  r(A \cup B) + r(B \cup C) \ge r(B) + r(A \cup B \cup C) .
+\end{equation}
+This is the precise sense in which the atlas has a \emph{holographic
+entropy cone} (Chapter~9); the analogy with entropy cones of holographic
+quantum codes \cite{pastawski2015holographic} is structural, not physical.
+\end{remark}
+
+\section{The Exact Sequence and the Gluing Kernel}\label{sec:gluing}
+
+\begin{definition}[Share map; gluing kernel]\label{def:gluing}
+For a group $G$, define the \emph{share map}
+\begin{equation}
+  \sigma_G : \bigoplus_{i \in G} W_i \longrightarrow W_G,
+  \qquad
+  \sigma_G\bigl((w_i)_{i \in G}\bigr) \;=\; \sum_{i \in G} w_i .
+\end{equation}
+It is surjective by definition of $W_G$. Its kernel
+\begin{equation}
+  K_G \;\defeq\; \Bigl\{ (w_i)_{i \in G} : \sum_{i \in G} w_i = 0 \Bigr\}
+\end{equation}
+is the \emph{gluing kernel} of the group. The exact sequence
+\begin{equation}
+  0 \longrightarrow K_G
+  \longrightarrow \bigoplus_{i \in G} W_i
+  \xrightarrow{\ \sigma_G\ }
+  W_G
+  \longrightarrow 0
+\end{equation}
+(Definition~\ref{def:exact}) yields
+\begin{equation}
+  \dim K_G \;=\; \sum_{i \in G} k_i \;-\; r(G) .
+\end{equation}
+\end{definition}
+
+\begin{proposition}[Torsor of decompositions]\label{prop:torsor}
+A bulk HLLSet $h$ is linearly shareable by $G$ iff $h \in W_G$. When it
+is, the set of all decompositions $(w_i)_{i \in G}$ with
+$\sum_i w_i = h$ is a torsor over $K_G$: if one sharing exists, adding any
+element of $K_G$ gives another, and any two sharings differ by an element
+of $K_G$. The kernel $K_G$ is therefore the exact redundancy of the group
+presentation.
+\end{proposition}
+
+\begin{proof}
+Surjectivity of $\sigma_G$ gives shareability. The fiber
+$\sigma_G^{-1}(h)$ is an affine coset of $\ker \sigma_G = K_G$ in the
+vector space $\bigoplus_i W_i$: any two elements of the fiber differ by an
+element of the kernel, and translating one element by any kernel element
+stays in the fiber. This is the definition of a torsor.
+\end{proof}
+
+\section{The Subspace Graph}\label{sec:subspace-graph}
+
+For two local bases define the pairwise quantities
+\begin{equation}
+  o_{ij} \;\defeq\; \dim(W_i \cap W_j),
+\end{equation}
+\begin{equation}
+  d_{ij} \;\defeq\; \dim(W_i + W_j) - \dim(W_i \cap W_j)
+  \;=\; k_i + k_j - 2 o_{ij},
+\end{equation}
+\begin{equation}
+  J_{ij} \;\defeq\; \frac{o_{ij}}{\dim(W_i + W_j)}
+  \;=\; \frac{o_{ij}}{k_i + k_j - o_{ij}} .
+\end{equation}
+$d_{ij}$ is the Grassmannian/lattice distance between the subspaces and
+$J_{ij}$ the subspace Jaccard similarity. These weights organize a graph
+with nodes the local bases, group bases, and the global base; undirected
+edges labeled by $o_{ij}$, $d_{ij}$, or $J_{ij}$; directed inclusion
+edges $W_i \to W_G$ when $W_i \subseteq W_G$; and marginal-rank labels
+$\Delta_j(G)$ on group-extension edges. The directed part is a DAG within
+a time layer; vertical evolution (Chapter~7) adds time-layered edges
+between corresponding bases.
+
+\section{Higher-Order Interactions: M\"obius Coefficients}\label{sec:mobius-atlas}
+
+The graph of Section~8.4 is only the $1$-skeleton of the atlas. The full
+interaction structure is carried by the M\"obius transform of the rank
+function.
+
+\begin{definition}[M\"obius coefficients]\label{def:mobius-coeff}
+Define, for $S \subseteq M$,
+\begin{equation}
+  m(S) \;\defeq\; \sum_{T \subseteq S} (-1)^{|S| - |T|}\; r(T),
+  \qquad
+  r(G) \;=\; \sum_{S \subseteq G} m(S) .
+\end{equation}
+The second identity is the M\"obius inversion of the first over the
+integer-valued function $r$.
+\end{definition}
+
+\begin{proposition}[Pair coefficients; sign convention]\label{prop:mobius-pairs}
+\begin{enumerate}[label=(\roman*),leftmargin=2.4em]
+\item $m(\varnothing) = 0$ and $m(\{i\}) = k_i$;
+\item for $i \neq j$,
+  \begin{equation}
+    m(\{i,j\}) \;=\; r(\{i,j\}) - k_i - k_j
+    \;=\; -\,\dim(W_i \cap W_j) \;\le\; 0,
+  \end{equation}
+  so negative pair coefficients measure pairwise overlap;
+\item for $|S| \ge 3$, $m(S)$ can be negative \emph{and} positive; a
+  negative higher-order coefficient is a linear dependency that pairwise
+  overlaps do not reveal.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) Immediate from the definition. (ii)
+$r(\{i,j\}) = \dim(W_i + W_j) = k_i + k_j - \dim(W_i \cap W_j)$ by
+Proposition~\ref{prop:dim-identities}(i); subtract $k_i + k_j$.
+(iii) is the content of
+Example~\ref{ex:mobius} below.
+\end{proof}
+
+\begin{remark}[Sign correction]\label{rem:mobius-sign}
+The source specification \cite{rings2026} states
+``$m(\{i,j\}) = \dim(W_i \cap W_j) \ge 0$.'' With the M\"obius convention
+of Definition~\ref{def:mobius-coeff} --- which is the one the source uses for
+$|S| \ge 3$, and which is the only convention under which
+$r(G) = \sum_{S \subseteq G} m(S)$ holds --- the correct value is the
+negative one, $m(\{i,j\}) = -\dim(W_i \cap W_j)$. The source's example
+with disjoint one-dimensional charts is consistent either way (the overlap
+is $0$), which is why the error survived. The correction is audited in
+Appendix~C.
+\end{remark}
+
+\begin{example}[Higher-order interaction]\label{ex:mobius}
+Let
+\begin{equation}
+  W_1 = \spanop\{100\},\quad
+  W_2 = \spanop\{010\},\quad
+  W_3 = \spanop\{110\} .
+\end{equation}
+Then $r_1 = r_2 = r_3 = 1$, $r_{12} = r_{13} = r_{23} = 2$,
+$r_{123} = 2$ (the three vectors span a plane), and
+\begin{equation}
+  m(\{1,2,3\}) \;=\; r_{123} - r_{12} - r_{13} - r_{23} + r_1 + r_2 + r_3
+  \;=\; 2 - 2 - 2 - 2 + 1 + 1 + 1 \;=\; -1 .
+\end{equation}
+The pairwise graph sees no overlap (all pair coefficients are $0$); the
+triple coefficient exposes the dependency $110 = 100 \oplus 010$.
+\end{example}
+
+The full structure is a weighted simplicial complex (hypergraph) on $M$
+with the M\"obius coefficients as hyperedge weights. For $m \le 15$--$20$
+all subset ranks can be computed exactly; for larger $m$ one uses pairwise
+terms, low-order truncation, sampled groups, or a hierarchy.
+
+\section{Provenance-Tagged RREF}\label{sec:tagged-rref}
+
+The exact sequence and the local reconstruction certificates can be
+computed in a single RREF pass by carrying provenance tags.
+
+\begin{construction}[Tagged insertion]\label{cons:tagged}
+Each local basis row $v$ is inserted with a tag $t = e_i$ (a bitset over
+all local rows). During reduction, every vector XOR is mirrored on the
+tags: $v \oplus b_j$ is accompanied by $t \oplus t_j$. If the residual is
+zero, the accumulated tag is a dependency $\sum_{\ell} t_{\ell} v_{\ell}
+= 0$, i.e., an element of the gluing kernel. If the residual is nonzero,
+the accumulated tag is a provenance certificate for the new global row.
+\end{construction}
+
+For a global HLLSet $h$, reduce it with tag $0$ against the global basis:
+if the residual is zero, the accumulated tag is a local-row combination
+equal to $h$, and the set of MLP indices occurring in the tag is a group
+that can linearly share $h$. The tags are Python integers; XOR is a single
+machine operation; the cost per row is one vector XOR plus one tag XOR.
+
+\section{Reconstruction: Access Structure, Depth, and Width}\label{sec:reconstruction}
+
+\begin{definition}[Reconstruction family]\label{def:reconstruction}
+For a target $h \in \F_2^{\Om}$, the \emph{reconstruction family} is
+\begin{equation}
+  \mathcal R(h) \;\defeq\; \bigl\{ G \subseteq M : h \in W_G \bigr\} .
+\end{equation}
+It is an up-set: $G \in \mathcal R(h)$ and $G \subseteq H$ imply
+$H \in \mathcal R(h)$. Its minimal elements are the
+\emph{reconstruction facets} of $h$. The \emph{holographic depth} is
+\begin{equation}
+  d(h) \;\defeq\; \min\bigl\{ |G| : G \in \mathcal R(h) \bigr\},
+\end{equation}
+and the \emph{holographic width} is the number of minimal facets.
+\end{definition}
+
+The provenance tag of Section~8.6 yields a feasible group; greedy removal
+of MLPs while $h$ remains in the span yields a minimal group. Exact
+minimum groups are a set-cover-type problem: exhaustive search for small
+$m$, greedy or branch-and-bound for large $m$
+(Algorithm~\ref{alg:minimal-groups}). The access
+structure $\mathcal R(h)$ is the formal version of the ``any $r$ of $m$
+charts reconstruct'' property of holographic codes; designing local bases
+to realize a target access structure is an open problem (Section~18.2).
+
+\section{Collapse in the Atlas}\label{sec:atlas-collapse}
+
+The collapse operator of Section~7.5 applies to horizontal summaries as
+well: if a group of local directions is redundant at the group level,
+replace the group by the union summary of its directions, with provenance
+to the contributing local bases. The group rank may drop, but the
+operational originals and the semantic closure remain. This is the
+horizontal analogue of collapse-to-union, and it inherits
+Theorem~\ref{thm:collapse-monotone} and its corollaries verbatim (with $\Orig_t$ interpreted as
+the union of the local original stores).
+
+% =============================================================================

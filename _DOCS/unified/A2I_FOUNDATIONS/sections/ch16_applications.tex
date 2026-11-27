@@ -1,0 +1,130 @@
+% =============================================================================
+% Chapter 16. Applications and Validation
+% =============================================================================
+\chapter{Applications and Validation}\label{ch:applications}
+
+This chapter collects the validated applications and the operational
+realizations reported across the source documents
+\cite{astesj2026,ewm,causal2026}. Each entry names the formal machinery
+of Book~I that it exercises.
+
+\section{Federated Exchange of Fingerprints}\label{sec:app-federated}
+
+Multiple organizations can collaborate without sharing raw data by
+exchanging HLLSet fingerprints and comparing lattice structures. The
+formal basis is the $\epsilon$-isometry hypothesis of Section~4.4: if the
+concept lattices built with different hashes are $\epsilon$-isometric,
+then BSS relations, DRN statistics, and ring coordinates transfer between
+sites with error $O(\epsilon)$. The provenance DAG and content-addressed
+scope discipline of Section~6.6 provide the operational mechanism: every
+exchanged object carries its derivation, and only originals (or terms
+with a successful materialization plan) may be committed at the receiving
+site \cite{astesj2026,rings2026}.
+
+\section{Cross-Modal Understanding and the Universal Bridge}\label{sec:app-crossmodal}
+
+Text-based and image-based systems using different hash functions
+communicate by mapping their respective HLLSet lattices: relationship
+patterns are preserved even when individual representations differ. The
+operational mechanism is the Universal Bridge of Section~13.9; the formal
+target is the geometric-morphism classification of Section~12.3; and the
+hard open question is cross-world reconstruction (OP8,
+Section~12.5) \cite{ewm,rings2026}.
+
+\section{System Versioning and Migration}\label{sec:app-versioning}
+
+When hash functions or system parameters are upgraded, old and new
+representations remain compatible because their concept lattices are
+approximately isomorphic; migration is gradual and auditable, since every
+fingerprint is content-addressed and every derivation is a provenance
+term (Section~6.6) \cite{astesj2026}.
+
+\section{CAAL-LLM}\label{sec:app-caal}
+
+CAAL-LLM is the program's proof-of-concept that the principles produce
+working intelligence without gradient descent: reported accuracy of
+$80\%$ on driving scenarios learned from 10 sentences
+\cite{astesj2026,ewm}. Its role in the manuscript is evidentiary, not
+theoretical: the four principles of Chapter~13, instantiated on the
+HLLSet algebra, suffice for a small closed-loop driving task.
+
+\section{The Dual-Presentation Loop and the Robot Grammar}\label{sec:app-robot}
+
+The operational loop of the causal calculus (Chapter~11) runs
+\begin{center}\small
+ingest $\to$ hashing $\to$ HLLSet(s) $\to$ merge with recent committed
+HLLSets $\to$ materialization to ordered encodings $\to$ prune
+rows/columns from AM$(t{-}1)$ $\to$ merge/commit AM$(t)$ $\to$ update
+GPU memory $\to$ actuation $\to$ ingestion,
+\end{center}
+with both presentations advancing on one commit boundary
+(Definition~5.1). Three engineering decisions realize the theory
+\cite{causal2026}:
+
+\textbf{Delta-only AM ledger.} Aggregation of AM weights is commutative,
+so per-commit partials are a complete representation: only deltas are
+stored, the tip AM$(t)$ is always materialized, and every historical
+cumulative AM is virtual (a fold of deltas), materialized on demand with
+configurable LRU caching. Interval queries fold cells with
+$\max$/$\min$/$\mathrm{avg}$/$\mathrm{sum}$ over cumulative snapshots
+(view) or per-commit partials (evidence); a replay check verifies that
+the delta-only log reproduces the tip.
+
+\textbf{Directional pruned GPU views.} Because the sequence channel is
+directed, any interval folds into a possibly non-square view whose rows
+and columns are independent selections of active encodings; pruning drops
+inactive rows/columns, so the GPU loads only encodings that occur
+(\texttt{view.dense()}, \texttt{view.to\_torch(device)}).
+
+\textbf{Initial validation.} The regulated vocabulary
+$\{\mathtt{MOVE}, \mathtt{TURN}, \mathtt{PLACE}, \mathtt{PICK},
+\mathtt{STATUS}\} \times \{\mathtt{N,E,S,W}\} \times
+\{\mathtt{BLOCK}, \mathtt{CUBE}, \mathtt{SPHERE}\}$ (12 encodings) with
+rule-bounded actuation (walls, blocks, carrying) was run through the loop.
+The GNN (LeakyReLU GCN, masked next-encoding prediction, masked
+cross-entropy) learned the habit policy (loss $1.02 \to 0.78$; at a wall
+the rule mask suppressed the illegal MOVE and the system produced
+$\mathtt{TURN\,N}$), and the AM advanced on the harness commit boundary,
+its digest changing exactly when the environment window folded new
+co-occurrence evidence. Harness merge experiments (host slot and network
+slot) confirm that the reasoning components implement the existing
+harness protocols without production changes. The gossip bound
+(Theorem~\ref{thm:gossip}) predicts exactly what was observed: the GNN learned to
+\emph{present} the habit policy at the I/O boundary; the policy itself
+lives in the lattice/ring box.
+
+\section{ds-hllset-cortex: Document Understanding}\label{sec:app-cortex}
+
+The \texttt{ds-hllset-cortex} pipeline connects the DeepSeek-OCR
+vision-language model to HLLSet algebra for document understanding with
+holographic memory \cite{ewm}. It sees no real tokens --- only opaque
+encoding IDs (\texttt{tidN}) --- and runs
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Stage & Component & Produces \\
+\midrule
+1. Vision & SAM + CLIP encoder & real tokens (text) \\
+2. Encoding & OCR encoder & encoding IDs \\
+3. Hashing & MurmurHash3 & bit positions \\
+4. Bootstrap & tokenizer (n-grams 1--3) & multiple HLLSet views \\
+5. Gating & gate TF HLLSet $\cap$ & valid-vocabulary HLLSet \\
+6. LUT update & TokenLut (monotonic) & TF-accumulated registry \\
+7. Materialize & De Bruijn / Top-N & ordered encoding IDs \\
+8. Decoding & OCR decoder & output document \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The gate TF HLLSet is built once from the decoder's valid vocabulary and
+applied by intersection; it is a probabilistic filter with false-positive
+rate $\sim 10^{-5}$ for 3-gram encodings (the certificate of
+Proposition~\ref{prop:disjoint-cert} applies exactly). The LUT accumulates TF for \emph{all}
+encoding IDs, including filtered ones, creating a \emph{latent
+vocabulary}: IDs currently ``illegal'' keep earning experience and become
+instantly rankable if the gate is later expanded --- the
+exclusion-without-erasure principle of Section~17.4 in production. The
+pipeline is the concrete Type~0/1/2 perceptron decomposition of
+Chapter~17.
+
+% =============================================================================

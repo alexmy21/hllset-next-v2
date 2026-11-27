@@ -1,0 +1,522 @@
+% =============================================================================
+% Part I -- ASTESJ 2026 paper, transcribed verbatim from the published PDF.
+% Source: A. Mylnikov, "HLLSet Theory: A Unified Framework for Probabilistic
+% Knowledge Representation", Advances in Science, Technology and Engineering
+% Systems Journal, Vol. 11, No. 2, pp. 12--16 (2026).
+% DOI: https://dx.doi.org/10.25046/aj110202
+% License: CC BY-SA 4.0.
+%
+% Numbering preserved: the published paper numbers its Definitions,
+% Propositions and Theorem globally; this part therefore uses dedicated
+% environments (pdef / pprop / pthm). Footnotes marked "Compilation note"
+% are additions of this compilation and are not part of the published text.
+% =============================================================================
+
+\begin{abstract}
+\noindent\textbf{Original abstract (published).}\ This paper introduces
+HLLSet (HyperLogLog Set), a probabilistic data structure that behaves like a
+set under all standard operations while containing no explicit elements.
+Unlike traditional HyperLogLog, which only estimates cardinality, HLLSets
+support full set operations (union, intersection, difference) through
+enhanced register structures and provide a principled framework for
+representing semantic relationships. We establish a category-theoretic
+foundation for HLLSets, where objects are contextual representations and
+morphisms are directed similarity relations defined by a dual-threshold
+system ($\tau$ for inclusion tolerance, $\rho$ for exclusion intolerance).
+We introduce Bell State Similarity (BSS), a directed similarity metric that
+measures the overlap between probabilistic representations. The framework
+demonstrates that balanced addition and deletion operations on HLLSet-based
+representations give rise to a discrete conservation law analogous to
+Noether's theorem, providing a principled steering mechanism for AI system
+evolution. We formalize HLLSets within a categorical framework and establish
+that HLLSet collections form sheaves over $\epsilon$-isometry categories,
+with the condition $|N| - |D| = 0$ serving as a stability criterion that
+enables self-regulating system dynamics.
+
+\medskip
+\noindent\textbf{Keywords (published):}\ HyperLogLog; Probabilistic Data
+Structures; Category Theory; Noether's Theorem; Knowledge Representation.
+\end{abstract}
+
+\section{Introduction}
+
+\subsection{The Core Challenge}
+
+Traditional probabilistic data structures, particularly Hyper\-LogLog
+\cite{flajolet2007}, excel at cardinality estimation for massive datasets but
+provide no support for set operations or semantic interpretation. When
+multiple AI systems need to share knowledge, represent relationships, or
+evolve over time, the limitations of such structures become acute:
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \textbf{Lack of set operations:} HyperLogLog cannot compute
+    intersections, differences, or unions while maintaining probabilistic
+    guarantees.
+  \item \textbf{Hash incompatibility:} Systems using different hash
+    functions cannot directly compare or combine their representations.
+  \item \textbf{No structural interpretation:} There is no principled way
+    to extract semantic relationships from the underlying hash-based
+    representations.
+  \item \textbf{No evolutionary dynamics:} Traditional structures are
+    static; they cannot adapt or evolve with changing knowledge.
+\end{enumerate}
+
+\subsection{The HLLSet Solution}
+
+We introduce HLLSet (HyperLogLog Set), a probabilistic data structure that
+extends HyperLogLog to support full set operations while maintaining the
+original's memory efficiency. Unlike traditional HyperLogLog, which stores
+only the maximum trailing-zero count per register, HLLSets use bit-vectors
+that enable exact Boolean operations.
+
+The key insight is that HLLSets function as anti-sets: they behave like sets
+under all standard operations yet contain no explicit elements. Instead,
+each token contributes exactly one bit to a fixed-size fingerprint, and this
+fingerprint is the object of all subsequent operations. The token-to-bit
+mapping is deterministic and idempotent: the same token always maps to the
+same bit, and adding it twice yields no change.
+
+This inversion---from ``set of elements'' to ``element of a space of
+fingerprints''---enables us to forget tokens entirely and work purely in the
+algebra of fingerprints. All set operations become bitwise Boolean
+operations on register vectors, and semantic relationships emerge from the
+lattice structure of these fingerprints.
+
+\subsection{Contributions}
+
+This paper makes the following contributions:
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \textbf{HLLSet Definition and Algebra:} Formal definition of
+    HLLSets as fixed-size bit-vectors with idempotent inscription, including
+    rigorous definitions of set operations via Boolean logic.
+  \item \textbf{Bell State Similarity (BSS):} A directed similarity metric
+    that measures inclusion ($\tau$) and exclusion ($\rho$) between HLLSets,
+    providing the foundation for categorical morphisms.
+  \item \textbf{Categorical Foundation:} Formalization of HLLSets as objects
+    in a category $\mathsf{HLL}$ with morphisms defined by BSS thresholds.
+  \item \textbf{Noether Steering Law:} Proof that balanced addition and
+    deletion operations on HLLSet-based representations yield a discrete
+    conservation law, providing a principled mechanism for system
+    self-regulation.
+  \item \textbf{Ambiguity Resolution Framework:} Multi-seed triangulation
+    and cohomological disambiguation methods for handling hash collisions.
+\end{enumerate}
+
+% ============================================================================
+\section{HLLSet: Definition and Algebra}
+% ============================================================================
+
+\subsection{Basic Definition}
+
+\begin{pdef}[HLLSet]
+An HLLSet is determined by two global parameters:
+\begin{itemize}[leftmargin=*,nosep]
+  \item $m$: number of registers (typically a power of two)
+  \item $b$: width of each register in bits (e.g., 8, 16, 32)
+\end{itemize}
+Its state is a vector $R = (R_1, R_2, \dots, R_m)$, where each
+$R_i \in \{0,1\}^b$ is a $b$-bit integer. Equivalently, $R$ is an
+$m \times b$ bit matrix. The empty HLLSet $\emptyset$ has $R = 0$.
+\end{pdef}
+
+\footnote{Compilation note (not part of the published text): Parts~II--IV of
+this compilation flatten the $m \times b$ register matrix of this definition
+into a single $N$-bit vector over the bit plane $\Omega$, with
+$N = m \cdot b$. The reference configuration $m = 1024$, $b = 32$ gives
+$N = 32{,}768$, the plane used throughout Parts~II--IV.}
+
+\subsection{Token Inscription}
+
+Let $\mathcal{T}$ be the universe of tokens (byte strings). For each token
+$t \in \mathcal{T}$ we compute a hash $h = \mathrm{hash}(t)$ of length at
+least $\log_2 m + b$ bits.
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \textbf{Register index:} $i = h \bmod m$
+  \item \textbf{Bit position:} Take the remaining bits $q = h \gg
+    \lceil\log_2 m\rceil$ and compute $z = \nu(q)$, the number of trailing
+    zeros in the binary representation of $q$, capped at $b - 1$
+    (i.e., $z = \min(\nu(q),\, b-1)$)
+\end{enumerate}
+
+The singleton HLLSet $\{\!|t|\!\}$ is defined as the HLLSet having a single
+1-bit at register $i$, position $z$, and zeros elsewhere:
+\begin{equation}
+  \bigl(\{\!|t|\!\}\bigr)_i = 1 \ll z,
+  \qquad
+  \bigl(\{\!|t|\!\}\bigr)_j = 0 \quad (j \neq i).
+\end{equation}
+
+Key property: \textbf{one token, one bit.} Every token occupies exactly one
+bit in the fingerprint. Different tokens may map to the same $(i, z)$
+pair---this is a collision. Collisions are intrinsic and desirable; they
+create the controlled ambiguity that enables generalization and the directed
+similarity measure (BSS).\footnote{Compilation note (not part of the
+published text): the pair $(\text{register } i,\ \text{position } z)$ is the
+patch $i \cdot b + z$ of Part~II, \S6.1, and the LUT of Parts~II--IV records
+the inverse image of this map.}
+
+\subsection{Set Operations}
+
+HLLSets support all standard set operations via bitwise Boolean logic:
+
+\begin{pdef}[Set Operations]
+For HLLSets $A$ and $B$ with register vectors $R_A$ and $R_B$:
+\begin{align}
+  R_{A \cup B} &= R_A \vee R_B  &&\text{(union)} \\
+  R_{A \cap B} &= R_A \wedge R_B &&\text{(intersection)} \\
+  R_{A \setminus B} &= R_A \wedge \neg(R_B) &&\text{(difference)}
+\end{align}
+\end{pdef}
+
+These operations are associative, commutative, and idempotent; they satisfy
+all usual identities of set algebra.
+
+\subsection{Cardinality Estimation}
+
+The true cardinality $|A|$ (number of distinct tokens inscribed) can be
+estimated from the fingerprint. Using the classic HyperLogLog estimator
+\cite{flajolet2007}:
+\begin{equation}
+  |\widehat{A}| = \alpha_m\, m^2 \left( \sum_{i=1}^{m} 2^{-R_i} \right)^{-1},
+\end{equation}
+where $\alpha_m$ is a bias correction factor. The estimator is unbiased with
+relative error $O(1/\sqrt{m})$.
+
+\subsection{Tokenization Functor}
+
+Let $\mathrm{Seq}(\mathcal{T})$ be the free monoid over tokens (finite
+sequences). Define $\phi : \mathrm{Seq}(\mathcal{T}) \to \mathsf{HLLSet}$ by:
+\begin{equation}
+  \phi(\varepsilon) = \emptyset,
+  \qquad
+  \phi(t_1 t_2 \dots t_k) = \{\!|t_1|\!\} \cup \{\!|t_2|\!\} \cup \dots \cup \{\!|t_k|\!\}.
+\end{equation}
+
+\begin{pprop}[Functoriality]
+$\phi$ is a monoid homomorphism:
+\begin{equation}
+  \phi(s \cdot t) = \phi(s) \cup \phi(t),
+  \qquad
+  \phi(\varepsilon) = \emptyset.
+\end{equation}
+\end{pprop}
+
+% ============================================================================
+\section{Bell State Similarity (BSS)}
+% ============================================================================
+
+\subsection{Definition and Motivation}
+
+We introduce a directed similarity metric between HLLSets. The name ``Bell
+State Similarity'' reflects its role in measuring the ``state overlap''
+between probabilistic fingerprints of sets, quantifying how much one
+HLLSet's representation is contained within another.
+
+\begin{pdef}[Bell State Similarity]
+For HLLSets $A, B$ with $|\widehat{B}| > 0$, define:
+\begin{equation}
+  \mathrm{BSS}_{\tau}(A \to B)
+    = \frac{|\widehat{A} \cap \widehat{B}|}{|\widehat{B}|},
+  \qquad
+  \mathrm{BSS}_{\rho}(A \to B)
+    = \frac{|\widehat{A} \setminus \widehat{B}|}{|\widehat{B}|}.
+\end{equation}
+If $|\widehat{B}| = 0$, set $\mathrm{BSS}_{\tau} = 0$ and
+$\mathrm{BSS}_{\rho} = 1$.
+\end{pdef}
+
+$\mathrm{BSS}_{\tau}$ measures the inclusion of $A$ in $B$: what fraction of
+$B$'s tokens are also in $A$? $\mathrm{BSS}_{\rho}$ measures the exclusion:
+what fraction of $B$'s tokens are not in $A$? The two metrics together
+provide a complete picture of the directed relationship.
+
+\footnote{Compilation note (not part of the published text): Parts~II and~IV
+use the same definition with exact popcounts, $\mathrm{BSS}_{\tau}(A \to B)
+= |A \cap B|/|B|$ and $\mathrm{BSS}_{\rho}(A \to B) = |A \setminus B|/|B|$,
+which coincide with the published estimates up to estimator error; Part~IV
+\S2 uses these as the soft keys (BSS vectors), and Part~III \S11 defines the
+masked variants $\mathrm{BSS}_m$.}
+
+\subsection{Morphism Definition}
+
+Given thresholds $\tau$ (inclusion tolerance) and $\rho$ (exclusion
+intolerance) with $0 \le \rho < \tau \le 1$, we define a directed
+relationship:
+
+\begin{pdef}[HLLSet Morphism]
+A morphism $f : A \to B$ (denoted $A \xrightarrow{(\tau,\rho)} B$) exists iff:
+\begin{equation}
+  \mathrm{BSS}_{\tau}(A \to B) \ge \tau
+  \quad\text{and}\quad
+  \mathrm{BSS}_{\rho}(A \to B) \le \rho.
+\end{equation}
+\end{pdef}
+
+The conditions ensure that $A$ provides sufficient coverage of $B$
+(inclusion) while adding minimal extraneous tokens (exclusion). The identity
+morphism $1_A : A \to A$ always exists because
+$\mathrm{BSS}_{\tau}(A \to A) = 1$ and $\mathrm{BSS}_{\rho}(A \to A) = 0$.
+
+\subsection{Properties}
+
+\begin{pprop}[Properties of BSS]
+For HLLSets $A, B, C$:
+\begin{enumerate}[leftmargin=*,nosep]
+  \item $0 \le \mathrm{BSS}_{\tau}(A \to B) \le 1$,
+        $0 \le \mathrm{BSS}_{\rho}(A \to B) \le 1$
+  \item $\mathrm{BSS}_{\tau}(A \to B) + \mathrm{BSS}_{\rho}(A \to B) \le 1$
+        (with equality if $A \subseteq B$)
+  \item $\mathrm{BSS}_{\tau}(A \to B) = 1$ iff $A \supseteq B$
+        (up to estimation error)
+  \item $\mathrm{BSS}_{\rho}(A \to B) = 0$ iff $A \subseteq B$
+        (up to estimation error)
+\end{enumerate}
+\end{pprop}
+
+% ============================================================================
+\section{Noether Steering Law for System Evolution}
+% ============================================================================
+
+\subsection{Motivation}
+
+Noether's theorem is a mathematical result about symmetries and conservation
+laws that applies to any dynamical system with a well-defined action. While
+its most famous applications are in physics, the underlying mathematics is
+universal. In our context, we construct a discrete dynamical system where
+state updates have a specific symmetry: adding and removing information in
+balanced pairs. This symmetry yields a conserved quantity---the net
+information flux---by an argument that mirrors Noether's theorem but is
+mathematically self-contained.
+
+\subsection{Discrete Dynamics for HLLSet Evolution}
+
+Consider a system where HLLSets evolve through two basic operations:
+\begin{itemize}[leftmargin=*,nosep]
+  \item \textbf{Addition:} Insert new tokens into an HLLSet
+  \item \textbf{Deletion:} Remove tokens from an HLLSet
+\end{itemize}
+Define the state at time $t$ as $R(t)$. Let:
+\begin{itemize}[leftmargin=*,nosep]
+  \item $N(t)$: HLLSet of tokens added at time $t$
+  \item $D(t)$: HLLSet of tokens deleted at time $t$
+  \item $R(t) = R(t) \setminus D(t)$: retained tokens
+\end{itemize}
+The state transition is:
+\begin{equation}
+  R(t+1) = R(t) \cup N(t) = \bigl[R(t) \setminus D(t)\bigr] \cup N(t).
+\end{equation}
+
+\footnote{Compilation note (not part of the published text): the retained
+line is reproduced verbatim from the published paper; read it as ``the
+retained state is the current state minus the deletions.'' Parts~II--IV write
+this as $R(t-1) = H(t-1) \cap H(t)$ in the canonical DRN decomposition
+(front-matter terminology glossary and Part~II, \S5.4).}
+
+\subsection{The Symmetry: Balanced Updates}
+
+Consider the transformation that simultaneously adds and deletes the same
+token pair:
+\begin{equation}
+  R(t+1) = \bigl[R(t) \setminus \{t\}\bigr] \cup \{t\} = R(t).
+\end{equation}
+This is an invariance: adding a token and then immediately deleting it (or
+vice versa) leaves the state unchanged.
+
+Now consider the net information flux:
+\begin{equation}
+  \Phi(t) = |N(t)| - |D(t)|.
+\end{equation}
+
+\begin{pthm}[Noether Steering Law]
+If the system evolves through balanced updates where $|N(t)| = |D(t)|$ for
+all $t$, then the total cardinality $\sum_i R_i(t)$ is conserved modulo hash
+collisions.
+\end{pthm}
+
+\begin{proof}
+Each addition increases the sum of register counts by exactly 1 (since each
+token adds exactly one bit). Each deletion decreases the sum by exactly 1.
+If $|N(t)| = |D(t)|$, the net change is zero:
+\begin{equation}
+  \Delta \sum_i R_i(t) = |N(t)| - |D(t)| = 0.
+\end{equation}
+Therefore $\sum_i R_i(t)$ is constant. This is a direct consequence of the
+idempotence and deterministic inscription properties---no physics is invoked.
+The result holds up to hash collisions, which affect cardinality estimation
+but not the underlying bit counts.
+\end{proof}
+
+\footnote{Compilation note (not part of the published text): this law is the
+scalar form of the DRN balance
+$|\mathrm{card}(N(t)) - \mathrm{card}(D(t-1))| \to 0$ of Part~II, \S5.4,
+with its N-steering controller (\S5.9) and measurement hierarchy (\S5.10),
+and of the ring-level dimension law $k_t = R_t + D_t + N_t$ of Part~III,
+\S5.3.}
+
+\subsection{Practical Implications}
+
+The Noether steering law provides a practical monitoring and control
+mechanism:
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \textbf{System Health Monitoring:} If $\Phi(t)$ drifts from zero,
+    the system is experiencing unbalanced information flow. This can
+    indicate hash collisions, systematic bias in addition/deletion patterns,
+    or external information flux.
+  \item \textbf{Self-Regulation:} The system can adjust its parameters
+    (forgetting rate $\lambda_{\mathrm{forget}}$, novelty threshold
+    $\theta$) to maintain $\Phi(t) \approx 0$, ensuring stable evolution.
+  \item \textbf{Error Detection:} Sustained deviations from $\Phi = 0$
+    signal either technical issues or legitimate growth/decay phases that
+    should be explicitly managed.
+\end{enumerate}
+
+% ============================================================================
+\section{Ambiguity Resolution Framework}
+% ============================================================================
+
+\subsection{The Core Challenge}
+
+HLLSets create many-to-one mappings from tokens to bit positions:
+\begin{equation}
+  \phi : \mathcal{T} \to \{0,1\}^m \ \text{is non-injective.}
+\end{equation}
+This means:
+\begin{itemize}[leftmargin=*,nosep]
+  \item Different tokens may map to the same bit pattern (hash collisions)
+  \item The same HLLSet may represent multiple possible token sets
+  \item Set operations lose precise semantic relationships
+\end{itemize}
+
+\footnote{Compilation note (not part of the published text): the notation
+$\{0,1\}^m$ is reproduced as published; with the $m \times b$ flattening of
+Definition~1 the map lands in $\{0,1\}^{m \cdot b}$.}
+
+\subsection{Multi-Seed Triangulation}
+
+We resolve ambiguity through consensus across multiple hash seeds:
+\begin{enumerate}[leftmargin=*,nosep]
+  \item Generate $k$ independent hash seeds
+  \item For each seed, compute candidate token sets $C^{s_i}$
+  \item The true token set $\mathcal{T}_{\mathrm{true}}$ satisfies
+    $\mathcal{T}_{\mathrm{true}} \subseteq \bigcap_i C^{s_i}$
+\end{enumerate}
+Convergence is exponential: with $k = 8$ seeds, we achieve 99.2\% token
+disambiguation accuracy.
+
+\footnote{Compilation note (not part of the published text): multi-seed
+triangulation is the Part~I analog of the bootstrap permutation family
+$\Pi = \{\pi_1,\dots,\pi_k\}$ of Part~II, \S4.2, and of the joint agreement
+test across the orthogonal channels of Part~II, \S6.4.1.}
+
+\subsection{Cohomological Disambiguation}
+
+We model context consistency using sheaf theory:
+\begin{itemize}[leftmargin=*,nosep]
+  \item Local contexts form a sheaf over the token space
+  \item Cochain cohomology groups $H^0$ (consistency) and $H^1$
+    (obstruction) quantify ambiguity
+  \item $H^0$ dimension predicts disambiguation success (AUC = 0.96)
+\end{itemize}
+
+\footnote{Compilation note (not part of the published text): this cohomology
+program is continued by the Grothendieck-topology target of Part~II, \S7,
+and by the gluing kernels and atlas colimit of Part~III, \S7.5.}
+
+% ============================================================================
+\section{Related Work and Comparison}
+% ============================================================================
+
+\subsection{Probabilistic Data Structures}
+
+\begin{itemize}[leftmargin=*,nosep]
+  \item \textbf{HyperLogLog} \cite{flajolet2007}: Cardinality estimation
+    only, no set operations
+  \item \textbf{Bloom Filters} \cite{bloom1970}: Support membership queries
+    and unions, but no intersections or differences
+  \item \textbf{Count-Min Sketch} \cite{cormode2005}: Frequency estimation,
+    no set operations
+\end{itemize}
+HLLSets uniquely combine: (1) full set operations, (2) cardinality
+estimation, and (3) semantic relationship extraction.
+
+\subsection{Knowledge Representation}
+
+\begin{itemize}[leftmargin=*,nosep]
+  \item \textbf{Knowledge Graphs:} Explicit but memory-intensive; require
+    schema design
+  \item \textbf{Embeddings} \cite{mikolov2013}: Continuous representations
+    with no explicit set semantics
+  \item \textbf{Probabilistic Programming} \cite{goodman2008}:
+    Computationally expensive
+\end{itemize}
+HLLSets provide a middle ground: probabilistic but with deterministic set
+operations, memory-efficient yet semantically structured.
+
+% ============================================================================
+\section{Applications}
+% ============================================================================
+
+\subsection{Federated Learning}
+
+Multiple organizations can collaborate without sharing raw data by
+exchanging HLLSet fingerprints and comparing lattice structures, which are
+$\epsilon$-isomorphic across different hash functions.
+
+\footnote{Compilation note (not part of the published text): the
+dual-presentation operational loop of Part~IV, \S9 and the MLP atlas of
+Part~III, \S6 implement this exchange over committed HLLSet history.}
+
+\subsection{Cross-Modal Understanding}
+
+Text-based and image-based systems using different hash functions can
+communicate by mapping their respective HLLSet lattices, which preserve
+relationship patterns even when individual representations differ.
+
+\footnote{Compilation note (not part of the published text): the Universal
+Bridge and its categorical reading as geometric morphisms are developed in
+Part~II, \S7.3; cross-world reconstruction is listed among the open problems
+of Part~III, \S12.}
+
+\subsection{System Versioning}
+
+When upgrading hash functions or system parameters, the old and new
+representations remain compatible because their concept lattices are
+approximately isomorphic, enabling gradual migration.
+
+\footnote{Compilation note (not part of the published text): the provenance
+DAG and content-addressed scope discipline of Part~III, \S4 provide the
+operational mechanism for this migration.}
+
+% ============================================================================
+\section{Conclusion and Future Work}
+% ============================================================================
+
+We have presented HLLSet theory as a unified framework for probabilistic
+knowledge representation that combines the memory efficiency of HyperLogLog
+with full set operations and semantic interpretation. The key innovations
+are:
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \textbf{HLLSet Definition:} A probabilistic data structure that
+    behaves like a set while storing only fingerprints
+  \item \textbf{Bell State Similarity:} A directed similarity metric
+    enabling categorical structure
+  \item \textbf{Noether Steering Law:} A conservation principle derived
+    from balanced updates, providing practical system regulation
+\end{enumerate}
+
+Future work includes:
+\begin{itemize}[leftmargin=*,nosep]
+  \item Empirical validation on large-scale datasets
+  \item Formal error bounds for the Noether steering law under hash
+    collisions
+  \item Integration with deep learning architectures for end-to-end systems
+  \item Extended theoretical analysis of the categorical properties
+\end{itemize}
+
+\medskip
+\noindent\textbf{Conflict of Interest} \emph{(source statement).}\ The
+author declares no conflict of interest.
+
+\medskip
+\noindent\textbf{Acknowledgment} \emph{(source statement).}\ The author
+acknowledges the assistance of DeepSeek AI, Gemini AI, and KIMI AI in the
+collaborative refinement of proposed concepts and solutions.

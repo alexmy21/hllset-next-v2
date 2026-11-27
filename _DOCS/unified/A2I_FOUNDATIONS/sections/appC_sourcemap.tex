@@ -1,0 +1,171 @@
+% =============================================================================
+% Appendix C. Provenance and Change Audit
+% =============================================================================
+\chapter{Provenance and Change Audit}\label{app:sourcemap}
+
+This appendix makes the transformation auditable: it maps every chapter
+of the manuscript to its sources and lists every deliberate change made
+relative to the four source documents D1--D4. The verbatim record remains
+the lossless compilation \texttt{HLLSET\_UNIFIED.tex} in the repository,
+which preserves the sources byte-for-byte with its own patch audit; this
+manuscript is the publication form of that record.
+
+\section{Source Map}\label{sec:source-map}
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{5.2cm}p{2.2cm}p{7.6cm}@{}}
+\toprule
+\textbf{Manuscript location} & \textbf{Source} & \textbf{Source sections} \\
+\midrule
+Ch.~1 Introduction; A$^2$I framing & --- & new; assembled from D1--D4 abstracts/introductions \\
+Ch.~2 Preliminaries & --- & new background chapter; IICA from D2 \S3 \\
+Ch.~3 HLLSets & D1, D2, D4 & D1 \S2, \S5; D2 \S6.1; D4 \S2 \\
+Ch.~4 BSS; category; channels & D1, D2 & D1 \S3; D2 \S6.4; exact identities new \\
+Ch.~5 Dynamics; DRN; Noether & D1, D2, D3 & D1 \S4; D2 \S5; D3 \S2.3, \S5.3 \\
+Ch.~6 Rings; three algebras; provenance & D3 & D3 \S2--4, Appendix Proofs/Examples \\
+Ch.~7 Vertical decomposition & D3 & D3 \S5 \\
+Ch.~8 Horizontal decomposition (atlas) & D3 & D3 \S6 \\
+Ch.~9 Holographic presentation & D3 & D3 \S7 \\
+Ch.~10 Measurement masks & D3 & D3 \S11 (formal part) \\
+Ch.~11 Causal calculus & D4 & D4 \S1--8 \\
+Ch.~12 Grothendieck target & D2, D1, D3 & D2 \S7; D1 \S5.3; D3 \S7.5 \\
+Ch.~13 Architecture; four principles & D2 & D2 \S1--6 \\
+Ch.~14 Algorithms & D3 & D3 \S8 \\
+Ch.~15 Implementation contract & D3 & D3 \S9 \\
+Ch.~16 Applications and validation & D1, D2, D4 & D1 \S7; D2 \S8, Appendix B; D4 \S9 \\
+Ch.~17 Biological correspondence & D2 & D2 Appendix A--B (condensed) \\
+Ch.~18 Roadmap and open problems & D2, D3, D4 & D2 \S8.3; D3 \S11--12; D4 \S10 \\
+Appendix~A Notation & D3, D4 & merged notation tables (D3 App.~E, D4 App.~F) \\
+Appendix~B Result index & D4 & D4 Appendix~G (extended) \\
+Appendix~C This audit & --- & replaces the compilation's Appendix~H \\
+Appendix~D Glossary & --- & adapted from the compilation's front-matter glossary \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Unification Actions}\label{sec:unification}
+
+The following actions were applied to the source material; none changes
+the mathematical content unless listed in Section~C.3.
+
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+\item \textbf{Merged overlaps.} The BSS definition, the HLLSet/plane
+  definition, the DRN decomposition, and the Noether condition appear in
+  several sources; each is stated once, with the per-source variants
+  recorded in remarks and in Appendix~D.
+\item \textbf{Canonicalized notation.} The plane is $\Om = [N]$ with
+  $N = 32{,}768$; D1's register vector $(R_1,\dots,R_m)$ is the
+  register realization of the plane (Definition~3.3), and D1's
+  ``$R(t) = R(t) \setminus D(t)$: retained tokens'' line is replaced by
+  the canonical commit-time DRN of Definition~\ref{def:drn} (the
+  published line is the same decomposition in transition-time notation;
+  Remark~\ref{rem:published-noether} records the token/bit distinction
+  that motivated the reformulation).
+\item \textbf{Canonicalized BSS.} D1 defines BSS with estimated
+  cardinalities; D2--D4 use exact popcounts. The exact form is canonical
+  here (Remark~4.2); the estimated form is quoted as the published
+  variant.
+\item \textbf{Canonicalized DRN indexing.} D2 uses the transition-time
+  form $D(t-1), R(t-1), N(t)$; D3 uses the commit-time form
+  $D(t), R(t), N(t)$. The commit-time form is canonical
+  (Definition~\ref{def:drn}), and the transition-time form appears in the
+  jet observables of Definition~\ref{def:observables} exactly where the
+  sources use it.
+\item \textbf{Completed proofs.} The sources left several proofs as
+  sketches; this manuscript completes them: the BSS identities
+  (Proposition~4.3), the temporal union invariant (Theorem~\ref{thm:union}), the
+  transitivity counterexample (Proposition~4.7), the submodularity of
+  the atlas rank (Proposition~\ref{prop:rank}), the colimit non-converse
+  (Proposition~\ref{prop:colimit}), and the mask coset analysis
+  (Proposition~\ref{prop:false-accept}).
+\item \textbf{Added the background chapter.} Chapter~2 exists so that
+  Book~I is readable without external references, per the stated goal of
+  the manuscript.
+\item \textbf{Relocated the formal mask algebra.} D3 presents the mask
+  algebra inside a ``roadmap'' section; the algebra (Chapter~10) is part
+  of the formal core, and the policy/experiments remain in the roadmap
+  (Chapter~18).
+\item \textbf{Relocated the IICA theorem.} D2's IICA composition theorem
+  is formal mathematics; it appears in Chapter~2
+  (Theorem~\ref{thm:iica}) with a corrected idempotence clause
+  (Correction~C.7 below), and Principle~\ref{prin:iica} quotes it.
+\item \textbf{Consolidated appendices.} The duplicated BSS definition of
+  D2's Appendix~A is removed (the canonical definition is
+  Definition~\ref{def:bss}); the ``Proofs'' appendix of D3 (which only
+  pointed back to the main text) is dissolved into the completed inline
+  proofs; the toy examples are inlined as
+  Examples~\ref{ex:gap}, \ref{ex:venn}, \ref{ex:mobius}, and
+  \ref{ex:emergent}.
+\item \textbf{Removed compilation apparatus.} The compilation's green
+  cross-reference notes and ``Compilation note'' footnotes are
+  superseded by inline cross-references and this audit.
+\end{enumerate}
+
+\section{Corrections}\label{sec:corrections}
+
+The following source errors were corrected. Each is flagged at the point
+of use by a remark.
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{1.2cm}p{4.6cm}p{9.0cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Source} & \textbf{Correction} \\
+\midrule
+C1 & D1, \S3.2 & The published bound
+  $\BSS_{\tau} + \BSS_{\rho} \le 1$ ``with equality if $A \subseteq B$''
+  is replaced by the exact identity
+  $\BSS_{\tau} + \BSS_{\rho} = |A|/|B|$, which is $\le 1$ iff
+  $|A| \le |B|$ (Proposition~4.3(ii), Remark~4.4). \\
+C2 & D1, \S3.3 & The published ``category of HLLSets'' is presented as
+  the reflexive relation it is, shown non-transitive by an explicit
+  counterexample, and completed to a genuine category by the path
+  construction (Propositions~4.7--4.8). \\
+C3 & D1, \S4.3 & The published Noether proof counts tokens (``each
+  token adds exactly one bit''), which is false under collisions. The
+  law is stated and proved exactly at the bit level (Theorem~\ref{thm:noether}), with
+  the collision caveat localized to the token-level reading
+   (Remark~\ref{rem:published-noether}). \\
+C4 & D1, \S2 & The published register value $R_i \in \{0,1\}^b$ (a bit
+  vector) and the estimator formula $2^{-R_i}$ (which requires a
+  scalar register value) are reconciled: $\rho_i = 1 + \max\{z\}$ is the
+  derived scalar register value (Definition~3.8). \\
+C5 & D3, \S6.5 & The M\"obius pair coefficient is corrected to
+  $m(\{i,j\}) = -\dim(W_i \cap W_j)$ (Proposition~8.7,
+  Remark~8.8); the source stated the positive value, which is
+  incompatible with its own inversion formula
+  $r(G) = \sum_{S \subseteq G} m(S)$. \\
+C6 & D3, \S11.3 & The mask false-acceptance probability is derived from
+  the residual coset: acceptance iff some representative of $h + W_G$ is
+  covered by the mask, probability $\ge p^{\rho_{\min}}$
+  (Proposition~10.4), replacing the source's single-vector argument,
+  which understated the acceptance set. \\
+C7 & D2, \S3.2 & The IICA composition proof's claim that an
+  endomorphism composition ``additionally yields $F(F(x)) = F(x)$'' is
+  false in general (non-commuting idempotents). The theorem is stated in
+  the determinism form, with the commuting-idempotent case --- which is
+  the case all platform pipelines satisfy --- proved separately
+  (Theorem~\ref{thm:iica}, Remark~\ref{rem:iica-precise}). \\
+C8 & D1, \S5.1 & The published codomain $\{0,1\}^m$ of the inscription
+  map is written as $\{0,1\}^{m \cdot b} = \F_2^{\Om}$ under the plane
+  flattening (Section~3.6). \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Fidelity Statement}\label{sec:fidelity}
+
+Every numbered result of D1--D4 is present in this manuscript, either in
+its original form or in one of the corrected forms above; every algorithm
+and every reported validation number is preserved; and no source
+statement has been silently dropped. Material removed is only:
+verbatim duplication (recorded in Section~C.2), the compilation's own
+cross-reference notes, and the source-level title blocks and tables of
+contents, which the master document of the compilation had already
+removed in the same way. In particular, all four abstracts, all four
+acknowledgment statements, and all bibliography entries are preserved
+(abstracts in condensed form in Chapter~1 and the front matter;
+acknowledgments in the front matter).
+
+% =============================================================================

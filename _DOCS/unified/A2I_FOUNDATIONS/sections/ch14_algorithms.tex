@@ -1,0 +1,217 @@
+% =============================================================================
+% Chapter 14. Algorithms
+% =============================================================================
+\chapter{Algorithms}\label{ch:algorithms}
+
+This chapter collects the exact algorithms of the ring layer. All
+algorithms operate on bit vectors over $\Om$ ($n = 32{,}768$ bits, i.e.,
+$512$ machine words); correctness is established by the theorems of
+Book~I, and the complexity summary is Table~14.1. The chapter is the
+algorithmic contract behind the formal filters of Sections~6.5 and
+9.3.
+
+\section{RREF Reduction with a Pivot Index}\label{sec:alg-reduce}
+
+The basic operation is reduction modulo an RREF basis (Definition~2.7).
+The current implementation locates pivots with a list scan, $O(k)$ per
+step; a dictionary from pivot to row index makes the lookup $O(1)$.
+
+\begin{algorithm}[t]
+\caption{RREF reduction}
+\label{alg:reduce}
+\begin{algorithmic}[1]
+\Require basis rows $B$, pivot index \texttt{pivot\_index}, vector $v$
+\Ensure residual $r$, used row indices
+\State $\mathrm{used} \gets [\,]$
+\While{$v \neq 0$}
+    \State $p \gets \lsb(v)$
+    \If{$p \notin \texttt{pivot\_index}$}
+        \State \textbf{break}
+    \EndIf
+    \State $i \gets \texttt{pivot\_index}[p]$
+    \State $v \gets v \oplus B[i]$
+    \State append $i$ to $\mathrm{used}$
+\EndWhile
+\State \Return $(v,\ \mathrm{used})$
+\end{algorithmic}
+\end{algorithm}
+
+Insertion uses the same reduction; if the residual is nonzero, it sets the
+new pivot and XORs the residual into every old row containing that pivot
+bit. The number of modified rows is the \emph{rotation count}
+(Section~7.2).
+
+\section{Atom Partition and Venn Defect}\label{sec:alg-atoms}
+
+\begin{algorithm}[t]
+\caption{Atom partition and Venn defect}
+\label{alg:atoms}
+\begin{algorithmic}[1]
+\Require basis rows $B$, plane size $n$
+\Ensure map column $\mapsto$ atom bitset, defect $\delta$
+\State $\mathrm{cols} \gets [0]^n$
+\For{$i \gets 0$ \textbf{to} $|B|-1$}
+    \State $x \gets B[i]$
+    \While{$x \neq 0$}
+        \State $j \gets \lsb(x)$
+        \State $\mathrm{cols}[j] \gets \mathrm{cols}[j] \mid (1 \ll i)$
+        \State $x \gets x \oplus (1 \ll j)$
+    \EndWhile
+\EndFor
+\State $\mathrm{groups} \gets \varnothing$
+\For{$j \gets 0$ \textbf{to} $n-1$}
+    \If{$\mathrm{cols}[j] \neq 0$}
+        \State $\mathrm{groups}[\mathrm{cols}[j]] \gets
+               \mathrm{groups}[\mathrm{cols}[j]] \mid (1 \ll j)$
+    \EndIf
+\EndFor
+\State $a \gets |\mathrm{groups}|$
+\State \Return $\bigl(\mathrm{groups},\ a - |B|\bigr)$
+\end{algorithmic}
+\end{algorithm}
+
+Zero-column positions are outside the cover. For a group of charts, run
+the algorithm on the concatenation of the local basis rows: the distinct
+column tuples are the global atoms, and the common-refinement property of
+Section~9.2 is automatic. Correctness is Theorem~\ref{thm:venn}: the
+fibers of the column signature are exactly the atom classes, and the
+defect is $a - k$.
+
+\section{Sum, Intersection, Quotient}\label{sec:alg-sum}
+
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+\item \textbf{Sum}: insert all rows of $B_2$ into $B_1$; the result spans
+  $W_1 + W_2$ (Section~8.1).
+\item \textbf{Intersection}: solve the homogeneous system
+  $xB_1 \oplus yB_2 = 0$ in unknowns $x \in \F_2^{k_1}$,
+  $y \in \F_2^{k_2}$. The solution space has dimension
+  $k_1 + k_2 - \dim(W_1 + W_2)$, and each solution maps isomorphically to
+  $z = xB_1 = yB_2 \in W_1 \cap W_2$. A basis of the right nullspace of
+  the stacked matrix gives a basis of the intersection.
+\item \textbf{Quotient}: reduce every row of $B_1$ against $W_2$; the
+  nonzero residuals span $W_1/(W_1 \cap W_2)$.
+\end{itemize}
+
+\section{Tagged RREF}\label{sec:alg-tagged}
+
+Tagged reduction is Algorithm~\ref{alg:reduce} with every row carrying a
+vector part and a tag part, and every row XOR mirrored on the tag
+(Construction~\ref{cons:tagged}). The zero-reduction tags form a basis of the gluing
+kernel $K_G$; the nonzero-residual tags are provenance certificates. For
+a target $h$, reduce with tag $0$: a zero residual returns the local
+decomposition certificate, whose MLP index set is a feasible
+reconstructing group.
+
+\section{Collapse Pruning}\label{sec:alg-collapse}
+
+\begin{algorithm}[t]
+\caption{Collapse-to-union pruning}
+\label{alg:collapse}
+\begin{algorithmic}[1]
+\Require active basis $B$, rank cap $K$, utility scores
+         $u : B \to \R$, original store $\Orig$, collapsed store $\Coll$
+\Ensure updated active basis, collapsed store, provenance DAG
+\State select $P \subseteq B$ with $|B \setminus P| \le K$ and low
+       utility, e.g., by a greedy submodular coverage score
+\State partition $P$ into groups $P_1, \dots, P_r$ by subspace or atom
+       overlap (Section~7.5)
+\For{$j \gets 1$ \textbf{to} $r$}
+    \State $c_j \gets \bigvee_{b \in P_j} b$
+    \State attach provenance $P_j$ to $c_j$
+    \State add $C(P_j)$ to $\Coll$
+\EndFor
+\State $B \gets B \setminus P$
+\State recompute RREF of $B$
+\State update atom partition, frame digests, and ring-level $D/R/N$
+\State \Return $B,\ \Coll$
+\end{algorithmic}
+\end{algorithm}
+
+The originals in $P$ remain in $\Orig$; only the active frame is reduced.
+A later operation can \emph{promote} a collapsed direction by expanding
+its provenance and reinserting the originals into the active basis.
+Correctness and the monotonicity guarantees are
+Theorem~\ref{thm:collapse-monotone} and its corollaries.
+
+\section{Filtering and Minimal Groups}\label{sec:atom-filter}
+
+The filter hierarchy is Section~9.3. The atom-constant test --- step 2 of
+the hierarchy --- is implemented by counting set bits per atom.
+
+\begin{algorithm}[t]
+\caption{Atom-constant prefilter}
+\label{alg:atom-filter}
+\begin{algorithmic}[1]
+\Require $h$, atom id array \texttt{atom\_id}, atom sizes
+         \texttt{atom\_size}
+\Ensure \textbf{true} if $h$ is a union of atoms
+\State $\mathrm{cnt} \gets$ empty map
+\State $x \gets h$
+\While{$x \neq 0$}
+    \State $j \gets \lsb(x)$
+    \State $a \gets \texttt{atom\_id}[j]$
+    \State $\mathrm{cnt}[a] \gets \mathrm{cnt}[a] + 1$
+    \State $x \gets x \oplus (1 \ll j)$
+\EndWhile
+\For{$(a, c) \in \mathrm{cnt}$}
+    \If{$c \neq \texttt{atom\_size}[a]$}
+        \State \Return \textbf{false}
+    \EndIf
+\EndFor
+\State \Return \textbf{true}
+\end{algorithmic}
+\end{algorithm}
+
+A probabilistic streaming prefilter is available because residual maps
+are linear: choose 64 random parity checks orthogonal to $W_B$ and compute
+a 64-bit syndrome by parity of popcounts. There are no false negatives,
+and the false-positive probability is $2^{-64}$.
+
+\begin{algorithm}[t]
+\caption{Minimal reconstructing groups}
+\label{alg:minimal-groups}
+\begin{algorithmic}[1]
+\Require target $h$, local bases $\{B_i\}_{i \in M}$, max size
+\Ensure minimal groups $G$ with $h \in W_G$
+\State $G_0 \gets$ feasible group from the tagged-RREF certificate
+       (Algorithm~\ref{alg:reduce} with tags)
+\State greedily remove $i \in G_0$ while $h$ remains in the span
+       $\Rightarrow$ a minimal group
+\State for exact minima: enumerate subsets by increasing size and prune
+       supersets of already-found minimal groups
+\State large $m$: hierarchy of singles, high-overlap pairs, clusters, top
+\State \Return minimal groups
+\end{algorithmic}
+\end{algorithm}
+
+Correctness: the reconstruction family $\mathcal R(h)$ of
+Definition~\ref{def:reconstruction} is an up-set, so greedy removal terminates at a minimal
+element; exact search enumerates the up-set's boundary.
+
+\section{Complexity}\label{sec:complexity}
+
+Let $n = 32{,}768$ bits ($512$ u64 words), $k = \dim W$, $m = |M|$.
+
+\begin{table}[t]
+\centering
+\caption{Approximate costs of the ring algorithms.}
+\label{tab:complexity}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Operation & Object & Cost \\
+\midrule
+reduce / membership & RREF $B$ & $O(kn/64)$ \\
+insert with rotation & RREF & $O(kn/64)$ \\
+merge $W_1 + W_2$ & union of bases & $O(k_1 k_2 n/64)$ \\
+intersection & nullspace of stacked matrix & $O((k_1+k_2)^2 n/64)$ \\
+quotient & reduce $B_1$ modulo $W_2$ & $O(k_1 k_2 n/64)$ \\
+atom partition & column classes & $O(kn/64 + n)$ \\
+atom prefilter & per HLLSet & $O(\pop(h))$ \\
+group profile & selected groups & $O(\sum_G k_G n/64)$ \\
+tagged RREF & vector $+$ tag & $O(n/64 + N/64)$ per XOR \\
+minimal groups, exact & subset search & exponential in $m$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =============================================================================

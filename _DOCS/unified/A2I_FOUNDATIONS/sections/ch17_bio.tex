@@ -1,0 +1,257 @@
+% =============================================================================
+% Chapter 17. Biological Correspondence: Uncertainty Reduction as Intrinsic Reward
+% =============================================================================
+\chapter[Biological Correspondence]{Biological Correspondence:
+Uncertainty Reduction as Intrinsic Reward}\label{ch:bio}
+
+This chapter condenses the two EWM appendices \cite{ewm}: the mapping of
+Lincoln's neural account of uncertainty reduction as a primary reinforcer
+\cite{lincoln2026} onto the \AII architecture. It is interpretive
+material --- the formal layer remains Book~I --- but it is included here
+because it supplies the \emph{learning policy} of the platform: the
+thresholds of Section~13.10 and the N-steering law of Section~5.8.
+
+\section{The Lincoln Blueprint}\label{sec:lincoln}
+
+Lincoln's central thesis is that the resolution of predictive uncertainty
+operates through phylogenetically conserved neural machinery (nucleus
+accumbens and lateral habenula, NAc--LHb, opponent-process circuitry)
+with the functional signatures of a \emph{primary reinforcer}: the
+dopaminergic prediction-error signal is content-independent --- it
+responds to the structural fact of prediction resolution regardless of
+what is predicted. Three evolutionary tiers elaborate one mechanism
+\cite{lincoln2026}:
+
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+\item \textbf{Subcortical (NAc--LHb) tier} ($\sim$560 MYA): phasic
+  prediction-error coding; NAc integrates positive errors, LHb codes
+  negative errors; reactive, content-blind.
+\item \textbf{Cerebellar tier} ($\sim$500 MYA): forward models that
+  predict sensory consequences of motor commands before they arrive; the
+  fast disynaptic cerebellum-to-NAc pathway makes uncertainty reduction
+  \emph{prospective}.
+\item \textbf{Cortical tier} (mammals, humans): working memory, executive
+  control, and the cortical brake pathway (PFC $\to$ LHb $\to$ RMTg
+  $\to$ VTA) that \emph{regulates} the content-blind signal by evidence
+  evaluation.
+\end{enumerate}
+
+The same NAc--LHb mechanism operates at every tier; what expands is the
+range of content and behavior, not the mechanism. This is the structural
+signature that maps onto \AII's compositional architecture.
+
+\section{The Perceptron Taxonomy}\label{sec:perceptrons}
+
+\begin{principle}[EWM Perceptron Correspondence]\label{prin:perceptron}
+Every component of an \AII system can be classified by the tier of
+prediction resolution it performs, forming a three-level perceptron
+taxonomy that mirrors the Lincoln blueprint. Higher tiers elaborate lower
+tiers without replacing them; all tiers share the same IICA measurement
+foundation.
+\end{principle}
+
+A \emph{perceptron} here is any IICA computational unit that receives
+measurements, produces an internal state, and emits output that can drive
+or modulate behavior. The taxonomy is functional, not architectural: one
+[UM] node may contain all three types.
+
+\begin{definition}[Type~0 perceptron (substrate)]\label{def:type0}
+The triple $(h, \mathcal B, \cup)$ where $h : \mathcal T \to \Om$ is the
+inscription map, $\mathcal B = \{0,1\}^N$ is the bitmask state space, and
+$\cup$ is the monotonic accumulation. At time $t$, on input token $t_i$:
+$B(t) = B(t-1) \cup h(t_i)$. The Type~0 perceptron is content-blind by
+construction; its ``prediction error'' is the bit transition:
+$0 \to 1$ is novelty, $1 \to 1$ is confirmation.
+\end{definition}
+
+\begin{definition}[Type~1 perceptron (forward model)]\label{def:type1}
+A compound IICA morphism applying a bootstrap family $\Pi =
+\{\pi_1,\dots,\pi_k\}$ to the output of one or more Type~0 perceptrons:
+$H_{\Pi}(S) = \bigcup_{j=1}^{k} H(\pi_j(S))$
+(Definition~\ref{def:bootstrap}). Its ``prediction error'' is the
+divergence between bootstrap views (low BSS between the 1-gram and 2-gram
+views signals unseen sequential structure). The temporal pyramid
+(Section~13.7) is a Type~1 construction, and the materializer is a
+Type~1 perceptron.
+\end{definition}
+
+\begin{definition}[Type~2 perceptron (executive)]\label{def:type2}
+A unit that assigns \emph{ranks} to elements (tokens, bits, registers,
+HLLSets, compound operations) and uses them to select which measurements
+drive behavior: the five-level rank propagation (Section~13.8) and the
+Noether controller (Section~5.8). Its ``prediction error'' is the
+cross-layer divergence detected by the Fisher-like matrix
+$F_{bb'} = \sum_{i} B^{(i)}_b B^{(i)}_{b'}$ (the count of layers in
+which bits $b, b'$ co-occur): divergence of L0 from L3 is a prediction
+error at the scale of systemic intention.
+\end{definition}
+
+\begin{center}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Tier & Lincoln & \AII perceptron & Operation \\
+\midrule
+Type~0 & Subcortical (NAc--LHb) & hash $+$ bitmask accumulation & reactive measurement \\
+Type~1 & Cerebellar & bootstrap, temporal pyramid & prospective measurement \\
+Type~2 & Cortical (PFC) & rank dictionary, Noether controller & regulatory evaluation \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The Type~0 perceptron never changes across stages of system complexity;
+what changes is the elaboration of Type~1 and Type~2 around it, and the
+IICA composition theorem (Theorem~\ref{thm:iica}) guarantees that the
+elaboration is compositional. Content-independence at the substrate is a
+feature: the same hash pipeline processes characters, sensor readings,
+image patches, and propositional encodings identically, exactly as the
+NAc--LHb signal reinforces across all domains.
+
+\section{The BSS Opponent-Process Triad}\label{sec:triad}
+
+The DRN decomposition of Chapter~5 is the structural analog of
+opponent-process prediction-error coding. The three directed BSS
+components form a complete triad (with $R, N, D$ of Definition~5.2):
+
+\begin{center}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Signal & BSS component & DRN link & Neural analog \\
+\midrule
+Confirmation & $\BSS_{\tau}(H(t-1) \to H(t))$ & $|R|/|H(t)|$ & NAc ($+$), prediction validated \\
+Novelty & $\BSS_{\rho}(H(t) \to H(t-1))$ & $|N|/|H(t-1)|$ & VTA/NAc, incentive salience \\
+Departure & $\BSS_{\rho}(H(t-1) \to H(t))$ & $|D|/|H(t)|$ & LHb ($-$), prediction violated \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The \emph{BSS opponent-process gradient}
+\begin{equation}
+  \delta_{\mathrm{BSS}}(t)
+  \;=\;
+  \BSS_{\tau}\bigl(H(t-1) \to H(t)\bigr)
+  \;-\;
+  \BSS_{\rho}\bigl(H(t-1) \to H(t)\bigr)
+\end{equation}
+is the analog of the phasic dopaminergic prediction error: positive means
+confirmation dominates departure (uncertainty being reduced, lattice
+stabilizing); negative means departure dominates (model violated). At
+steady state under the Noether condition
+$|N| \approx |D|$ (Theorem~\ref{thm:noether}), both components stabilize and
+$\delta_{\mathrm{BSS}} \to \mathrm{const}$. By channel additivity
+(Proposition~\ref{prop:channel-bss}) the triad decomposes over the
+1-, 2-, and 3-gram channels: $\delta_{\mathrm{BSS}} = \sum_n w_n\,
+\delta_{\mathrm{BSS},n}$, and a novelty signal present in $N_1$ but
+absent from $N_2, N_3$ is collision noise, not structural novelty, and
+should not move the N-steering controller. All three components are
+content-independent in Lincoln's sense: they depend only on bit-level
+inclusion/exclusion between bitmasks, never on what the tokens mean ---
+the content is supplied by the LUT, exactly as cortical systems supply
+content in the brain.
+
+\section{Learning as Threshold Tuning; Exclusion Without Erasure}\label{sec:threshold-tuning}
+
+Because HLLSets are immutable (IICA) and BSS between fixed HLLSets is a
+computed value, learning cannot modify fingerprints or similarities. It
+must operate on \emph{which HLLSets compose the operative state}. The
+mechanism is two thresholds.
+
+\begin{definition}[Inclusion and divergence thresholds]\label{def:thresholds}
+Let $H_{\mathrm{context}}$ be the context (e.g., the source document or
+current cause image) and $\mathcal S(t)$ the operative state
+(Definition~\ref{def:operative}).
+\begin{itemize}[leftmargin=2em,itemsep=0pt]
+\item \emph{Inclusion threshold} $\theta_{\tau}$: $H_i \in \mathcal S(t)$
+  only if
+  $\BSS_{\tau}(H_i \to H_{\mathrm{context}}) \ge \theta_{\tau}$;
+\item \emph{Divergence threshold} $\theta_{\rho}$: $H_i \notin
+  \mathcal S(t)$ if
+  $\BSS_{\rho}(H_i \to H_{\mathrm{context}}) > \theta_{\rho}$.
+\end{itemize}
+The two thresholds define a validity region in BSS space; fingerprints
+inside it drive output, fingerprints outside it remain content-addressed
+and addressable.
+\end{definition}
+
+Tuning $\theta_{\tau}, \theta_{\rho}$ is structural regulation, not
+parametric optimization: the Noether controller monitors the cross-layer
+matrix $F_{bb'}$ and detects drift, oscillation, or collapse of the
+operative set. Three regimes are distinguishable:
+\emph{undersuppression} ($\theta_{\tau}$ too low, $\theta_{\rho}$ too
+high: low-fidelity fingerprints admitted; output oscillates --- the
+cortical brake failing to engage); \emph{oversuppression}
+($\theta_{\tau}$ too high, $\theta_{\rho}$ too low: $\mathcal S$ nearly
+empty; output sparse or null --- pathological LHb over-engagement, the
+anhedonia analog \cite{lincoln2026}); and \emph{regulated operation}
+($\mathcal S$ stable in size, cross-layer BSS high and stable ---
+adaptive epistemic functioning under intact regulation).
+
+\begin{remark}[Exclusion without erasure]\label{rem:exclusion}
+Excluded HLLSets are \emph{not deleted}. They are immutable and
+content-addressed; their CIDs remain valid; their TF contributions to the
+LUT persist. The system forgets nothing --- it only \emph{stops
+attending}. Consequences: (i) \emph{reversible exclusion} --- lowering
+$\theta_{\tau}$ or raising $\theta_{\rho}$ re-admits fingerprints
+instantly at their earned TF rank, with no recomputation, no cold start;
+(ii) \emph{no catastrophic forgetting} --- a pathological threshold
+oscillation produces unstable output but cannot corrupt the lattice,
+because the same $H_i$ is the same $H_i$ however many times it cycles in
+and out of $\mathcal S$. This is the structural contrast with
+gradient learning, where weight updates are destructive. It is also the
+operational reading of the gauge-fixing principle (Remark~\ref{rem:departure}) and of the
+collapse-to-union philosophy of Section~7.5: monotonicity is preserved by
+never erasing.
+\end{remark}
+
+\section{Gates as World Views; Latent Vocabulary; Self-Ingestion}\label{sec:gates}
+
+The gate TF HLLSet of Section~16.6 is the system's \emph{world view}: a
+content-addressed fingerprint of the valid vocabulary, applied by
+intersection $H_{\mathrm{gated}} = H_{\mathrm{raw}} \cap G$. It does not
+prevent measurement (TF still accumulates for filtered IDs) but
+determines what can be expressed --- the cortical brake, exactly. The
+\emph{latent vocabulary} is
+\begin{equation}
+  \mathcal V_{\mathrm{latent}}
+  \;=\;
+  \{\,\mathrm{id} \in \mathcal L :
+  \mathrm{hash}(\mathrm{id}) \not\subseteq G
+  \;\land\; \mathrm{TF}(\mathrm{id}) > 0\,\},
+\end{equation}
+the encoding IDs that have accumulated evidence but cannot be expressed
+under the current gate. When the gate is updated (a model upgrade),
+latent IDs become expressible \emph{immediately, at their earned TF},
+without cold start or re-measurement --- the structural realization of
+belief revision: the evidence was always present; the regulatory
+framework changed. The underlying separation is TF-vs-rank
+(Section~13.8): \emph{TF is stored pre-gate, rank is derived post-gate;}
+the gate controls what is rankable, not what is storable.
+
+Multiple gates can coexist (medical, legal, literary, code, full) over
+the same LUT and lattice; cross-gate BSS
+$\BSS_{\tau}(G_A \to G_B)$ measures how much of world view $B$ is
+expressible in world view $A$, and low values indicate structural
+incommensurability between frameworks. \emph{Self-ingestion} closes the
+loop: the decoded output is re-encoded and fed back into the pipeline,
+producing $H_{\mathrm{self}}$; the BSS
+$\BSS_{\tau}(H_{\mathrm{self}} \to H_{\mathrm{doc}})$ is a
+self-consistency (``truthfulness'') measure, low values indicating
+information loss or hallucination, and self-ingestion under gate
+variation implements perspective-taking --- the same content evaluated
+under different world views.
+
+\begin{remark}[The matching law]\label{rem:matching}
+Lincoln identifies the matching law as the behavioral expression of
+subcortical valuation. Its \AII analog is emergent, not programmed:
+the rank ratio $\mathrm{rank}(H_1)/\mathrm{rank}(H_2)$ determines which
+measurement strategy drives action, rank is proportional to
+$\BSS_{\tau}(H_i \to H_{\mathrm{goal}})$, and the five-level propagation
+allocates attention in proportion to the uncertainty reduction each
+strategy produces. Sensitivity $s$ maps to the steepness of the rank
+function $F$; bias $b$ maps to the prior ranks of the dictionary. No
+separate choice rule is needed --- matching emerges from the rank algebra
+\cite{lincoln2026,ewm}.
+\end{remark}
+
+% =============================================================================

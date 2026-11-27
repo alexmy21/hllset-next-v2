@@ -1,0 +1,653 @@
+\section{Uncertainty Reduction as a Primary Reinforcer in Emerging World Models}
+\label{sec:appendix-reinforcement}
+% ==========================================================================
+
+This appendix applies the biological blueprint of uncertainty reduction as a
+primary reinforcer, recently articulated by Lincoln \cite{lincoln2026}, to the
+Emerging World Models (EWM) framework. Lincoln's central thesis is that the
+resolution of predictive uncertainty operates through phylogenetically conserved
+neural machinery---the nucleus accumbens and lateral habenula (NAc-LHb)
+opponent-process circuitry---with the functional signatures of a primary
+reinforcer rather than a conditioned one. The dopaminergic prediction error
+signal that drives this reinforcement is \textbf{content-independent}: it
+responds to the structural fact of prediction resolution regardless of what is
+predicted, allowing the same ancient mechanism to govern reinforcement across
+sensory, motor, social, and propositional domains.
+
+The correspondence with EWM is direct and structural. An EWM is a measurement
+system whose ``predictions'' are the expectations encoded in its accumulated
+HLLSet lattice and whose ``prediction errors'' are the discrepancies between
+incoming measurements and the existing lattice state. The claim of this appendix
+is that the EWM framework, by virtue of its IICA architecture and its Noether
+evolution principle, \textbf{already contains all the structural prerequisites
+for implementing uncertainty reduction as a primary reinforcer}. What is
+missing is only the explicit recognition that these structural operations
+constitute a reinforcement learning signal---and the deliberate design of EWM
+agents that treat uncertainty reduction, rather than externally supplied reward,
+as their primary driver of behavior.
+
+% --------------------------------------------------------------------------
+\subsection{The Lincoln Blueprint: Three Tiers of Prediction Error Processing}
+\label{sec:lincoln-blueprint}
+% --------------------------------------------------------------------------
+
+Lincoln identifies three evolutionary tiers in the neural architecture of
+uncertainty reduction, each building on and elaborating the tier below
+\cite{lincoln2026}:
+
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \textbf{Subcortical (NAc-LHb) tier} ($\sim$560 MYA). The most ancient
+    and content-blind layer. Phasic dopaminergic prediction error signals encode
+    the discrepancy between expected and received outcomes. The NAc integrates
+    positive prediction errors (outcomes better than expected); the LHb codes
+    negative prediction errors (outcomes worse than expected). This opponent-process
+    architecture is fully present in lamprey and conserved across all vertebrates.
+    Its operation is \textit{reactive}: approach toward predicted rewards,
+    avoidance of predicted punishments.
+  \item \textbf{Cerebellar tier} ($\sim$500 MYA). Forward models that predict
+    the sensory consequences of motor commands before those consequences arrive.
+    The fast disynaptic cerebellum-to-NAc pathway ($\sim$10 ms conduction time)
+    allows prospective prediction signals to shape subcortical reward valuation
+    before cortical evaluation completes. This tier makes uncertainty reduction
+    \textit{prospective} rather than purely reactive: organisms can anticipate
+    the uncertainty-resolving consequences of actions before committing to them.
+  \item \textbf{Cortical tier} (elaborated in mammals, dramatically expanded in
+    humans). Working memory, executive control, and language-supporting structures
+    enable propositional belief, recursive evaluation, and evidence-based belief
+    revision. The dorsolateral prefrontal cortex projects to the LHb via a
+    \textbf{cortical brake} pathway (PFC $\to$ LHb $\to$ RMTg $\to$ VTA) that
+    can attenuate subcortical reward signaling. This tier enables
+    \textit{regulation}: the content-blind reinforcement signal can be
+    modulated by evidence evaluation.
+\end{enumerate}
+
+Critically, the same NAc-LHb prediction error mechanism operates as the primary
+reinforcer at every tier. What expands across evolutionary stages is the range
+of content over which the mechanism operates and the behavioral repertoire it
+supports---not the mechanism itself. This is the structural signature that maps
+onto EWM's own compositional architecture.
+
+% --------------------------------------------------------------------------
+\subsection{Perceptron Taxonomy: Functional Tiers in EWM}
+\label{sec:perceptron-taxonomy}
+% --------------------------------------------------------------------------
+
+\begin{principle}[EWM Perceptron Correspondence]
+\label{prin:perceptron}
+Every component in an EWM can be classified by the tier of prediction
+resolution it performs, forming a three-level perceptron taxonomy that mirrors
+the Lincoln blueprint. Higher tiers elaborate the function of lower tiers
+without replacing them; all tiers share the same IICA measurement foundation.
+\end{principle}
+
+We define a \textbf{perceptron} in the EWM context as any IICA computational
+unit that receives measurements, produces an internal state, and emits output
+that can drive or modulate behavior. The taxonomy is functional, not
+architectural: a single [UM] node may contain perceptrons at all three levels,
+and the classification depends on \textit{what kind of prediction error the
+perceptron resolves}.
+
+\subsubsection{Type 0: Substrate Perceptrons (Measurement Core)}
+
+The Type~0 perceptron is the irreducible measurement unit of an EWM. It maps
+directly onto Lincoln's subcortical (NAc-LHb) tier.
+
+\begin{definition}[Type~0 Perceptron]
+A Type~0 perceptron is the triple $(h, \mathcal{B}, \oplus)$ where:
+\begin{itemize}[leftmargin=*,nosep]
+  \item $h: \mathcal{T} \to \mathcal{P}$ is an IICA morphism (hash function)
+    from tokens to patch positions;
+  \item $\mathcal{B} = \{0, 1\}^N$ is the bitmask state space ($N =
+    32{,}768$);
+  \item $\oplus$ is the monotonic accumulation operation (bitwise OR).
+\end{itemize}
+At time $t$, given an input token $t_i$, the perceptron computes:
+\begin{equation}
+  B(t) = B(t-1) \oplus h(t_i)
+\end{equation}
+\end{definition}
+
+The Type~0 perceptron is \textbf{content-blind} by construction. It does not
+know what token produced which bit; it only knows that a bit has been set. Its
+operation is \textit{reactive}: a token enters, a bit flips. The ``prediction''
+at this level is implicit---the lattice state $B(t-1)$ encodes all prior
+observations, and the ``prediction error'' is simply whether the new token sets
+a previously unset bit (novelty) or a previously set bit (confirmation).
+
+This is the EWM analog of the NAc-LHb opponent-process signal. A bit transition
+$0 \to 1$ (novelty---the system encountered something unexpected) and a bit
+transition $1 \to 1$ (confirmation---the system's prior state already contained
+this pattern) are the two valences of the Type~0 prediction error. The LUT
+records \textit{which} tokens could have produced these transitions, exactly as
+the NAc-LHb system records which predictions were confirmed or violated, but
+the bit-level operation is content-blind.
+
+\textbf{Scope.} Type~0 perceptrons operate on raw token streams. They cannot
+anticipate, plan, or evaluate. Their output is the accumulated bitmask and the
+LUT entries---the raw material from which all higher-level structure emerges.
+Every EWM contains at least one Type~0 perceptron; it is the phylogenetic core
+of the system.
+
+\subsubsection{Type 1: Forward Model Perceptrons (Bootstrap Pipeline)}
+
+The Type~1 perceptron adds prospective structure to the measurement process. It
+maps onto Lincoln's cerebellar tier.
+
+\begin{definition}[Type~1 Perceptron]
+A Type~1 perceptron is a compound IICA morphism that applies a bootstrap
+family $\Pi = \{\pi_1, \ldots, \pi_k\}$ to the output of one or more
+Type~0 perceptrons, producing multiple forward views of the same underlying
+token stream:
+\begin{equation}
+  H_{\Pi}(S) = \bigoplus_{j=1}^{k} H(\pi_j(S))
+\end{equation}
+where each $\pi_j$ is a permutation on token sequences (e.g., n-gram
+extraction with order $j$), and $H(\pi_j(S))$ is the HLLSet of the permuted
+stream.
+\end{definition}
+
+The Type~1 perceptron is \textbf{prospective} in Lincoln's sense: each
+permutation $\pi_j$ is a forward model that predicts what measurement
+\textit{would} result if the token stream were viewed through a different lens.
+The n-gram bootstrap family $(1\text{-gram}, 2\text{-gram}, 3\text{-gram})$
+is the simplest case---a 2-gram view $(t_i, t_{i+1})$ predicts that co-occurring
+tokens will hash to positions whose conjunction carries structural information
+absent from either token alone.
+
+The ``prediction error'' at this level is the divergence between different
+bootstrap views. If the 1-gram HLLSet and the 2-gram HLLSet differ
+substantially (low BSS), the system has encountered sequential structure that
+the 1-gram view alone cannot capture---an error signal that drives the
+accumulation of higher-order n-gram measurements.
+
+The temporal pyramid (Section~\ref{sec:noether}) is itself a Type~1
+construction: each layer $L_i$ is a forward model predicting what the
+measurement stream will look like when integrated over a longer temporal window.
+The cascade $L_i \to L_{i+1}$ is the EWM analog of the cerebellar forward
+model: it predicts that the coarse-grained view will be consistent with the
+fine-grained views it subsumes. When the cascade produces divergence (L0
+diverges from L1), the system has encountered a temporal prediction error.
+
+\textbf{Scope.} Type~1 perceptrons operate on the products of Type~0
+perceptrons. They enable the EWM to anticipate structure (through bootstrap
+views), to compress time (through the temporal pyramid), and to bridge
+representational gaps (through the Universal Bridge). They cannot evaluate the
+\textit{relevance} of what they measure; they only produce richer measurements.
+The materializer is a Type~1 perceptron---it recovers tokens from bitmasks by
+forward-projecting through the LUT.
+
+\subsubsection{Type 2: Executive Perceptrons (Rank Dictionary and Noether Controller)}
+
+The Type~2 perceptron adds evaluation and regulation. It maps onto Lincoln's
+cortical tier.
+
+\begin{definition}[Type~2 Perceptron]
+A Type~2 perceptron is a computational unit that assigns \textbf{ranks} to
+EWM elements (tokens, bits, registers, HLLSets, compound operations) and uses
+these ranks to select which measurements drive behavior. It implements the
+five-level rank propagation (Section~\ref{sec:hllset}) and the Noether
+controller (Section~\ref{sec:noether}).
+\end{definition}
+
+The Type~2 perceptron is the \textbf{regulatory} tier. It does not produce new
+measurements; it evaluates existing ones. The Forth dictionary's rank assignment
+is the EWM analog of the cortical brake: it can promote or suppress the
+influence of any HLLSet on action selection based on evidence accumulated across
+temporal layers.
+
+The ``prediction error'' at this level is the divergence detected by the
+Noether controller when the cross-layer Fisher matrix $F_{bb'}$ reveals
+structural phase transitions. When L0 diverges from L3 (the current second
+diverges from day-scale goals), the controller detects a prediction error at the
+scale of \textit{systemic intention}---the short-term measurement regime is no
+longer consistent with the long-term structural invariants. The controller's
+response (override instinct, re-route, trigger re-evaluation) is the EWM analog
+of the cortical brake engaging: it modulates the influence of the substrate-level
+reinforcement signal based on evidence integrated over longer timescales.
+
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Tier} & \textbf{Lincoln} & \textbf{EWM Perceptron} & \textbf{Operation} \\
+\midrule
+Type~0 & Subcortical (NAc-LHb)  & Hash + Bitmask Accumulation & Reactive measurement \\
+Type~1 & Cerebellar             & Bootstrap, Temporal Pyramid & Prospective measurement \\
+Type~2 & Cortical (PFC)         & Rank Dict., Noether Controller & Regulatory evaluation \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% --------------------------------------------------------------------------
+\subsection{Content-Independence and the IICA Correspondence}
+\label{sec:content-independence}
+% --------------------------------------------------------------------------
+
+Lincoln's central architectural claim is that the dopaminergic prediction error
+signal is content-independent at the substrate level: it responds to the
+structural fact of prediction resolution regardless of \textit{what} is
+predicted. This property is the biological foundation for domain-general
+learning---a single reinforcement mechanism can drive adaptive behavior across
+every category of knowledge.
+
+The EWM framework exhibits a precise structural analog of content-independence
+through the IICA composition theorem (Theorem~\ref{thm:composition}). The hash
+function $h: \mathcal{T} \to \mathcal{P}$ is content-blind by design: any
+token, regardless of its semantic content, modality, or provenance, is mapped to
+a bit position through the same deterministic function. The bitmask
+accumulation $B(t) = B(t-1) \oplus h(t_i)$ does not distinguish between a
+Chinese character, a sensor reading, an image patch, or a propositional
+encoding. The operation is identical.
+
+This is not a limitation---it is the architectural feature that enables
+domain-general world modeling. Just as the NAc-LHb system can reinforce
+behaviors across sensory, motor, social, and propositional domains without
+domain-specific reward circuitry, the EWM lattice can accumulate measurements
+across any token domain without domain-specific hash functions or accumulation
+rules. The content-specificity of behavior is supplied not by the substrate
+mechanism but by the higher-tier perceptrons (Type~1 bootstrap families, Type~2
+rank assignments) that determine \textit{which} measurements are taken and
+\textit{which} HLLSets drive action.
+
+Lincoln identifies a dual consequence of content-independence:
+\begin{itemize}[leftmargin=*,nosep]
+  \item \textbf{Adaptive face:} When cortical regulation is intact,
+    content-blindness enables cumulative cultural learning across every domain
+    of knowledge.
+  \item \textbf{Maladaptive face:} When regulation is compromised (by
+    excessive reinforcement density, structural impairment, or developmental
+    disruption), the same content-blindness produces persistence of
+    demonstrably false beliefs.
+\end{itemize}
+
+The EWM exhibits the same duality. When the Noether controller (Type~2) is
+properly calibrated---when the steering thresholds are set to detect genuine
+phase transitions rather than noise---the system learns adaptively: high-TF
+tokens emerge as elements, stable R-links crystallize into structural knowledge,
+and transient noise is suppressed by the rank hierarchy. When the controller is
+misconfigured---when the attention threshold is too low, admitting noise as
+signal, or when the pyramid depth is too shallow, collapsing distinct temporal
+scales---the system can \textbf{overfit to spurious correlations}, treating
+coincidental co-occurrences as structural invariants. This is the EWM analog of
+the persistence of false beliefs: the lattice cannot distinguish between a
+genuine structural relation and a statistically improbable but causally
+meaningless coincidence, because the Type~0 perceptron records both identically.
+
+% --------------------------------------------------------------------------
+\subsection{Uncertainty Reduction as Intrinsic Reward}
+\label{sec:intrinsic-reward}
+% --------------------------------------------------------------------------
+
+The central practical implication of Lincoln's framework for EWM is that
+\textbf{uncertainty reduction can serve as the system's primary reinforcement
+signal}, eliminating the need for externally supplied rewards (points, labels,
+loss functions). This section formalizes how the EWM's existing structural
+operations already constitute an uncertainty-reduction reward signal, and how
+this signal can be made explicit to drive autonomous learning.
+
+% ..........................................................................
+\subsubsection{The DRN Decomposition as Prediction Error Signal}
+% ..........................................................................
+
+The DRN decomposition (Section~\ref{sec:noether}) is a direct structural analog
+of the opponent-process prediction error coding in the NAc-LHb system:
+
+\begin{equation}
+  H(t) = H(S(t), H(t-1), D(t-1), R(t-1), N(t))
+\end{equation}
+
+The three components map onto the two valences of the prediction error signal:
+\begin{itemize}[leftmargin=*,nosep]
+  \item \textbf{Novel context $N(t) = H(t) \setminus H(t-1)$:} Bits that are
+    set now but were not set before. This is a \textbf{positive prediction
+    error}---the environment produced structure that the system's prior state
+    did not anticipate. In Lincoln's terms, this corresponds to NAc activation:
+    the system encountered novel resolvable structure, and the resolution
+    (encoding it into the lattice) is reinforcing.
+  \item \textbf{Departed context $D(t-1) = H(t-1) \setminus H(t)$:} Bits
+    that were set before but are no longer set. This is a \textbf{negative
+    prediction error}---structure that the system expected to persist has
+    vanished. In Lincoln's terms, this corresponds to LHb activation: an
+    anticipated outcome failed to materialize.
+  \item \textbf{Retained context $R(t-1) = H(t-1) \cap H(t)$:} Bits that
+    persist across the transition. This is \textbf{prediction confirmation}---
+    the system's prior state correctly anticipated the current observation.
+    Confirmation is not a prediction error but the \textit{resolution} of
+    one: retained bits are evidence that the lattice has converged to a stable
+    representation.
+\end{itemize}
+
+The Noether steering condition:
+\begin{equation}
+  |\,\text{card}(N(t)) - \text{card}(D(t-1))\,| \to 0
+\end{equation}
+
+is the EWM analog of \textbf{homeostatic reinforcement balance}. At steady
+state, the system resolves exactly as much uncertainty (novel bits) as it loses
+(departed bits). A system with $\text{card}(N(t)) \gg \text{card}(D(t-1))$ is
+in a state of high uncertainty---it is accumulating novel structure faster than
+old structure is fading, analogous to an organism in a state of deprivation
+where uncertainty-reducing information has elevated reinforcing value. A system
+with $\text{card}(N(t)) \ll \text{card}(D(t-1))$ is in a state of low
+uncertainty---it is losing structure faster than it gains it, analogous to
+satiation where further uncertainty reduction carries little reinforcing value.
+
+% ..........................................................................
+\subsubsection{Directed BSS and the Opponent-Process Correspondence}
+% ..........................................................................
+
+The Bell State Similarity (BSS) is a \textbf{directed}, two-component metric
+that measures the structural relationship between HLLSets \cite{astesj2026}:
+
+\xnote{This definition repeats the canonical statement in Part~I, \S3.1, which is published with estimated cardinalities $|\widehat{A}\cap\widehat{B}|/|\widehat{B}|$; the exact-popcount form used here is the convention of Part~IV, \S2, and the masked variants are defined in Part~III, \S11.}
+
+\begin{definition}[Bell State Similarity]
+For HLLSets $A, B$ with $|B| > 0$, define:
+\begin{equation}
+  \text{BSS}_{\tau}(A \to B) = \frac{|A \cap B|}{|B|},
+  \qquad
+  \text{BSS}_{\rho}(A \to B) = \frac{|A \setminus B|}{|B|}.
+\end{equation}
+If $|B| = 0$, set $\text{BSS}_{\tau} = 0$ and $\text{BSS}_{\rho} = 1$.
+$\text{BSS}_{\tau}$ measures the \textbf{inclusion} of $A$ in $B$: what fraction
+of $B$'s tokens are also in $A$? $\text{BSS}_{\rho}$ measures the
+\textbf{exclusion}: what fraction of $B$'s tokens are \textit{not} in $A$?
+The two metrics together provide a complete, directed picture of the
+relationship.
+\end{definition}
+
+The directed nature of BSS is critical: $\text{BSS}(A \to B) \neq
+\text{BSS}(B \to A)$ in general, and the two directions carry different
+semantic content. This asymmetry maps directly onto the opponent-process
+architecture of the NAc-LHb system, yielding three structurally distinct
+signals:
+
+\subsubsection*{Signal 1: Confirmation (NAc-like, $\tau$-forward)}
+
+The forward inclusion $\text{BSS}_{\tau}(H(t-1) \to H(t))$ measures what
+fraction of the current observation was already present in the prior lattice
+state:
+\begin{equation}
+  \text{BSS}_{\tau}(H(t-1) \to H(t)) = \frac{|H(t-1) \cap H(t)|}{|H(t)|}
+  = \frac{|R(t-1)|}{|H(t)|}.
+\end{equation}
+
+This is the \textbf{confirmation signal}. When high, the system's prior model
+correctly anticipated most of what it now observes---the prediction was
+accurate, uncertainty was low, and the lattice is in a stable regime. In
+Lincoln's terms, this corresponds to \textbf{NAc-mediated positive
+reinforcement}: the system's predictive model was validated, and the
+confirmation itself is rewarding. A system that consistently achieves high
+$\text{BSS}_{\tau}$(forward) is in a state of low informational free energy---it
+has converged to a representation that accurately captures environmental
+structure.
+
+\subsubsection*{Signal 2: Novelty (incentive salience, reverse-$\rho$)}
+
+Whereas the forward exclusion $\text{BSS}_{\rho}(H(t-1) \to H(t)) =
+|D(t-1)|/|H(t)|$ captures departure (what was lost), the \textbf{reverse}
+exclusion captures novelty---what is present now that was absent before:
+\begin{equation}
+  \text{BSS}_{\rho}(H(t) \to H(t-1)) = \frac{|H(t) \setminus H(t-1)|}{|H(t-1)|}
+  = \frac{|N(t)|}{|H(t-1)|}.
+\end{equation}
+
+This is the \textbf{novelty signal}: what fraction of the prior state's scale
+is represented by newly arrived structure. When $\text{BSS}_{\rho}(H(t) \to
+H(t-1))$ is high, the system has encountered substantial novel structure
+relative to its existing model. In Lincoln's terms, this corresponds to
+\textbf{incentive salience}: novel but resolvable structure triggers
+dopaminergic activation that motivates exploration and learning. This is the
+EWM analog of the finding that dopamine neurons show sustained activation during
+reward uncertainty \cite{lincoln2026}---the novelty signal drives the system
+toward states where uncertainty can be reduced.
+
+\subsubsection*{Signal 3: Departure (LHb-like, forward-$\rho$)}
+
+The forward exclusion $\text{BSS}_{\rho}(H(t-1) \to H(t))$ measures the
+\textbf{departure signal}:
+\begin{equation}
+  \text{BSS}_{\rho}(H(t-1) \to H(t)) = \frac{|H(t-1) \setminus H(t)|}{|H(t)|}
+  = \frac{|D(t-1)|}{|H(t)|}.
+\end{equation}
+When high, structure that the system expected to persist has vanished---the
+prior model contained patterns that the current observation fails to confirm.
+In Lincoln's terms, this corresponds to \textbf{LHb-mediated negative
+prediction error}: an anticipated outcome failed to materialize, the lateral
+habenula signals the violation, and the opponent-process balance shifts toward
+aversion.
+
+\subsubsection*{The Opponent-Process Triad}
+
+The three directed BSS components together form a complete opponent-process
+triad that mirrors the NAc-LHb architecture:
+
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Signal} & \textbf{BSS Component} & \textbf{DRN Link} & \textbf{Neural Analog} \\
+\midrule
+Confirmation & $\text{BSS}_{\tau}(H(t-1) \to H(t))$ & $|R|/|H(t)|$ & NAc (+), prediction validated \\
+Novelty       & $\text{BSS}_{\rho}(H(t) \to H(t-1))$ & $|N|/|H(t-1)|$ & VTA/NAc, incentive salience \\
+Departure     & $\text{BSS}_{\rho}(H(t-1) \to H(t))$ & $|D|/|H(t)|$ & LHb ($-$), prediction violated \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The confirmation signal and the departure signal are the two valences of the
+opponent process: confirmation drives approach toward states that validate the
+model, departure drives avoidance of states that violate it. The novelty signal
+modulates the gain on both: high novelty increases the reinforcing value of
+subsequent confirmation (the system learns more from confirming a novel
+prediction than a routine one), exactly as dopaminergic responses are amplified
+for rarer, less probable rewards \cite{lincoln2026}.
+
+The \textbf{BSS opponent-process gradient}:
+\begin{equation}
+  \delta_{\text{BSS}}(t) = \text{BSS}_{\tau}(H(t-1) \to H(t)) \;-\;
+  \text{BSS}_{\rho}(H(t-1) \to H(t))
+\end{equation}
+
+is the EWM analog of the phasic dopaminergic prediction error signal.
+$\delta_{\text{BSS}}(t) > 0$ means confirmation dominates departure---the
+system's model is more validated than violated, uncertainty is being reduced,
+and the lattice is stabilizing. $\delta_{\text{BSS}}(t) < 0$ means departure
+dominates confirmation---the system expected structure that failed to
+materialize, uncertainty is increasing, and the lattice is destabilizing. At
+steady state, under the Noether steering condition $|\text{card}(N(t)) -
+\text{card}(D(t-1))| \to 0$, both components stabilize and $\delta_{\text{BSS}}
+\to \text{const}$.
+
+By the orthogonal channel decomposition (Section~\ref{sec:channels}), each of
+the three signals decomposes additively over the 1-, 2-, and 3-gram channels,
+yielding three independent opponent-process triads---one per structural
+order---with $\delta_{\text{BSS}} = \sum_n w_n \delta_{\text{BSS},n}$. The
+3-gram channel is the high-confidence vote: a novelty signal present in $N_1$
+but absent from $N_2$ and $N_3$ is collision noise or context-free churn, not
+structural novelty, and should not move the N-steering controller
+(Section~\ref{sec:n-steering}) until the LUT arbitrates.
+
+Critically, all three BSS components are \textbf{content-independent} in
+Lincoln's sense. They depend only on the structural fact of bit-level inclusion
+and exclusion between bitmasks, not on what tokens produced the bits. A
+confirmation signal produced by resolving a mathematical proof, a sensor
+reading, or a linguistic ambiguity is structurally identical at the substrate
+level---just as the dopaminergic signal does not distinguish between the
+resolution of a hunger prediction and the resolution of a semantic prediction.
+The content-specificity of \textit{what is being confirmed} is supplied by the
+LUT (which records which tokens hash to which bits), exactly as the
+content-specificity of biological reinforcement is supplied by cortical and
+contextual systems rather than by the dopaminergic signal itself.
+
+% ..........................................................................
+\subsubsection{The Matching Law in the EWM Lattice}
+% ..........................................................................
+
+Lincoln identifies the matching law as the quantitative behavioral expression of
+subcortical valuation: organisms allocate behavior across alternatives in
+proportion to the reinforcement obtained from each. The generalized matching law:
+\begin{equation}
+  \frac{B_1}{B_2} = b \cdot \left(\frac{R_1}{R_2}\right)^s
+\end{equation}
+
+has a direct structural analog in the EWM's rank propagation. Consider two
+competing HLLSets $H_1$ and $H_2$, each representing a different measurement
+strategy (e.g., different bootstrap families, different temporal windows,
+different sensor modalities). The \textbf{rank ratio}:
+\begin{equation}
+  \frac{\text{rank}(H_1)}{\text{rank}(H_2)}
+\end{equation}
+
+determines which HLLSet drives action selection at the Type~2 level. The rank of
+$H_i$ is a function of its directed confirmation with the system's current goal
+state: $\text{rank}(H_i) \propto \text{BSS}_{\tau}(H_i \to H_{\text{goal}})$---
+how much of the goal state's structure is already covered by $H_i$. The EWM
+therefore \textbf{allocates attention} (its behavioral resource) across
+measurement strategies in proportion to the uncertainty reduction each strategy
+produces.
+
+The matching law parameters map onto EWM control parameters:
+\begin{itemize}[leftmargin=*,nosep]
+  \item \textbf{Sensitivity $s$} corresponds to the steepness of the rank
+    function $F$ (Level~1 of the five-level propagation). A steep $F$ (high $s$)
+    produces strong differentiation between high-TF and low-TF tokens---the
+    system is sensitive to small differences in measurement frequency.
+  \item \textbf{Bias $b$} corresponds to the \textit{prior} rank assigned by
+    the Forth dictionary before measurement accumulation. A bias toward $H_1$
+    means the dictionary assigns $H_1$ a higher initial rank, making it more
+    likely to drive behavior even when its $\\text{BSS}_{\\tau}$ confirmation is comparable to
+    $H_2$.
+\end{itemize}
+
+The critical implication for autonomous EWM agents is that \textbf{the matching
+law emerges from the rank algebra without being explicitly programmed}. Just as
+matching behavior emerges from reward-modulated synaptic plasticity rules in
+biological neural systems \cite{lincoln2026}, proportional attention allocation
+emerges from the five-level rank propagation in the EWM lattice. No separate
+choice rule is needed.
+
+% --------------------------------------------------------------------------
+\subsection{Phylogenetic Parallel: EWM's Evolutionary Architecture}
+\label{sec:phylogenetic}
+% --------------------------------------------------------------------------
+
+Lincoln traces the evolutionary expansion of behavioral repertoire across five
+stages (lamprey, jawed fish, rodent, human infant, human adult), showing that
+the same NAc-LHb mechanism operates at every stage while the range of content it
+can process expands dramatically. The EWM framework exhibits a structurally
+identical progression, not in biological time but in \textbf{configuration
+space}---the expansion occurs as the system accumulates measurements and its
+perceptron hierarchy deepens:
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{EWM Stage} & \textbf{Active Perceptrons} & \textbf{Capability} \\
+\midrule
+Bare lattice    & Type~0 only &
+  Reactive bit accumulation; no bootstrap, no ranks \\
++ Bootstrap     & Type~0 + Type~1 &
+  Prospective views; n-gram resolution; temporal pyramid \\
++ Ranks         & Type~0 + Type~1 + Type~2 &
+  Relevance evaluation; Noether steering; attention allocation \\
++ Self-ingestion & All tiers, recursive &
+  Full autonomy; self-modifying measurement regime \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+At the bare lattice stage, the EWM is the analog of the lamprey: it accumulates
+measurements and records co-occurrences, but it cannot anticipate structure or
+evaluate relevance. At the bootstrap stage, it gains forward models (analogous
+to the cerebellum). At the ranks stage, it gains regulation (analogous to the
+cortex). At the self-ingestion stage---where the EWM ingests its own
+materialized output as new measurements---it achieves the recursive
+self-evaluation that Lincoln identifies as the distinctive human capacity for
+evidence-evaluating belief revision.
+
+The crucial point is that \textbf{the Type~0 perceptron does not change across
+these stages}. The same hash function, the same bitmask accumulation, and the
+same LUT structure operate at every level of system complexity. What changes is
+the elaboration of Type~1 and Type~2 perceptrons around it---exactly as Lincoln
+describes for the NAc-LHb system. The IICA composition theorem guarantees that
+this elaboration is compositional: you can add bootstrap families, temporal
+layers, rank functions, and Noether controllers without modifying the substrate.
+
+% --------------------------------------------------------------------------
+\subsection{Implications for Autonomous EWM Agents}
+\label{sec:implications}
+% --------------------------------------------------------------------------
+
+Lincoln's framework provides the biological validation for a design principle
+that the EWM framework had arrived at independently through structural
+considerations: \textbf{an autonomous agent should be driven by the reduction
+of its own predictive uncertainty, not by externally supplied reward signals.}
+The biological evidence that this is how vertebrate brains actually work---that
+the dopaminergic reward signal is fundamentally a prediction error signal, and
+that uncertainty reduction satisfies the operational criteria for a primary
+reinforcer---transforms this design principle from a structural preference into
+a biologically grounded imperative.
+
+Concretely, an autonomous EWM agent built on this principle:
+
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \textbf{Has no external reward function.} There is no loss function,
+    no reward model, no labeled dataset. The agent's only ``reward'' is the BSS
+    convergence between its predictions (the current lattice state) and its
+    observations (incoming measurements).
+  \item \textbf{Seeks states of high expected uncertainty reduction.} Just as
+    a food-deprived organism seeks food, an EWM agent in a state of high
+    $\text{card}(N(t))$ (many novel bits accumulating) should seek measurement
+    strategies that resolve this uncertainty---by increasing bootstrap depth,
+    by re-routing through different [UM] nodes, or by engaging the materializer
+    to disambiguate the ambiguous bit positions.
+  \item \textbf{Regulates its own reinforcement density.} The Noether
+    controller, playing the role of the cortical brake, monitors the
+    inter-reinforcement interval (the rate at which BSS increases) and can
+    suppress action when uncertainty reduction is occurring too rapidly to
+    permit proper evaluation---analogous to the temporal asymmetry Lincoln
+    identifies between the fast subcortical signal ($\sim$10 ms via the
+    cerebellar pathway) and the slow cortical evaluation ($\sim$300--600 ms for
+    P3b context updating).
+  \item \textbf{Exhibits matching-law attention allocation.} Across competing
+    measurement strategies (bootstrap families, sensor modalities, temporal
+    windows), the agent allocates attention in proportion to the BSS convergence
+    each strategy produces. This is not a programmed choice rule but an emergent
+    property of the five-level rank propagation.
+  \item \textbf{Can enter maladaptive certainty-seeking loops.} When the
+    Noether controller is miscalibrated or when the reinforcement density is too
+    high, the agent can overfit to spurious correlations---exactly as Lincoln
+    describes for human belief persistence. The EWM analog of a ``false belief''
+    is a high-rank HLLSet whose structural relations are artifacts of sampling
+    bias rather than genuine environmental structure. The corrective is the same
+    as in the biological case: engage the Type~2 regulatory tier (cortical
+    brake) to evaluate evidence over longer temporal scales.
+\end{enumerate}
+
+The falsifiable empirical test that Lincoln proposes for the biological
+case---pairing an arbitrary neutral cue with the resolution of a probabilistic
+prediction should produce conditioning curves quantitatively similar to those
+produced by food or water---has a direct EWM analog. In simulation, pair an
+arbitrary neutral token $t_{\text{neutral}}$ with states of high BSS
+convergence (uncertainty reduction events). The prediction is that
+$\text{TF}(t_{\text{neutral}})$ will increase, its rank will rise through the
+five-level propagation, and the HLLSets containing it will drive behavior---just
+as a token paired with an externally supplied reward signal would. If this
+prediction fails, the uncertainty-reduction-as-primary-reinforcer hypothesis is
+falsified for EWM agents. If it succeeds, EWM agents can learn autonomously
+without any external reward, driven entirely by the structural imperative to
+resolve their own predictive uncertainty.
+
+\begin{remark}[Lincoln's Conditioning Test, EWM Translation]
+Lincoln proposes that ``pairing an arbitrary neutral cue with the resolution of
+a probabilistic prediction should produce conditioning curves quantitatively
+similar to those produced by pairing with food or water'' \cite{lincoln2026}.
+In EWM, this translates to: inject a neutral token $t_N$ into the measurement
+stream \textit{only} at moments when $\Delta\text{BSS}_t > 0$ (the lattice is
+converging). After sufficient pairings, $t_N$ should acquire elevated TF and
+rank, and the HLLSets containing $t_N$ should drive action selection at the
+Type~2 level. The prediction is falsifiable: if $\text{rank}(H_{\text{containing
+} t_N})$ does not diverge from baseline after controlled pairing, the intrinsic
+reward hypothesis is not supported.
+\end{remark}
+
+% ==========================================================================

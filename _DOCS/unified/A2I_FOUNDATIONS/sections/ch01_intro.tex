@@ -1,0 +1,187 @@
+% =============================================================================
+% Chapter 1. Introduction and Overview
+% =============================================================================
+\chapter{Introduction and Overview}\label{ch:intro}
+
+\section{What Is Alternative AI?}\label{sec:a2i}
+
+Contemporary artificial intelligence is dominated by one architectural
+commitment: knowledge is stored in the numerical entries of weight matrices,
+and learning is gradient descent over those entries. The strengths of that
+commitment are real, but so are its costs: opaque memory, destructive
+updates, catastrophic forgetting, the requirement of large labeled corpora
+and loss functions, and an ontology (vocabulary, features, patches) fixed by
+a designer before any data is seen.
+
+\emph{Alternative AI} (\AII) is the research program built on the opposite
+commitment. Its central thesis, developed across the four source documents
+consolidated here \cite{astesj2026,ewm,rings2026,causal2026}, is:
+
+\begin{center}
+\emph{Knowledge is a lattice of content-addressed set fingerprints;
+measurement is inscription into that lattice;
+relations are directed similarity morphisms;
+and evolution is a conserved redistribution of structure ---
+no gradient, no weight matrix, no predefined ontology.}
+\end{center}
+
+The program rests on a single concrete object --- the \textbf{HLLSet} --- a
+fixed-width bit fingerprint of a set of hashed tokens that behaves exactly
+like a set under bitwise Boolean operations while containing no explicit
+elements. HLLSets support full set algebra (union, intersection, difference),
+carry a directed similarity measure (the Bell State Similarity, BSS),
+compose under content addressing, evolve under exact conservation laws
+(a discrete Noether steering law), admit linear and Boolean ring bases with
+a measurable gap between them (the Venn defect), decompose vertically and
+horizontally into holographic atlases, and support a precise causal calculus
+for closed perception--action loops. All of this mathematics is developed
+completely in Book~I of this manuscript.
+
+One asymmetry observed throughout the program deserves to be stated up
+front, because it shapes the whole architecture. Deterministic logic,
+left unconstrained, can go wild: it can fabricate structure that was
+never measured --- phantom bits in synthesized HLLSets
+(Section~\ref{sec:phantoms}), union closures that outrun their linear
+spans (Example~\ref{ex:gap}), similarity arrows that fail to compose
+(Proposition~\ref{prop:transitivity}), and compositions of idempotents
+that are no longer idempotent (Remark~\ref{rem:iica-precise}).
+Randomness, in the same architecture, almost always converges: the
+collision process concentrates at its expectation
+(Section~\ref{sec:ambiguity}), the HyperLogLog estimator tracks
+cardinality within a few percent (Proposition~\ref{prop:estimator}),
+channel errors narrow multiplicatively
+(Proposition~\ref{prop:fake-overlap}), temporal unions saturate
+monotonically (Theorem~\ref{thm:union}), window unions converge to their
+cumulative union (Proposition~\ref{prop:ma}), and even a stochastic
+suppression mask obeys an exact acceptance algebra (Chapter~10).
+Alternative AI is built on this complementarity: logic supplies identity
+and exactness, randomness supplies typicality and convergence, and each
+is made to constrain the other --- logic is admitted only through
+algebraically guarded filters (Section~\ref{sec:holographic-filter}),
+randomness only under reproducible seeds and masks (Chapter~10).
+
+\section{From Four Documents to One Foundation}\label{sec:four-docs}
+
+The materials consolidated here chronicle more than a year of research and
+development, recorded in four documents:
+
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+\item \textbf{HLLSet Theory} (D1, published in ASTESJ, 2026)
+  \cite{astesj2026} introduced the HLLSet as an ``anti-set,'' defined the
+  inscription map and the set operations, the directed Bell State Similarity
+  with its $(\tau,\rho)$ threshold morphisms, the Noether steering law for
+  balanced updates, and the ambiguity-resolution program (multi-seed
+  triangulation, sheaf cohomology). It is the foundational paper of the
+  program.
+\item \textbf{Emerging World Models} (D2, August 2026) \cite{ewm} organized
+  the program around four principles --- Emergent Ontology, IICA morphisms
+  (Idempotent, Immutable, Content-Addressed), the Ashby--Bootstrap
+  Correspondence, and Noether Evolution --- and grounded them in the
+  $32{,}768$-patch HLLSet plate, the temporal pyramid, the orthogonal n-gram
+  channels, the DRN decomposition, the N-steering controller, and the rank
+  algebra. It identified the Grothendieck-topology target formalism.
+\item \textbf{Holographic Ring Bases} (D3, November 2026) \cite{rings2026}
+  developed the algebraic theory of composition and decomposition of HLLSet
+  ring bases: the three algebras (Boolean ring, RREF span, atom/Venn basis),
+  the Venn defect, the provenance-constrained operational/virtual ontology,
+  vertical decomposition (filtration, elementary shear, collapse-to-union),
+  horizontal decomposition (atlas, gluing kernel, polymatroid rank), the
+  holographic presentation, and the exact algorithms. It is the canonical
+  specification for the \texttt{ellm-kimi} implementation.
+\item \textbf{A Causal Calculus on the HLLSet Lattice} (D4, November 2026)
+  \cite{causal2026} gave the causal reading of the closed perception--action
+  loop: the cause--effect bipartite sub-lattice and the relativity of roles,
+  BSS trajectories and the linear loop operator, lattice moving-average
+  memory, the Markov-chain model with union-memory resolution, and the
+  black-box separation (the gossip bound) between the lattice/ring interior
+  and the adjacency-matrix I/O shadow.
+\end{enumerate}
+
+The four documents overlap substantially. This manuscript is \emph{not} a
+verbatim republication of them (the lossless compilation
+\texttt{HLLSET\_UNIFIED.tex} remains the archival record of the verbatim
+material); it is their unification into a single argument. Overlaps are
+merged; terminology is standardized (the canonical choices are recorded in
+Appendix~D); proofs are completed; and the formal core is made
+self-contained. Appendix~C maps every part of this manuscript to its
+sources and audits every change.
+
+\section{Roadmap of the Formal Part}\label{sec:roadmap}
+
+Book~I develops the mathematics in the following order:
+
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+\item \textbf{Chapter~2} collects the required background --- Boolean
+  lattices, Boolean rings, linear algebra over $\F_2$, reduced row-echelon
+  form, M\"obius inversion modulo $2$, polymatroids, the elements of topos
+  theory, and finite Markov chains --- so that the rest of the book is
+  readable without external references.
+\item \textbf{Chapter~3} defines the measurement plane, the inscription map,
+  the register realization, the set operations, the inscription functor, and
+  cardinality estimation; collisions and multi-seed triangulation are
+  treated there.
+\item \textbf{Chapter~4} develops Bell State Similarity, its exact
+  identities, the threshold relations and their (non-)transitivity, the path
+  category $\mathsf{HLL}(\tau,\rho)$, orthogonal decompositions, and error
+  narrowing.
+\item \textbf{Chapter~5} develops the dynamics: commits, the DRN
+  decomposition, the Noether steering law, the Boolean-group reading, the
+  temporal union invariant, the jet hierarchy of steering observables, and
+  N-steering as one-sided control.
+\item \textbf{Chapter~6} develops the ring layer: the Boolean ring on the
+  plane, RREF decomposition, union closure versus linear span, the atom
+  (Venn) basis, the Venn defect, the filter hierarchy, and the
+  provenance-constrained ontology with materialization plans.
+\item \textbf{Chapters~7--9} develop vertical decomposition (filtration,
+  shear, ring-level DRN, collapse-to-union), horizontal decomposition (the
+  atlas: polymatroid rank, gluing kernel, M\"obius interactions,
+  reconstruction groups), and the holographic presentation (bulk/boundary,
+  Boolean emergence, the holographic filter, the colimit).
+\item \textbf{Chapter~10} gives the exact algebra of stochastic suppression
+  masks, including the masked-acceptance probability analysis (this chapter
+  is formal mathematics; its policy and experiments live in Book~II,
+  Chapter~18).
+\item \textbf{Chapter~11} develops the causal calculus: the bipartite
+  sub-lattice, role relativity, the BSS valuation, the linear trajectory
+  model, lattice moving-average memory, the Markov-chain model and its
+  resolution, and the gossip bound.
+\item \textbf{Chapter~12} articulates the Grothendieck-topology target: the
+  site of patches, coverages and gluing, geometric morphisms as Universal
+  Bridges, the subobject classifier, and the open formal problems.
+\end{itemize}
+
+Book~II then gives the operational layer in condensed form: the four design
+principles and the measurement architecture (Chapter~13), the exact
+algorithms and their complexity (Chapter~14), the implementation contract
+(Chapter~15), the validated applications (Chapter~16), the biological
+correspondence of uncertainty reduction as intrinsic reward (Chapter~17),
+and the roadmap with the open problems (Chapter~18).
+
+\section{Conventions}\label{sec:conventions}
+
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+\item $\N = \{0,1,2,\dots\}$ denotes the natural numbers; for $n \in \N$,
+  $[n] \defeq \{0,1,\dots,n-1\}$ is the standard $n$-element set. Bit
+  positions are numbered from $0$.
+\item $\F_2 = \{0,1\}$ is the two-element field with addition
+  $x \oplus y$ (exclusive OR) and multiplication $x \cdot y = x \meet y$.
+  Throughout, $\oplus$ denotes symmetric difference of sets or addition in
+  $\F_2$-vector spaces; context disambiguates.
+\item For a finite set $X$, $|X|$ is its cardinality. For a bit vector
+  $x \in \{0,1\}^n$, $\pop(x) \defeq |\{i : x_i = 1\}|$ is the
+  \emph{popcount}. We identify $x$ with the subset $\{i : x_i = 1\}
+  \subseteq [n]$ without further comment.
+\item $\join = \cup$ (bitwise OR) and $\meet = \cap$ (bitwise AND) are the
+  lattice operations; $\neg$ is bitwise complement in the ambient plane.
+\item A \emph{basis} in this manuscript, unless qualified as ``atom basis''
+  or ``union basis,'' means a linear basis over $\F_2$ (usually in reduced
+  row-echelon form); this is the convention of the ring layer.
+\item The reference configuration is fixed once in Definition~3.1:
+  $N = 32{,}768$ bits, realized as $m = 1024$ registers of $b = 32$ bits.
+\item ``Platform-operational'' and ``virtual'' are used in the technical
+  sense of Definition~\ref{def:operational}, not as loose synonyms for
+  ``real'' and
+  ``simulated.''
+\end{itemize}
+
+% =============================================================================

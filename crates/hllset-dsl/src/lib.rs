@@ -30,6 +30,11 @@
 //! |-----------|-----------|---------|
 //! | `hllset.inscribe({...})` | Create element from tokens | `LatticeElement` |
 //! | `hllset.empty()` | Create empty element (⊥) | `LatticeElement` |
+//! | `hllset.builder()` | Low-level mutable HLLSet builder | `HllsetBuilder` |
+//! | `hllset.add_token(b, t)` | Low-level single-token inscription | `()` |
+//! | `b:add_token(t)` | Builder method: low-level inscription | `()` |
+//! | `b:add_tokens({...})` | Builder method: bulk inscription | `()` |
+//! | `b:build()` | Seal the builder | `LatticeElement` |
 //! | `#a` | Cardinality | `number` |
 //! | `a + b` | Union (∪) | `LatticeElement` |
 //! | `a * b` | Intersection (∩) | `LatticeElement` |
@@ -47,6 +52,7 @@
 //! | `a:to_bytes()` | Serialize to binary | `string` |
 //! | `tostring(a)` | Human-readable | `string` |
 
+pub mod builder;
 pub mod distributed;
 pub mod lattice;
 pub mod pattern;
@@ -54,6 +60,7 @@ pub mod runtime;
 pub mod tokenizer;
 pub mod worker;
 
+pub use builder::HllsetBuilder;
 pub use distributed::{BSSRouter, MultiSourceMerge, NodeFingerprint};
 pub use lattice::LatticeElement;
 pub use runtime::DslRuntime;

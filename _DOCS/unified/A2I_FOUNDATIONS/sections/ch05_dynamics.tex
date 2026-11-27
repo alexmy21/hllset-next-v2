@@ -1,0 +1,379 @@
+% =============================================================================
+% Chapter 5. Dynamics: The DRN Decomposition and Noether Steering
+% =============================================================================
+\chapter{Dynamics: The DRN Decomposition and Noether Steering}\label{ch:dynamics}
+
+An HLLSet platform is not a static database: at every \emph{commit} a new
+observation is folded into the state, and the system asks exactly what
+changed. This chapter gives the exact answer --- the DRN decomposition ---
+and the conservation law that governs it: a discrete, purely combinatorial
+analog of Noether's theorem. The chapter is the bridge between the
+founding paper's steering law \cite{astesj2026} and the ring-level
+dynamics of Chapters~7--9.
+
+\section{Commits, States, and Observations}\label{sec:commits}
+
+\begin{definition}[Commit discipline]\label{def:commit}
+Time is a sequence of \emph{commit events} $t = 0,1,2,\dots$ At each
+commit:
+\begin{itemize}[leftmargin=2em,itemsep=0pt]
+\item $S(t) \subseteq \Om$ is the \emph{observation}: the HLLSet of the
+  tokens measured since the previous commit (the work-in-progress join);
+\item $H(t) \subseteq \Om$ is the \emph{state} after commit $t$, with
+  $H(-1) \defeq \varnothing$;
+\item the observation becomes the new state: $H(t) = S(t)$.
+\end{itemize}
+Nothing about the state changes between commits. This single boundary
+discipline is shared by every layer of the platform (LUTs, globals,
+adjacency matrices; Book~II).
+\end{definition}
+
+The recurrence $H(t) = S(t)$ looks trivial, and it is: its entire content
+is that \emph{all changes are collected and applied at one atomic
+boundary}, so that the transition $H(t-1) \to H(t)$ is a well-defined
+object of study.
+
+\section{The DRN Decomposition}\label{sec:drn}
+
+\begin{definition}[DRN decomposition]\label{def:drn}
+At commit $t$, relative to the previous state $H(t-1)$ and the observation
+$S(t)$, define the three \emph{change sets}
+\begin{equation}
+  N(t) \;\defeq\; S(t) \setminus H(t-1)
+  \qquad \text{(Novel)},
+\end{equation}
+\begin{equation}
+  R(t) \;\defeq\; S(t) \cap H(t-1)
+  \qquad \text{(Retained)},
+\end{equation}
+\begin{equation}
+  D(t) \;\defeq\; H(t-1) \setminus S(t)
+  \qquad \text{(Departed)}.
+\end{equation}
+The \emph{DRN decomposition} of the transition is the disjoint
+decomposition
+\begin{equation}
+  S(t) \;=\; R(t) \sqcup N(t),
+  \qquad
+  H(t-1) \;=\; R(t) \sqcup D(t),
+\end{equation}
+and the transition map is $H(t) = R(t) \sqcup N(t)$.
+\end{definition}
+
+This is the canonical commit-time indexing of the program (the sources use
+it in \cite{rings2026}; \cite{ewm} writes the equivalent transition-time
+form $D(t-1), R(t-1), N(t)$). The sets are computed by bitwise operations:
+$N = S \meet \neg H$, $R = S \meet H$, $D = H \meet \neg S$; no
+materialization is involved.
+
+\begin{lemma}[Cardinality balance]\label{lem:balance}
+For every commit,
+\begin{equation}
+  |H(t)| \;=\; |H(t-1)| - |D(t)| + |N(t)|,
+  \qquad
+  \Phi(t) \;\defeq\; |N(t)| - |D(t)| .
+\end{equation}
+The \emph{net flux} $\Phi(t)$ is exactly the change of the state
+cardinality: $|H(t)| - |H(t-1)| = \Phi(t)$.
+\end{lemma}
+
+\begin{proof}
+$|S(t)| = |R(t)| + |N(t)|$ and $|H(t-1)| = |R(t)| + |D(t)|$ by
+disjointness; with $H(t) = S(t)$ this gives
+$|H(t)| - |H(t-1)| = |N(t)| - |D(t)|$.
+\end{proof}
+
+\section{The Noether Steering Law}\label{sec:noether-law}
+
+\begin{theorem}[Noether steering law, exact form]\label{thm:noether}
+Consider the evolution $(H(t))_{t \ge 0}$ of Definition~5.1.
+\begin{enumerate}[label=(\roman*),leftmargin=2.4em]
+\item The state cardinality is conserved at commit $t$ iff the novel and
+  departed sets have equal size:
+  \begin{equation}
+    |H(t)| = |H(t-1)|
+    \qquad\Longleftrightarrow\qquad
+    |N(t)| = |D(t)| .
+  \end{equation}
+\item (Conservation under balanced updates.) If $|N(t)| = |D(t)|$ for all
+  $t$, then $|H(t)| = |H(0)|$ for all $t$: the net flux
+  $\Phi(t) \equiv 0$.
+\item (Rank-weighted form.) For any nonnegative weight function
+  $w : \Om \to \R_{\ge 0}$,
+  \begin{equation}
+    \sum_{j \in H(t)} w(j) \;-\; \sum_{j \in H(t-1)} w(j)
+    \;=\; \sum_{j \in N(t)} w(j) \;-\; \sum_{j \in D(t)} w(j),
+  \end{equation}
+  so the weighted mass is conserved iff the weighted fluxes balance.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i) and (ii) are Lemma~\ref{lem:balance}. For (iii), decompose
+$\sum_{j \in H(t)} w(j) = \sum_{j \in R(t)} w(j) + \sum_{j \in N(t)} w(j)$
+and $\sum_{j \in H(t-1)} w(j) = \sum_{j \in R(t)} w(j) +
+\sum_{j \in D(t)} w(j)$, subtract. All identities are exact: they are
+cardinality arithmetic on disjoint sets, independent of any hash model.
+\end{proof}
+
+\begin{remark}[Relationship to the published theorem]\label{rem:published-noether}
+The published theorem \cite{astesj2026} states the same law ``modulo hash
+collisions,'' because its proof counts \emph{tokens} rather than bits:
+each token ``adds exactly one bit,'' which is true only when the token's
+bit was previously unset. The exact statement is the bit-level one above:
+$N$ and $D$ are \emph{sets of bits}, so no collision term exists. The
+collision phenomenon reappears only when one compares the bit-level flux to
+the \emph{token-level} flux (estimated cardinalities of
+Definition~\ref{def:regvals}):
+\begin{equation}
+  |N(t)|_{\mathrm{bits}} \;\le\; |\widehat N(t)|_{\mathrm{tokens}},
+\end{equation}
+with equality up to collisions within $N$. Theorem~\ref{thm:noether} is therefore the
+precise form of the founding ``Noether steering law''; the token-level
+reading inherits the collision caveat.
+\end{remark}
+
+\begin{remark}[Why ``Noether''?]\label{rem:noether-name}
+Noether's theorem \cite{noether1918} derives conserved quantities from
+continuous symmetries of an action. The discrete analog here is direct and
+self-contained: the \emph{symmetry} is that the transition
+$H(t-1) \to H(t)$ is decomposed into an insertion part $N$ and a deletion
+part $D$ acting on disjoint coordinates, and the insertion/deletion
+symmetry $N \leftrightarrow D$ (exchanging the two channels of equal size)
+leaves the measure $|H|$ invariant. The conserved quantity is the state
+cardinality (or any weighted mass). No physics is invoked; the analogy is
+structural, as the founding paper emphasizes \cite{astesj2026}.
+\end{remark}
+
+\section{The Boolean-Group Reading}\label{sec:lie-drn}
+
+The DRN decomposition has an exact group-theoretic interpretation. By
+Proposition~\ref{prop:bool-ring}, $P(\Om)$ is an elementary abelian $2$-group under
+$\oplus$, i.e., an $\F_2$-vector space; every element is its own inverse.
+
+\begin{proposition}[XOR decomposition of a transition]\label{prop:xor-transition}
+For a transition $A \defeq H(t-1) \to B \defeq H(t)$,
+\begin{equation}
+  S \;\defeq\; A \oplus B \;=\; D(t) \sqcup N(t),
+  \qquad
+  A \;=\; R(t) \oplus D(t),
+  \qquad
+  B \;=\; R(t) \oplus N(t),
+\end{equation}
+and $B = A \oplus S$. Moreover
+$|B| = |A| - |D| + |N|$ (Lemma~\ref{lem:balance}), so the steering condition
+$|N| = |D|$ is equivalent to $|A| = |B|$.
+\end{proposition}
+
+\begin{proof}
+$A \oplus B = (A \setminus B) \cup (B \setminus A) = D \cup N$, and
+$D \cap N = (H \setminus S) \cap (S \setminus H) = \varnothing$, hence
+$S = D \sqcup N$. Since $R = A \cap B$, also
+$R \oplus D = (R \cup D) \setminus (R \cap D) = A \setminus \varnothing
+= A$ (because $R \sqcup D = A$ and $R \cap D = \varnothing$), and
+similarly $R \oplus N = B$. The last claim is Lemma~\ref{lem:balance}.
+\end{proof}
+
+\begin{remark}[Tangent-space and rotation language]\label{rem:tangent}
+The sources \cite{ewm} read Proposition~\ref{prop:xor-transition}
+geometrically: the relative
+transform $S = A \oplus B$ of the Boolean group is the ``logarithm'' of
+the transition, $(N,D)$ are its coordinates at $A$, and $R$ is the
+stabilizer. When $|N| = |D|$, the update has \emph{zero radial
+component}: the state moves on the Hamming sphere of constant cardinality
+--- a pure ``rotation'' of structure, content changing while the measure
+is preserved. This is an exact statement about the Boolean group (every
+element is an involution; the Hamming sphere $\{X : |X| = c\}$ is
+precisely the set of vectors at constant distance from $0$), and only the
+comparison with Lie groups and on-manifold optimization
+\cite{argueta2026} is an analogy. The operational consequence --- the
+steering condition is the correct first-order on-manifold stability
+condition, not a flat-space approximation --- is developed as N-steering
+in Section~5.8.
+\end{remark}
+
+\section{The Temporal Union Invariant}\label{sec:union-invariant}
+
+The system-level state of the platform is not one HLLSet but a stack of
+temporal layers (the temporal pyramid of Book~II,
+Section~\ref{sec:pyramid-arch}). Its
+dynamics satisfies a second conservation law.
+
+\begin{definition}[Temporal pyramid, abstractly]\label{def:pyramid}
+A \emph{temporal pyramid} is a finite family of layer states
+$L_0(t),\dots,L_K(t) \subseteq \Om$ together with: (i) at each step, each
+layer may \emph{accumulate} ($L_i \gets L_i \cup X$ for any observed
+$X$); (ii) at \emph{cascade} events, a layer may \emph{flush} into the
+next coarser layer ($L_{i+1} \gets L_{i+1} \cup L_i$; then $L_i \gets
+\varnothing$). The \emph{system state} is
+\begin{equation}
+  H_{\mathrm{system}}(t) \;\defeq\; \bigcup_{i=0}^{K} L_i(t) .
+\end{equation}
+\end{definition}
+
+\begin{theorem}[Temporal union invariant]\label{thm:union}
+For any accumulation/cascade policy as in Definition~\ref{def:pyramid}, the system
+state is monotone: $H_{\mathrm{system}}(t) \subseteq
+H_{\mathrm{system}}(t+1)$. Consequently, because $\Om$ is finite, the
+system state converges (stabilizes) in at most $N$ further steps:
+information is never lost from $H_{\mathrm{system}}$; it is only
+redistributed across layers.
+\end{theorem}
+
+\begin{proof}
+Accumulation only unions new material into some layer, which can only grow
+$\bigcup_i L_i$. A cascade replaces $L_i \cup L_{i+1}$ by
+$(L_i \cup L_{i+1}) \cup \varnothing$ distributed over the two layers;
+the union over all layers is unchanged, and subsequent accumulations only
+grow it. Hence $H_{\mathrm{system}}$ is monotone in the inclusion order.
+A monotone sequence of subsets of the finite set $\Om$ stabilizes after
+at most $|\Om|$ strict increases.
+\end{proof}
+
+\begin{remark}[Eventual consistency by construction]\label{rem:eventual}
+Theorem~\ref{thm:union} is the platform's consistency theorem: whatever route
+information takes through the pyramid (direct cascade, multi-hop cascade,
+or repeated observation), the system state converges to the union of
+everything ever observed. No consensus protocol, leader election, or
+retry logic is needed; convergence is a property of the monotone lattice
+operation, as \cite{ewm} emphasizes.
+\end{remark}
+
+\section{Gauge Fixing: Where $D$ and $N$ Must Be Measured}\label{sec:gauge}
+
+The two conservation laws interact: Theorem~\ref{thm:union} makes
+$H_{\mathrm{system}}$ monotone, so at the \emph{system} level
+$D \equiv 0$ and the steering balance $|N| = |D|$ can never hold;
+conversely, at the raw layer level a cascade moves a bit from $L_0$ to
+$L_1$, recording a departure in one layer and a novelty in the other --- a
+``wrap-around'' artifact analogous to subtracting the angles $179^\circ$
+and $-179^\circ$ and obtaining $358^\circ$ instead of $2^\circ$
+\cite{ewm}. The steering law must therefore be measured on the right
+object.
+
+\begin{definition}[Operative state]\label{def:operative}
+The \emph{operative state} $\mathcal S(t)$ is the thresholded working set
+of HLLSets currently driving behavior (Book~II,
+Section~\ref{sec:operative-arch}): the
+collection of fingerprints whose BSS with the current context passes the
+admission thresholds $(\theta_{\tau}, \theta_{\rho})$ of
+Definition~\ref{def:thresholds}. The DRN balance of Section~5.3 is asserted
+for the
+\emph{operative} state modulo the cascade symmetry.
+\end{definition}
+
+\begin{remark}[Departure means stopped attending]\label{rem:departure}
+Under the operative reading, ``departed'' means \emph{stopped attending},
+not erased: an excluded HLLSet remains content-addressed and re-admissible
+at any time (Book~II, Section~17.4). This is the dynamical counterpart of
+the exclusion-without-erasure principle, and it is what makes the steering
+law compatible with the union invariant.
+\end{remark}
+
+\section{The Jet Hierarchy of Steering Observables}\label{sec:jet}
+
+The scalar steering condition has two natural refinements, read directly
+from the immutable lattice. None of the measurements below modifies any
+state, and each is an independent read of the same underlying transition
+(no order is obtained by differentiating a lower-order estimate)
+\cite{ewm}.
+
+\begin{definition}[Steering observables]\label{def:observables}
+For the causal pair $(N(t), D(t-1))$ define
+\begin{align}
+  v(t)   &\;\defeq\; |N(t)| - |D(t-1)|, \\
+  \delta N(t) &\;\defeq\; |N(t)| - |N(t-1)|, \\
+  \delta D(t) &\;\defeq\; |D(t-1)| - |D(t-2)|, \\
+  a(t)   &\;\defeq\; \delta N(t) - \delta D(t) \;=\; v(t) - v(t-1), \\
+  F(t)   &\;\defeq\; m(t)\; a(t),
+\end{align}
+where $m(t)$ is the rank mass of the operative state $S(t)$ (equivalently,
+$m(t) \defeq \sum_{j \in S(t)} w(j)$ for a weight function $w$; the raw
+cardinality $|S(t)|$ is the uniform-weight special case).
+\end{definition}
+
+\begin{proposition}[Jet hierarchy]\label{prop:jet}
+\begin{enumerate}[label=(\roman*),leftmargin=2.4em]
+\item (Zeroth order; homeostasis.) $v(t) = 0$ iff
+  $|N(t)| = |D(t-1)|$: the original steering condition.
+\item (First order; inertial stability.) $a(t) = 0$ iff
+  $\delta N(t) = \delta D(t)$: the net flux is constant, so the system
+  may stand still or grow or decay at a steady rate. Uniform flux --- not
+  flux equal to zero --- is the inertial signature of stability.
+\item (Second order; steering force.) $F(t) = m(t)\,a(t)$ is the
+  rank-weighted force that the steering controller must apply to change
+  the trajectory.
+\item The three orders form a filtration of measurements
+  $J^0 \subset J^1 \subset J^2$ over the state trajectory: each order is
+  a direct lattice read, so no order inherits estimation error from a
+  lower one.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) and (ii) are algebra from Definition~\ref{def:observables}: $v(t) - v(t-1) = (|N(t)| -
+|D(t-1)|) - (|N(t-1)| - |D(t-2)|) = \delta N(t) - \delta D(t)$. (iii) is
+the definition of $F$; its name is justified by the Newtonian analogy of
+Remark~\ref{rem:newton}. (iv) The quantities are computed from exact popcounts of
+immutable lattice objects, so the sequence of observations is exact;
+the ``jet'' language records that the zeroth order is a value, the first a
+rate, the second a force acting on the rate.
+\end{proof}
+
+\begin{remark}[Newtonian reading as analogy]\label{rem:newton}
+The three orders read as the three laws of Newtonian dynamics; the analogy
+identifies the roots of the thinking, not dynamics on the lattice
+\cite{ewm}. \emph{First law:} $a = 0$ implies $v = \mathrm{const}$ ---
+stillness ($v = 0$) or steady flux; ``straight-line'' motion in the full
+Boolean group additionally requires the direction
+$S(t) = N(t) \sqcup D(t-1)$ to be stationary. \emph{Second law:} the
+steering force is the product $F = m a$, not the pair $[m,a]$; channel
+accelerations combine signed, $a = \delta N - \delta D$, and taking
+magnitudes per channel before subtraction would erase the force exactly
+when ingress and egress diverge in opposite directions. \emph{Third law:}
+action and reaction at the $D$--$N$ boundary follow from the union
+invariant (Theorem~\ref{thm:union}) and the weighted-mass conservation
+(Theorem~\ref{thm:noether}(iii)): internal channel forces cancel; only the
+net force
+$m a$ moves the center of mass.
+\end{remark}
+
+\section{N-Steering as One-Sided Control}\label{sec:n-steering}
+
+In on-manifold optimization one chooses a full tangent vector and retracts
+it onto the manifold. The platform controller, by contrast, directly
+controls only the \emph{positive} component of the transition --- the
+novelty channel $N$ --- through its gates, bootstrap depth, and
+measurement policy; the departure $D$ is the passive response (window
+expiry, rank decay, cascade). Steering is therefore a one-sided control
+problem: steer the innovation axis so that it tracks the predicted decay
+\cite{ewm}.
+
+\begin{definition}[N-steering law]\label{def:nsteer}
+Let $\widehat D(t)$ be the departure predicted by a forward model
+(Book~II, Type~1 perceptron, Definition~\ref{def:type1}) from the current
+operative
+state and control settings. The \emph{N-steering law} sets the novelty
+throttle so that
+\begin{equation}
+  \mathbb E\bigl[|N(t)|\bigr] \;\longrightarrow\;
+  \mathbb E\bigl[|\widehat D(t)|\bigr],
+\end{equation}
+enforcing zero \emph{expected} radial drift:
+$\mathbb E[|H(t)|] = \mathbb E[|H(t-1)|]$. The Noether condition thereby
+becomes a control objective rather than a post-hoc diagnostic.
+\end{definition}
+
+\begin{remark}[Unwrap first, then balance]\label{rem:unwrap}
+N-steering has the two-stage form dictated by the measurement structure of
+Section~4.5. First \emph{unwrap}: a novelty spike in a coarse channel may
+be the same structure measured at insufficient resolution; deepening the
+bootstrap re-expresses apparent novelty as retained context before any
+balance is attempted. Second \emph{balance}: only the residual novelty ---
+that which survives re-measurement at higher n-gram order --- is balanced
+against the predicted departure. This is the on-manifold rule not to
+subtract raw angles but to unwrap first; the channels of
+Proposition~\ref{prop:channel-bss} make the two stages independent and exact.
+\end{remark}
+
+% =============================================================================

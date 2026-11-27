@@ -4,11 +4,14 @@
 //! with `inscribe()` and `LatticeElement` userdata. Lua scripts can use
 //! `+`, `*`, `-` operators and `#` for cardinality.
 
+use crate::builder::HllsetBuilder;
 use crate::lattice::LatticeElement;
 use crate::tokenizer::Tokenizer;
 use hllset_storage::{MemoryStorage, Storage};
 use mlua::prelude::*;
-use mlua::{FromLua, FromLuaMulti, MetaMethod, Table, UserData, UserDataMethods, Value};
+use mlua::{
+    AnyUserData, FromLua, FromLuaMulti, MetaMethod, Table, UserData, UserDataMethods, Value,
+};
 use std::collections::HashMap;
 use std::rc::Rc;
 
@@ -82,6 +85,20 @@ impl DslRuntime {
             Ok(tok)
         })?;
         hllset_table.set("tokenizer", tokenizer_factory)?;
+
+        // hllset.builder() -> HllsetBuilder (low-level mutable HLLSet)
+        let builder_fn = lua.create_function(|_lua, ()| Ok(HllsetBuilder::new()))?;
+        hllset_table.set("builder", builder_fn)?;
+
+        // hllset.add_token(builder, token) -> () — low-level inscription
+        let add_token_fn = lua.create_function(
+            |_lua, (builder, token): (AnyUserData, mlua::String)| {
+                let mut b = builder.borrow_mut::<HllsetBuilder>()?;
+                b.add_token(&token.as_bytes());
+                Ok(())
+            },
+        )?;
+        hllset_table.set("add_token", add_token_fn)?;
 
         // Storage bindings — use storage Rc cloned into closures
         let storage_lua = Rc::clone(&storage);
@@ -429,6 +446,56 @@ impl FromLua for Tokenizer {
     }
 }
 
+// ── Lua UserData for HllsetBuilder ─────────────────────────────────────────
+
+impl UserData for HllsetBuilder {
+    fn add_methods<M: UserDataMethods<Self>>(methods: &mut M) {
+        // add_token(token) -> (): low-level single-token inscription
+        methods.add_method_mut("add_token", |_, this, token: mlua::String| {
+            this.add_token(&token.as_bytes());
+            Ok(())
+        });
+
+        // add_tokens({...}) -> (): bulk low-level inscription
+        methods.add_method_mut("add_tokens", |lua, this, tokens: Table| {
+            let mut buf: Vec<Vec<u8>> = Vec::new();
+            for pair in tokens.pairs::<Value, Value>() {
+                let (_, v) = pair?;
+                match v {
+                    Value::String(s) => buf.push(s.as_bytes().to_vec()),
+                    Value::Integer(n) => buf.push(n.to_string().into_bytes()),
+                    Value::Number(n) => buf.push(n.to_string().into_bytes()),
+                    _ => {}
+                }
+            }
+            let _ = lua;
+            this.add_tokens(buf.iter().map(|t| t.as_slice()));
+            Ok(())
+        });
+
+        // build() -> LatticeElement: seal the builder
+        methods.add_method("build", |_, this, ()| Ok(this.clone().build()));
+
+        // popcount() -> integer: bits set so far
+        methods.add_method("popcount", |_, this, ()| Ok(this.popcount()));
+
+        // tokens() -> integer: tokens added so far
+        methods.add_method("tokens", |_, this, ()| Ok(this.tokens()));
+
+        // #builder — bits set
+        methods.add_meta_method(MetaMethod::Len, |_, this, ()| Ok(this.popcount()));
+
+        // tostring(builder)
+        methods.add_meta_method(MetaMethod::ToString, |_, this, ()| {
+            Ok(format!(
+                "HllsetBuilder(popcount={}, tokens={})",
+                this.popcount(),
+                this.tokens()
+            ))
+        });
+    }
+}
+
 // ── Tests ──────────────────────────────────────────────────────────────────
 
 #[cfg(test)]
@@ -658,6 +725,40 @@ mod tests {
         rt.store("test_elem", elem.clone());
         let retrieved = rt.get("test_elem").unwrap();
         assert_eq!(retrieved.key(), elem.key());
+    }
+
+    // ── HllsetBuilder Lua tests ───────────────────────────────────────
+
+    #[test]
+    fn test_builder_add_token_lua() {
+        let rt = DslRuntime::new().unwrap();
+        let script = r#"
+            local b = hllset.builder()
+            hllset.add_token(b, "hello")
+            b:add_token("world")
+            b:add_tokens({"lua", "dsl"})
+            local e = b:build()
+            return #e, b:tokens(), b:popcount()
+        "#;
+        let (card, tokens, popcount): (f64, usize, u64) = rt.eval(script).unwrap();
+        assert!(card > 0.0);
+        assert_eq!(tokens, 4);
+        assert!(popcount > 0);
+    }
+
+    #[test]
+    fn test_builder_matches_inscribe_lua() {
+        let rt = DslRuntime::new().unwrap();
+        let script = r#"
+            local b = hllset.builder()
+            hllset.add_token(b, "x")
+            b:add_token("y")
+            local from_builder = b:build()
+            local from_inscribe = hllset.inscribe({"x", "y"})
+            return from_builder:key(), from_inscribe:key()
+        "#;
+        let (k1, k2): (String, String) = rt.eval(script).unwrap();
+        assert_eq!(k1, k2);
     }
 
     // ── Tokenizer Lua tests ──────────────────────────────────────────

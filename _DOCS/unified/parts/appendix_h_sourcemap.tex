@@ -1,0 +1,145 @@
+% =============================================================================
+% Appendix H -- Source map and patch audit of this compilation.
+% =============================================================================
+\section{Source Map and Patch Audit}
+\label{sec:sourcemap}
+
+This appendix makes the ``lossless'' claim auditable: it maps every section
+of the compilation to its source and lists every edit applied to the source
+text.
+
+\subsection{Source map}
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{4.2cm}p{3.0cm}p{7.2cm}@{}}
+\toprule
+\textbf{Compilation location} & \textbf{Source} & \textbf{Source section} \\
+\midrule
+Part~I, \S1--\S8 & D1 (ASTESJ 2026) & \S1--\S8, verbatim transcription \\
+Part~I, statements & D1 & Conflict of Interest; Acknowledgment \\
+Part~II, \S1--\S8 & D2 (EWM) & \S1--\S8, verbatim extraction \\
+Part~II, Acknowledgment & D2 & Acknowledgment \\
+Part~III, \S1--\S13 & D3 (Holographic Ring Bases) & \S1--\S13, verbatim extraction \\
+Part~IV, \S1--\S12 & D4 (Causal Calculus) & \S1--\S12, verbatim extraction \\
+Part~IV, Acknowledgements & D4 & Acknowledgements \\
+Appendix~A & D2 & Appendix ``Uncertainty Reduction as a Primary Reinforcer'' \\
+Appendix~B & D2 & Appendix ``ds-hllset-cortex'' \\
+Appendix~C & D3 & Appendix ``Proofs'' \\
+Appendix~D & D3 & Appendix ``Toy Examples'' \\
+Appendix~E & D3 & Appendix ``Notation'' \\
+Appendix~F & D4 & Appendix ``Notation'' \\
+Appendix~G & D4 & Appendix ``Summary of propositions'' \\
+References & D1--D4 & merged, keys preserved \\
+Front matter (reading guide, glossary, notation) & --- & added by this compilation \\
+Appendix~H (this appendix) & --- & added by this compilation \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Patch audit}
+
+\textbf{Mechanical extraction.} Parts~II--IV and Appendices~A--G were
+generated from the source \texttt{.tex} files by a script that extracts the
+document body and splits it at the source's \verb|\appendix| marker. The only
+content removed by extraction is the source-level title blocks,
+\verb|\maketitle|, the per-source \verb|\tableofcontents|, and the three
+source-level \verb|thebibliography| blocks (moved to the consolidated
+bibliography). All body text, environments, labels, tables, algorithms, and
+TikZ diagrams are preserved byte-for-byte except for the edits below.
+
+\textbf{Part I (D1) transcription.} Part~I was transcribed from the
+published PDF (\url{https://www.astesj.com/publications/ASTESJ_110202.pdf});
+all formulas were verified against the rendered pages, including the
+estimated-cardinality hats in the BSS definition
+($|\widehat{A}\cap\widehat{B}|/|\widehat{B}|$) and the published
+cardinality estimator. Eleven footnotes marked ``Compilation note'' were
+added: after Definition~1 (plane flattening), in \S2.2 (patch
+correspondence), after Definition~3 (popcount convention), in \S4.2
+(retained-token line), after Theorem~1 (DRN links), in \S5.1 (codomain
+notation), in \S5.2 (bootstrap analog), in \S5.3 (cohomology continuation),
+and one in each of \S7.1, \S7.2, \S7.3 (application links). No published
+text was deleted.
+
+\textbf{Part II (D2) edits.} Six cross-reference notes
+($\blacktriangleright$) added: after ``HLLSet Instantiation''; after the
+Temporal Union Invariant (also covering the DRN indexing); in ``The Patch
+Space as Measurement Site''; in ``Materialization as Local Repair''; in
+``Toward Grothendieck Topology''; and one in Appendix~A before the duplicated
+BSS definition. Bibliography stripped and merged; the ASTESJ page range in
+the D2 bibliography corrected from ``pp.~62--74'' to the published
+``pp.~12--16''.
+
+\textbf{Part III (D3) edits.} Six cross-reference notes
+($\blacktriangleright$) added: after the soldered-plane operations; after the
+state recurrence; after Theorem~2 (union versus span); after the ring-level
+$D/R/N$ identity; after the colimit paragraph; after the phantoms paragraph.
+Bibliography key \texttt{flajolet2007hyperloglog} normalized to
+\texttt{flajolet2007} (same reference, consolidated entry). Bibliography
+stripped and merged.
+
+\textbf{Part IV (D4) edits.} Eleven section labels added
+(\texttt{sec:cc-*}); fifteen literal section references converted to
+\verb|\ref| so that they survive renumbering (the printed numbers are
+unchanged because each part restarts its section counter): the abstract and
+contribution list (Sections 3, 4--5, 6--7, 8, 9--10), the adjacency-matrix
+definition (Section 8), Corollary~3.5 (Section 5), and the discussion
+(Sections 3--8). Three cross-reference notes ($\blacktriangleright$) added:
+after the ``Basic HLLSet facts'' paragraph; after the union-MA remark; after
+the black-box separation. Bibliography stripped and merged.
+
+\textbf{Numbering.} Section counters restart at each part so that each part
+reproduces its source's section numbers. Part~I uses dedicated environments
+(\texttt{pdef}, \texttt{pprop}, \texttt{pthm}) to preserve the published
+global numbering (Definitions 1--4, Propositions 1--2, Theorem 1).
+Parts~II--IV use the ring/causal sources' shared per-section counter;
+Principles of Part~II keep their original global numbers 1--4. No theorem
+label or \verb|\ref| target was renamed.
+
+\subsection{Cross-reference index (all added notes)}
+
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Note location} & \textbf{Links to} \\
+\midrule
+Part~I, fn.\ after Definition~1 & Part~II \S6.1; Part~III \S2.1; Part~IV \S2 \\
+Part~I, fn.\ in \S2.2 & Part~II \S6.1 (LUT/patch correspondence) \\
+Part~I, fn.\ after Definition~3 & Part~II Appendix~A; Part~IV \S2; Part~III \S11 \\
+Part~I, fn.\ in \S4.2 & Part~II \S5.4 (canonical DRN) \\
+Part~I, fn.\ after Theorem~1 & Part~II \S5.4, \S5.9, \S5.10; Part~III \S5.3 \\
+Part~I, fn.\ in \S5.1 & Definition~1 (flattening) \\
+Part~I, fn.\ in \S5.2 & Part~II \S4.2, \S6.4.1 \\
+Part~I, fn.\ in \S5.3 & Part~II \S7; Part~III \S7.5 \\
+Part~I, fn.\ in \S7.1 & Part~IV \S9; Part~III \S6 \\
+Part~I, fn.\ in \S7.2 & Part~II \S7.3; Part~III \S12 \\
+Part~I, fn.\ in \S7.3 & Part~III \S4 \\
+Part~II, after HLLSet Instantiation & Part~I \S2.2, \S2.5; Part~III \S4.3 \\
+Part~II, after Temporal Union Invariant & Part~I Theorem~1; Part~III \S5.3, \S2.3 \\
+Part~II, in Patch Space as Measurement Site & Part~I Definition~1; Part~III \S2.1; Part~IV \S2 \\
+Part~II, in Materialization as Local Repair & Part~III \S4.4; Part~I \S5 \\
+Part~II, in Toward Grothendieck Topology & Part~I \S5.3; Part~III \S7.5 \\
+Part~II, Appendix~A before BSS definition & Part~I \S3.1; Part~IV \S2; Part~III \S11 \\
+Part~III, after soldered-plane operations & Part~I Definitions~1--2; Part~II \S6.1 \\
+Part~III, after state recurrence & Part~II \S5.4; Part~I Theorem~1 \\
+Part~III, after Theorem~2 (union vs.\ span) & Part~II \S6.4 \\
+Part~III, after ring-level $D/R/N$ identity & Part~II \S5.4; Part~I Theorem~1 \\
+Part~III, after colimit paragraph & Part~II \S7; Part~I \S5.3 \\
+Part~III, after phantoms paragraph & Part~I \S5; Part~II \S6.4.1 \\
+Part~IV, after Basic HLLSet facts & Part~I \S2; Part~II \S3.2; Part~III \\
+Part~IV, after union-MA remark & Part~III \S5.6 \\
+Part~IV, after black-box separation & Part~III \S4; Part~II \S8.2 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Verification}
+
+The extraction script and the patch log are reproducible: the source
+\texttt{.tex} files are unmodified and the generated part files contain the
+source text plus exactly the edits listed above. A mechanical coverage check
+confirms that every non-whitespace character sequence of the three source
+bodies appears in the corresponding part file (or, for the three source
+bibliographies, in the consolidated bibliography), with the single exception
+of the audited edits listed above.

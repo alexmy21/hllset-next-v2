@@ -1,0 +1,205 @@
+% =============================================================================
+% Chapter 12. Toward a Grothendieck Topology
+% =============================================================================
+\chapter{Toward a Grothendieck Topology}\label{ch:topos}
+
+The structures of Chapters~3--11 point toward a deeper categorical
+formalism: a Grothendieck topology \cite{grothendieck1972} on the category
+of measurement patches. This chapter states that target precisely but
+honestly: the current framework is a presheaf structure on a discrete site
+with a bootstrap covering family; the full topology is a compass bearing,
+not a completed formalism \cite{ewm}. The chapter is self-contained given
+the categorical vocabulary of Section~2.8.
+
+\section{The Site of Patches}\label{sec:site}
+
+\begin{definition}[The site]\label{def:site}
+Let $\mathcal P$ be the finite discrete category whose objects are patch
+addresses $p \in \Om$ and whose only morphisms are identities. This is
+the \emph{site}: the space of measurement locations.
+\end{definition}
+
+\begin{definition}[Presheaf of marks; global sections]\label{def:marks}
+A \emph{presheaf} $\Sigma$ on $\mathcal P$ assigns to each patch $p$ a set
+of possible marks $\Sigma(p)$ (the mark alphabet) and to each morphism
+(only identities) the trivial restriction. A \emph{global section} is an
+element of
+\begin{equation}
+  \Gamma(\mathcal P, \Sigma) \;=\; \prod_{p \in \mathcal P} \Sigma(p) .
+\end{equation}
+An HLLSet is a global section of the bit presheaf: for standard HLLSets,
+$\Sigma(p) = \{0,1\}$ with accumulation $\cup$ (OR). In the generalized
+algebra the alphabet may be any finite join-semilattice --- trits
+$\{0,1,2\}$ with max, quits $\{0,1,2,3\}$, or arbitrary discrete
+alphabets \cite{ewm}.
+\end{definition}
+
+\begin{proposition}[HLLSets as global sections]\label{prop:global-sections}
+With $\Sigma(p) = \{0,1\}$, the set of global sections
+$\Gamma(\mathcal P, \Sigma) = \{0,1\}^{\Om}$ is exactly the set of
+HLLSets, and the accumulation $\cup$ is the pointwise join of the
+semilattice alphabet. The inscription of a token sequence
+(Definition~3.2) is the construction of a global section by setting the
+mark $1$ at every patch hit by the sequence.
+\end{proposition}
+
+\begin{proof}
+Immediate from the definitions: a global section of the constant bit
+presheaf is a choice of bit at every patch, i.e., an indicator vector.
+\end{proof}
+
+\section{Coverages and the Gluing Condition}\label{sec:coverage}
+
+A Grothendieck topology on $\mathcal P$ specifies which families of
+morphisms $\{U_i \to U\}$ count as \emph{covering families}. The gluing
+condition (Definition~\ref{def:presheaf}) states: if data on each $U_i$ is consistent on
+all overlaps $U_i \times_U U_j$, then there is unique data on $U$
+restricting to the given data on each $U_i$.
+
+In the measurement interpretation, the covering families are the
+\emph{bootstrap permutation family} (Definition~\ref{def:bootstrap}).
+Each permutation
+$\pi_j$ provides a partial view of the token stream --- a measurement on a
+``sub-site''. The gluing condition is satisfied when these partial views
+are consistent: when the same token maps to compatible marks across
+different permutations. The HLLSet union $\bigcup_{\pi \in \Pi} H_{\pi}$
+is the \emph{sheafification} of the bootstrap family: it combines all
+partial measurements into one global section.
+
+\begin{remark}[Status of the construction]\label{rem:status}
+The current framework is a \emph{presheaf} structure on the discrete site
+with one distinguished covering family (the bootstrap family); it is not
+yet a sheaf topos with a nontrivial topology, because the discrete site's
+only Grothendieck topology is the trivial one (identity coverings only),
+and the bootstrap family lives one level up, on the token category rather
+than on $\mathcal P$. Making the covering condition precise is open
+problem (OP1) in Section~12.5. What is already exact is the \emph{gluing
+theorem at the algebraic level}: Definition~\ref{def:gluing} and Proposition~\ref{prop:torsor} say that
+a group of charts glues a bulk vector exactly when it lies in their sum,
+with ambiguity measured by the kernel --- this is the linear shadow of the
+sheaf gluing condition.
+\end{remark}
+
+\section{Geometric Morphisms as Universal Bridges}\label{sec:geometric}
+
+\begin{definition}[Bridge data]\label{def:bridge}
+Let $\mathcal P$ and $\mathcal Q$ be two patch spaces (possibly different
+sizes, different hashes, different modalities). A \emph{Universal Bridge}
+is a translation of representations between the two hash worlds. In the
+current implementation the direct image re-represents each bit position of
+the source as a token and re-hashes it into the target space; the inverse
+image (materialization from target back to source) is approximate --- it
+depends on the LUT and is subject to the Statistics Constraint (TF
+vectors are not transferred across bridges).
+\end{definition}
+
+A geometric morphism $f : \operatorname{Sh}(\mathcal P) \to
+\operatorname{Sh}(\mathcal Q)$ between sheaf toposes on different patch
+spaces (Definition~\ref{def:geometric}) is the categorical analog of the Universal Bridge:
+the direct image $f_*$ pushes HLLSets from $\mathcal P$ to $\mathcal Q$
+and the inverse image $f^*$ pulls them back. Different choices of
+direct/inverse image correspond to different bridge implementations; the
+classification of all bridges by geometric morphisms is part of the target
+formalism.
+
+\begin{remark}[The Statistics Constraint]\label{rem:statistics}
+The empirical constraint that TF vectors must not be transferred across
+bridges (LUT initialization fails when they are) has a conjectural
+categorical reading: TF is a sheaf of local statistics that does not push
+forward under geometric morphisms. The conjecture is unproven
+\cite{ewm}; stated precisely: the TF stack is a section of a presheaf on
+the \emph{token} site, not on the patch site, and geometric morphisms of
+patch topoi do not act on token-level statistics.
+\end{remark}
+
+\section{The Subobject Classifier and R-Links}\label{sec:classifier}
+
+In a topos, the subobject classifier $\Omega$ classifies subobjects: for
+any object $X$ there is a bijection between subobjects of $X$ and
+morphisms $X \to \Omega$ (Definition~\ref{def:classifier}). For the presheaf topos on the
+discrete patch site, the classifier is computed pointwise: on the bit
+alphabet it is the two-element set $\{0,1\}$ with the OR accumulation.
+Every HLLSet $H$ is a morphism $H : \mathcal P \to \Omega$ (its
+characteristic function), and the pullback square
+\begin{equation}
+  \begin{CD}
+    R_{AB} @>>> A \\
+    @VVV @VVV \\
+    B @>>> \Omega
+  \end{CD}
+\end{equation}
+exhibits the R-link $R_{AB} = A \cap B$ as the \emph{pullback} of $A$ and
+$B$ over $\Omega$. This is why R-links are simultaneously morphisms and
+objects: they are pullbacks in the topos.
+
+\begin{proposition}[The HLLSet lattice is a Heyting algebra]\label{prop:heyting}
+$P(\Om)$ is a Heyting algebra (Definition~\ref{def:classifier}): the relative
+pseudocomplement is set difference,
+\begin{equation}
+  A \Rightarrow B \;\defeq\; \neg A \join B \;=\; (\Om \setminus A) \cup B,
+\end{equation}
+satisfying $C \subseteq (A \Rightarrow B) \iff C \cap A \subseteq B$.
+Because complements are true complements, $P(\Om)$ is in fact a Boolean
+algebra, the degenerate case of a Heyting algebra in which the internal
+logic is classical.
+\end{proposition}
+
+\begin{proof}
+The equivalence is exactly the set-theoretic fact
+$C \cap A \subseteq B \iff C \subseteq (\Om \setminus A) \cup B$,
+verified pointwise. Booleanness is the complement law
+$x \meet \neg x = 0$, which holds in $P(\Om)$.
+\end{proof}
+
+The internal logic reading is then exact: union, intersection, and
+implication correspond to logical OR, AND, and IMPLIES, and the EWM
+\emph{reasons within its own lattice} --- the lattice operations are the
+inference operations \cite{ewm}.
+
+\section{What the Grothendieck Target Gives; Formal Open Problems}\label{sec:target-gives}
+
+Adopting the Grothendieck topology as the target formalism would provide:
+(i) a rigorous gluing theorem --- consistent measurements on a covering
+family determine the global state uniquely (the algebraic shadow is
+Definition~\ref{def:gluing} and Proposition~\ref{prop:torsor}); (ii) a
+systematic theory of bridges --- geometric morphisms
+classify all Universal Bridges; (iii) an internal logic --- the Heyting
+algebra structure is the internal logic of the topos
+(Proposition~\ref{prop:heyting}); (iv) cohomology --- sheaf cohomology groups would
+measure the obstruction to gluing, quantifying how much information is
+lost when different bootstrap views disagree, which is the categorical
+continuation of the cohomological disambiguation program of the founding
+paper \cite{astesj2026}.
+
+We close Book~I with the formal open problems, stated as precisely as the
+current theory allows.
+
+\begin{itemize}[leftmargin=2.4em,itemsep=2pt]
+\item[\textbf{OP1.}] Find the minimal site and coverage whose sheaves
+  contain the bootstrap measurement structure; is the discrete patch site
+  sufficient, or is a nontrivial coverage on the token category required?
+\item[\textbf{OP2.}] Characterize subspaces $W \subseteq \F_2^{\Om}$ with
+  small Venn defect: $\delta = 0$ is the Boolean-subalgebra case
+  (Theorem~\ref{thm:venn}); what is the structure of $\delta = 1, 2, \dots$?
+\item[\textbf{OP3.}] Find a canonical minimal union-closed generating set
+  of $\cl(W_B)$ smaller than the full atom basis (a Boolean matrix
+  factorization / biclique-cover problem).
+\item[\textbf{OP4.}] Determine the exact complexity of minimum
+  reconstructing groups (Definition~\ref{def:reconstruction}) and obtain approximation
+  guarantees.
+\item[\textbf{OP5.}] Design local bases and parity shares realizing a
+  target holographic access structure (any $r$ of $m$ charts
+  reconstruct). Over $\F_2$, simplex/Reed--Muller-type codes are
+  candidates; over $\F_{2^q}$, Reed--Solomon codes give MDS thresholds
+  \cite{pastawski2015holographic,dimakis2010network}.
+\item[\textbf{OP6.}] Lift the atlas to a presheaf over the group lattice
+  and measure higher gluing obstructions beyond the kernel $K_G$.
+\item[\textbf{OP7.}] Prove or refute the Statistics Constraint conjecture
+  of Remark~\ref{rem:statistics}.
+\item[\textbf{OP8.}] Prove the $\epsilon$-isometry hypothesis of
+  Section~4.4: under which hash universality assumptions are the concept
+  lattices of two inscription maps $\epsilon$-isometric, and with which
+  $\epsilon(N, k)$?
+\end{itemize}
+
+% =============================================================================
